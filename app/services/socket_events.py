@@ -69,15 +69,18 @@ def find_product_by_nfc_uid(uid: str):
     return None
 
 
-def process_completed_payment(card: Card, cart: list, socket_io: SocketIO, signature_data: str = None):
-    """Saves completed transaction to DB, prints thermal receipt, and broadcasts payment_success."""
+def process_completed_payment(card, cart: list, socket_io: SocketIO, signature_data: str = None):
+    """Saves completed transaction to DB, prints thermal receipt, and broadcasts payment_success.
+
+    card may be None (nfc_mode "direct"): the transaction is stored as a guest purchase.
+    """
     total_cents = sum(item.get("price_cents", 0) * item.get("quantity", 1) for item in cart)
 
     try:
         transaction = Transaction(
             total_cents=total_cents,
-            card_id=card.id,
-            nfc_uid=card.nfc_uid,
+            card_id=card.id if card else None,
+            nfc_uid=card.nfc_uid if card else None,
             signature_data=signature_data,
             status="completed",
             created_at=datetime.now(timezone.utc),
@@ -95,20 +98,21 @@ def process_completed_payment(card: Card, cart: list, socket_io: SocketIO, signa
             )
             db.session.add(tx_item)
 
-        card.last_used_at = datetime.now(timezone.utc)
+        if card:
+            card.last_used_at = datetime.now(timezone.utc)
         db.session.commit()
         logger.info("Transaction #%d completed successfully for card holder %s (%d cents)",
-                    transaction.id, card.name, total_cents)
+                    transaction.id, card.name if card else "Gast", total_cents)
 
         card_image_url = None
-        if card.image_path:
+        if card and card.image_path:
             card_image_url = f"/static/{card.image_path}"
 
         payload = {
             "transaction_id": transaction.id,
             "total_cents": total_cents,
             "total_formatted": f"{total_cents / 100:.2f}".replace(".", ",") + " €",
-            "card_name": card.name,
+            "card_name": card.name if card else None,
             "card_image_url": card_image_url,
             "signature_data": signature_data,
         }
@@ -171,6 +175,13 @@ def register_socket_events(socket_io: SocketIO):
             emit("payment_error", {"message": "Warenkorb ist leer!"})
             return
 
+        nfc_mode = get_setting("nfc_mode", "web_nfc")
+        if nfc_mode == "direct":
+            # No card/PIN/signature: book the cart immediately as a guest purchase
+            logger.info("Direct payment (no card) with %d items", len(cart))
+            process_completed_payment(None, cart, socket_io)
+            return
+
         server_state["mode"] = "waiting_for_payment"
         server_state["pending_cart"] = cart
         server_state["pending_card_id"] = None
@@ -194,7 +205,7 @@ def register_socket_events(socket_io: SocketIO):
             "item_count": len(cart),
             "total_cents": total_cents,
             "total_formatted": f"{total_cents / 100:.2f}".replace(".", ",") + " €",
-            "nfc_mode": get_setting("nfc_mode", "web_nfc"),
+            "nfc_mode": nfc_mode,
             "cards": cards_payload,
         })
 

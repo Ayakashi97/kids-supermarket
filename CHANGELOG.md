@@ -5,6 +5,23 @@ Alle wesentlichen Änderungen an **Kinder-Supermarkt** werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 Versionierung nach [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] — 2026-12-20
+
+### ✨ Hinzugefügt
+
+#### Bezahlen ohne Karte
+- **Neuer NFC-Modus „💸 Direkt“** unter *Admin → Einstellungen → NFC-Lesegerät Modus*: Der Bezahlen-Knopf an der Kasse schließt die Zahlung sofort ab — kein Karten-Scan, keine PIN, keine Unterschrift.
+- Zahlungen ohne Karte werden als **Gast** gespeichert (Bon, Druck, Dashboard und Transaktionsliste zeigen „Gast“). Keine Datenbank-Migration nötig.
+- Umschalten auf Web NFC, Touchscreen oder Hardware stellt den bisherigen Ablauf wieder her.
+
+### 🐛 Behoben
+
+#### Tests
+- **Tests löschen keine echten Daten mehr**: Die Tests stellten die In-Memory-Datenbank erst nach `create_app()` ein, wodurch `drop_all` die Tabellen der echten `supermarkt.db` leerte. Die Tests starten die App jetzt mit einer eigenen Test-Config und brechen ab, falls sie doch mit einer echten Datenbank verbunden sind.
+- Neuer Test für die Zahlung ohne Karte.
+
+---
+
 ## [1.0.1] — 2026-07-28
 
 ### 🐛 Behoben

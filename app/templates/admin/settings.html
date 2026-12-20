@@ -33,13 +33,14 @@
                 </div>
 
                 <div class="form-group toggle-group">
-                    <label for="nfc_mode" class="has-tooltip" title="Wählt aus, wie Kundenkarten erfasst werden (Smartphone Web NFC vs Touchscreen-Kartenwahl vs PN532 Hardware)." data-tip="Wählt aus, wie Kundenkarten erfasst werden (Smartphone Web NFC vs Touchscreen-Kartenwahl vs PN532 Hardware).">
+                    <label for="nfc_mode" class="has-tooltip" title="Wählt aus, wie Kundenkarten erfasst werden (Smartphone Web NFC vs Touchscreen-Kartenwahl vs PN532 Hardware vs Direkt ohne Karte)." data-tip="Wählt aus, wie Kundenkarten erfasst werden (Smartphone Web NFC vs Touchscreen-Kartenwahl vs PN532 Hardware vs Direkt ohne Karte).">
                         NFC-Lesegerät Modus
                     </label>
                     <div class="seg-control" id="nfc_mode_seg">
                         <button type="button" class="{% if settings.nfc_mode == 'web_nfc' or not settings.nfc_mode %}active on{% endif %}" onclick="segToggle('nfc_mode_seg','nfc_mode','web_nfc',null,this)">📱 Web NFC</button>
                         <button type="button" class="{% if settings.nfc_mode == 'touchscreen_simulation' %}active on{% endif %}" onclick="segToggle('nfc_mode_seg','nfc_mode','touchscreen_simulation',null,this)">👆 Touchscreen</button>
                         <button type="button" class="{% if settings.nfc_mode == 'hardware' %}active on{% endif %}" onclick="segToggle('nfc_mode_seg','nfc_mode','hardware',null,this)">🔌 Hardware</button>
+                        <button type="button" class="{% if settings.nfc_mode == 'direct' %}active on{% endif %}" onclick="segToggle('nfc_mode_seg','nfc_mode','direct',null,this)" title="Keine Karte nötig: Bezahlen-Knopf schließt die Zahlung sofort ab (als Gast).">💸 Direkt</button>
                     </div>
                     <input type="hidden" id="nfc_mode" name="nfc_mode" value="{{ settings.nfc_mode or 'web_nfc' }}">
                 </div>

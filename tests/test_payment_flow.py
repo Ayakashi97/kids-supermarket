@@ -2,16 +2,23 @@ import unittest
 from app import create_app
 from app.db import db
 from app.models import Product, Card, Transaction, TransactionItem
+from app.config import Config
 from app.services.socket_events import socketio, server_state
+
+
+class TestConfig(Config):
+    # Must be set before create_app(): it creates/migrates tables on startup and tearDown drops them
+    TESTING = True
+    SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 
 class TestPaymentFlow(unittest.TestCase):
     def setUp(self):
-        self.app = create_app()
-        self.app.config["TESTING"] = True
-        self.app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///:memory:"
+        self.app = create_app(TestConfig)
         self.app_context = self.app.app_context()
         self.app_context.push()
+        # Guard: never run drop_all against a real database
+        assert db.engine.url.database in (None, "", ":memory:"), db.engine.url
         db.create_all()
 
         # Create test product & card
@@ -71,6 +78,24 @@ class TestPaymentFlow(unittest.TestCase):
         received = client.get_received()
         event_names = [e["name"] for e in received]
         self.assertIn("payment_error", event_names)
+
+    def test_direct_payment_without_card(self):
+        from app.models import Setting
+        db.session.add(Setting(key="nfc_mode", value="direct"))
+        db.session.commit()
+
+        client = socketio.test_client(self.app)
+        cart = [{"id": self.product.id, "name": self.product.name, "price_cents": 80, "quantity": 3}]
+        client.emit("start_payment", {"cart": cart})
+
+        event_names = [e["name"] for e in client.get_received()]
+        self.assertIn("payment_success", event_names)
+        self.assertNotIn("waiting_for_payment", event_names)
+        self.assertEqual(server_state["mode"], "idle")
+
+        tx = Transaction.query.one()
+        self.assertIsNone(tx.card_id)
+        self.assertEqual(tx.total_cents, 240)
 
 
 if __name__ == "__main__":

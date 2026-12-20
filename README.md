@@ -38,6 +38,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 ### 📲 Terminal-Smartphone (Portrait)
 - **Android Chrome**: liest NFC-Karten direkt per `window.NDEFReader` (Web NFC)
 - **iOS Safari**: Touchscreen-Kartenwahl mit Tap auf Avatar-Button
+- **Ohne Karte** (NFC-Modus „💸 Direkt“): Bezahlen-Knopf schließt die Zahlung sofort als Gast ab — kein Scan, keine PIN
 - NFC-Berechtigung einmalig aktivieren — wird dauerhaft in `localStorage` gespeichert
 - **4 Zahlungsmodi** (im Admin konfigurierbar):
   1. **Direkt** — sofortige Zahlung nach Karten-Tap
