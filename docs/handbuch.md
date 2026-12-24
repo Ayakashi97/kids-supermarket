@@ -2,11 +2,11 @@
 
 Alles, was du zum Einrichten, Spielen und Anpassen brauchst. Die Bilder zeigen die mitgelieferten Beispielprodukte.
 
-**Zum Spielen:** [So funktioniert es](#so-funktioniert-es) · [Die Kasse](#die-kasse) · [Das Terminal](#das-terminal) · [Bezahlarten](#bezahlarten)
+**Zum Spielen:** [So funktioniert es](#so-funktioniert-es) · [Als App im Vollbild](#als-app-im-vollbild) · [Die Kasse](#die-kasse) · [Das Terminal](#das-terminal) · [Bezahlarten](#bezahlarten)
 
 **Für Eltern:** [Anmelden](#der-eltern-bereich) · [Produkte und Fächer](#produkte-und-fächer) · [Fotos](#fotos) · [Kundenkarten](#kundenkarten) · [Einkäufe und Bons](#einkäufe-und-bons) · [Alle Einstellungen](#alle-einstellungen)
 
-**Technik:** [Scanner](#scanner) · [Aufkleber](#aufkleber) · [Bondrucker](#bondrucker) · [HTTPS](#https) · [Simulator](#simulator) · [Fremde Lesegeräte](#fremde-lesegeräte) · [Sichern](#sichern-und-wiederherstellen) · [Aktualisieren](#aktualisieren) · [`.env`](#werte-in-der-env) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+**Technik:** [Scanner](#scanner) · [Aufkleber](#aufkleber) · [Bondrucker](#bondrucker) · [HTTPS](#https) · [Simulator](#simulator) · [Fremde Lesegeräte](#fremde-lesegeräte) · [Sichern](#sichern-und-wiederherstellen) · [Ein- und Ausschalten](#ein--und-ausschalten) · [Aktualisieren](#aktualisieren) · [`.env`](#werte-in-der-env) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
 
 ---
 
@@ -31,6 +31,19 @@ Nur die Kasse ist Pflicht. Ohne Terminal stellst du die Bezahlart auf [„Ohne K
 4. Unter **Einstellungen → Eltern-PIN** eine eigene PIN vergeben.
 5. Unter **Einstellungen → Bezahlen** eine Bezahlart wählen. „Karte antippen“ geht mit jedem Handy.
 
+### Als App im Vollbild
+
+Kasse, Terminal und Eltern-Bereich haben je ein eigenes Symbol für den Startbildschirm. Seite am jeweiligen Gerät öffnen, dann:
+
+| Gerät | So geht es |
+|---|---|
+| iPad, iPhone (Safari) | Teilen-Knopf → **Zum Home-Bildschirm** |
+| Android (Chrome) | Menü `⋮` → **Zum Startbildschirm hinzufügen** oder **App installieren** |
+
+Android zeigt das Vollbild nur über [HTTPS](#https). Mit HTTP öffnet das Symbol die Seite im Browser, spielen lässt sich trotzdem.
+
+**Damit Kinder in der Kasse bleiben:** Am iPad den „Geführten Zugriff“ einschalten (Einstellungen → Bedienungshilfen), bei Android die App anpinnen (oft unter Einstellungen → Sicherheit).
+
 ---
 
 ## Die Kasse
@@ -46,6 +59,10 @@ Kinder müssen dafür nicht lesen können:
 
 Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Fächer ohne Produkte zeigt die Kasse nicht.
 
+- Ist die grüne Taste blass, liegt noch nichts auf dem Band.
+- Nach einem Neuladen liegt der Einkauf noch da.
+- Vorgesehen sind eine Kasse und ein Terminal. Mehrere offene Kassen teilen sich eine Zahlung.
+
 | Warten auf die Karte | Bezahlt | Das hat nicht geklappt |
 |---|---|---|
 | ![Karte bewegt sich zum Handy](images/kasse-karte.webp) | ![Grüner Haken mit Unterschrift](images/kasse-bezahlt.webp) | ![Karte mit rotem Kreuz](images/kasse-fehler.webp) |
@@ -60,6 +77,10 @@ Das Terminal zeigt immer den passenden Schritt. Es findet auch nach einem Neulad
 | Karte antippen | Karte ans Handy halten | Geheimzahl | Unterschrift |
 |---|---|---|---|
 | ![Kundenkarten zum Antippen](images/terminal-antippen.webp) | ![Karte bewegt sich zum Handy](images/terminal-halten.webp) | ![Zahlenfeld](images/terminal-pin.webp) | ![Unterschriftenfeld](images/terminal-unterschrift.webp) |
+
+- **Rotes Kreuz unten:** bricht das Bezahlen ab, die Ware bleibt auf dem Band.
+- **Falsche Geheimzahl:** Kurz erscheint die Karte mit rotem Kreuz, dann geht es nochmal, beliebig oft.
+- **Unterschrift:** Der runde Pfeil fängt neu an, der grüne Haken ist fertig.
 
 Danach erscheint der grüne Haken mit dem Bild des Kunden:
 
@@ -124,6 +145,8 @@ Im Fach auf **+** tippen oder ein Produkt antippen.
 | Bild ohne Foto | Emoji, das ohne Foto erscheint. Es lässt sich auch ein eigenes eintippen |
 | Scannen | Strichcode einer echten Packung oder NFC-Tag, siehe [Scanner](#scanner) |
 
+Wechselt ein Produkt das Fach, steht es dort am Ende.
+
 **Produkt löschen** steht unter dem Formular. Alte Bons behalten Name und Preis.
 
 ### Fächer
@@ -157,6 +180,8 @@ Oben auf **Sortieren** tippen, mit den Pfeilen verschieben, dann **Fertig**.
 | Milchpackung auf rotem Papier | Brot auf einem Holztisch |
 
 - Bilder mit durchsichtigem Hintergrund bleiben unverändert, zum Beispiel ein in der iPhone-Fotos-App ausgeschnittenes Motiv.
+- Auch Fächer und Kundenkarten können ein Foto haben. Bei Kundenkarten bleibt der Hintergrund.
+- **Foto entfernen** und speichern: Das Emoji erscheint wieder.
 - Erlaubt sind JPEG, PNG und WebP bis 16 MB. Die App dreht sie richtig und verkleinert sie auf höchstens 800 Pixel.
 - Das Freistellen passiert im Browser. Das Foto geht nur an deinen eigenen Server.
 
@@ -168,16 +193,17 @@ Oben auf **Sortieren** tippen, mit den Pfeilen verschieben, dann **Fertig**.
 |---|---|
 | ![Kundenkarten](images/eltern-karten.webp) | ![Karte bearbeiten](images/eltern-karte.webp) |
 
-Auf **+** tippen, Name und am besten ein Foto eintragen, speichern. Damit lässt sich die Karte schon antippen.
+Auf **+** tippen, Name und am besten ein Foto eintragen, speichern. Damit lässt sich die Karte schon antippen. Ohne Foto zeigt sie das Emoji aus dem Namen, zum Beispiel bei „Oma 👵“, sonst den ersten Buchstaben.
 
 **Mit echter NFC-Karte:** Auf **Einlesen** tippen und die Karte an das Terminal-Handy halten. Das Terminal zeigt dabei ein Plus:
 
 <img src="images/terminal-einlesen.webp" alt="Terminal wartet auf eine neue Karte" width="220">
 
-Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt sich nur einmal vergeben.
+Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt sich nur einmal vergeben. Hast du den Eltern-Bereich über HTTPS auf einem Android-Handy mit NFC offen, kannst du die Karte auch an dieses Handy halten.
 
 - **Geheimzahl**: vier Ziffern, gilt nur bei „Eigene Geheimzahl“.
-- **Karte funktioniert** aus: Die Karte wird an der Kasse abgelehnt.
+- **Karte funktioniert** aus: Die Karte wird abgelehnt und steht nicht mehr zum Antippen da.
+- **Karte löschen**: Die Einkäufe bleiben, der Kunde heißt dort dann „Gast“.
 - „Lena“ und „Papa“ sind Beispiele und lassen sich ändern oder löschen. Sind gar keine Karten mehr da, legt der nächste Start die beiden wieder an.
 
 ---
@@ -190,6 +216,7 @@ Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt s
 
 - Die Seite zeigt Umsatz, die letzten sieben Spieltage, Beliebtes, Stammkunden und die letzten 50 Bons.
 - Ein Bon öffnet sich beim Antippen. **Drucken oder als PDF speichern** geht mit jedem Drucker, den dein Gerät kennt.
+- Der QR-Code auf dem Bon öffnet ihn am Handy, solange es im selben WLAN ist.
 - **Löschen** entfernt einen Bon, **Alle Einkäufe löschen** setzt die Statistik zurück. Beides ist endgültig.
 
 ---
@@ -305,7 +332,9 @@ Thermodrucker können keine Emojis drucken. Sie fehlen auf dem gedruckten Bon, i
 |---|---|---|---|
 | **Verbindung** | HTTP, HTTPS | HTTP | gilt nach einem Neustart, siehe [HTTPS](#https) |
 | **Adresse des Servers** | `http://…`, `https://…` oder leer | leer | steht im QR-Code auf dem Bon. Leer: die Adresse, unter der die Kasse gerade geöffnet ist |
-| Zertifikat, Privater Schlüssel, Zertifikatskette | Dateien | keine | Zertifikat und Schlüssel immer zusammen hochladen |
+| Zertifikat, Privater Schlüssel, Zertifikatskette | Dateien | keine | Zertifikat und Schlüssel immer zusammen hochladen. Die Kette nur, wenn eine Zwischenstelle das Zertifikat ausgestellt hat |
+
+Ist ein Zertifikat da, steht darunter, für welche Adressen und bis wann es gilt. Eine leere Adresse füllt die App dann mit dem Namen aus dem Zertifikat.
 
 ### Technik: Sicherung
 
@@ -350,7 +379,7 @@ Im Eltern-Bereich **Einstellungen → Technik → Scanner** öffnen und die Verb
 
 Das ist nur einmal nötig. Danach verbindet er sich beim Einschalten von selbst. Koppeln kann nur das Tablet, nicht die Kasse im Browser.
 
-**Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün. Dann **Speichern**.
+**Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün und nennt das Produkt oder den Code. Dann **Speichern**.
 
 ### Echte Packungen
 
@@ -360,11 +389,14 @@ Leere Packungen aus der Küche gehen mit ihrem eigenen Strichcode:
 2. Packung an der Kasse scannen.
 3. **Speichern**.
 
+Der Scanner kann dafür auch an dem Gerät hängen, auf dem du das Produkt offen hast. Dann einfach scannen, ohne „Einlesen“.
+
 Ein Produkt kann einen Strichcode oder einen NFC-Tag haben. Sein eigener [Aufkleber](#aufkleber) gilt immer zusätzlich.
 
 ### Gut zu wissen
 
-- Während des Bezahlens zählt kein Scan.
+- Während des Bezahlens zählt kein Scan. Beim grünen Haken schon: Er schließt sich, und der nächste Einkauf beginnt.
+- Ausgeblendete Produkte gelten beim Scannen als unbekannt.
 - **Tastatur fehlt am Tablet?** Solange der Scanner verbunden ist, blenden viele Tablets die Bildschirmtastatur aus. Den Eltern-Bereich dann am Handy öffnen oder den Scanner kurz ausschalten. Android hat dafür oft einen Schalter bei der „physischen Tastatur“.
 - **Akku leer?** Die Kasse merkt nicht, ob der Scanner verbunden ist. Antippen geht immer.
 
@@ -388,11 +420,12 @@ Während einer Zahlung liest das Terminal nur Kundenkarten.
 Jedes Produkt hat von selbst einen Code. Du musst ihn nur drucken und aufkleben.
 
 1. Unter **Produkte** ganz unten auf **Aufkleber zum Scannen drucken** tippen.
-2. Aussehen wählen. Mit **−** und **+** stellst du ein, wie viele du von jedem brauchst. **Keine** setzt alle auf 0.
+2. Aussehen wählen. Mit **−** und **+** stellst du ein, wie viele du von jedem brauchst. **Keine** setzt alle auf 0, **Alle** auf 1. Mehr als 50 von einem gehen nicht auf einmal.
 3. **Drucken** und ausschneiden. Im Druckfenster A4 und 100 % wählen.
 
 Für ein einzelnes Produkt: Produkt öffnen, **Scannen**, **Aufkleber drucken**.
 
+- Ausgeblendete Produkte fehlen in der Übersicht. Einzeln lassen sich ihre Aufkleber drucken.
 - Am besten auf mattem Papier. Klebefilm darüber kann spiegeln.
 - Neuer Name, Preis oder neues Foto: Alte Aufkleber gelten weiter, nur der Aufdruck ist alt.
 - Nach dem [Wiederherstellen einer Sicherung](#sichern-und-wiederherstellen) gelten die Aufkleber weiter.
@@ -425,7 +458,7 @@ Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Druc
 
 4. Unter **Einstellungen → Technik → Bondrucker** den USB-Drucker einschalten und die Papierbreite wählen.
 
-Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen unten rechts. Er ist so lange da wie der Haken. Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
+Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen unten rechts. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt, siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
 
 ---
 
@@ -544,6 +577,26 @@ Dieser Ordner enthält auch private Schlüssel, also nicht weitergeben. Unter **
 
 ---
 
+## Ein- und Ausschalten
+
+Kasse und Terminal brauchst du nicht herunterfahren, Bildschirm aus genügt.
+
+**Raspberry Pi ausschalten:** Nicht einfach den Stecker ziehen, das kann die Speicherkarte beschädigen. Erst diesen Befehl, dann kurz warten:
+
+```bash
+sudo poweroff
+```
+
+**Einschalten:** Strom anschließen. Der Supermarkt startet von selbst, Kasse und Terminal verbinden sich wieder.
+
+**Neu starten**, zum Beispiel nach einer Änderung bei HTTPS, im Projektordner:
+
+```bash
+docker compose restart
+```
+
+---
+
 ## Aktualisieren
 
 Vorher [sichern](#sichern-und-wiederherstellen), dann:
@@ -607,13 +660,21 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | Scanner lässt sich nicht koppeln | Er merkt sich oft das alte Gerät: Kopplung dort löschen, im Heft den Code zum Zurücksetzen scannen, neu koppeln. |
 | Scanner reagiert erst beim zweiten Mal | Er war eingeschlafen. Die Schlafzeit steht oft im Heft und lässt sich verlängern. |
 | Bildschirmtastatur am Tablet fehlt | Der Scanner gilt als Tastatur, siehe [Gut zu wissen](#gut-zu-wissen). |
+| Scanner macht nur den Fehlerton | Kein Produkt gehört zu dem Code, oder es ist ausgeblendet. Packung [einlesen](#echte-packungen). |
+| „Dieser Tag oder Code gehört schon zu …“ | Dort zuerst das Feld unter **Scannen** leeren und speichern, dann hier nochmal. |
+| „An der Kasse wird gerade bezahlt“ beim Einlesen | Zahlung beenden oder mit dem roten Kreuz abbrechen, dann nochmal **Einlesen**. |
 | Fach fehlt an der Kasse | Es ist leer, alle Produkte sind ausgeblendet oder „An der Kasse zeigen“ ist aus. |
 | Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |
 | Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS. Sonst die Zeit in den Einstellungen des Geräts erhöhen. |
 | QR-Code öffnet nichts | **Adresse des Servers** eintragen. `localhost` geht nur auf dem Server selbst. |
 | Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Grenze pro Stunde erreicht? |
+| Druck-Knopf wird rot | Der Bon kam nicht aus dem Drucker, siehe die Zeile darüber. Unter **Einkäufe** gibt es ihn als PDF. |
+| „Fast alles ist weg“ oder „Hintergrund nicht erkannt“ beim Foto | Regler verschieben, sonst auf buntem Papier neu fotografieren. |
+| „Die Datei ist zu groß“ | Fotos dürfen 16 MB haben, Sicherungen 500 MB. |
 | Foto lässt sich nicht lesen | Als JPEG oder PNG speichern. iPhone: Einstellungen → Kamera → Formate → Maximale Kompatibilität. |
 | „Das ist keine Sicherung“ | Die ZIP-Datei so nehmen, wie sie heruntergeladen wurde. Nicht entpacken und neu packen. |
+| „Der private Schlüssel gehört nicht zu diesem Zertifikat“ | Zertifikat und Schlüssel müssen zusammen erstellt worden sein. |
+| Browser warnt vor der Verbindung | Das Zertifikat fehlt auf dem Gerät, ist abgelaufen oder gilt für eine andere Adresse. Unter **Technik → HTTPS** steht, wofür und wie lange es gilt. |
 | Seite nach HTTPS nicht erreichbar | Zertifikat und Namen prüfen: [HTTPS_SETUP.md](HTTPS_SETUP.md). |
 
 **Eltern-PIN vergessen?** Dieser Befehl setzt sie auf `1234` zurück:

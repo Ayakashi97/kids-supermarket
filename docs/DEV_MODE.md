@@ -14,6 +14,7 @@ Auf Kasse und Terminal erscheint dann ohne Neuladen oben rechts „Simulator“:
 | Unbekannte Karte | löst die Fehleranzeige aus |
 | NFC-UID, Halten | hält eine beliebige Karte oder einen Produkt-Tag hin |
 | PIN 1234 | gibt die Geheimzahl am Terminal ein |
+| Letzter Bon, Terminal, Eltern | öffnet die Seite in einem neuen Tab |
 
 > Beim Spielen ausschalten, sonst tippen Kinder darauf.
 

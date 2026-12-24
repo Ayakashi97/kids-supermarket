@@ -128,7 +128,7 @@ Das System ist jetzt erreichbar:
 3. **Als PWA installieren**:
    - Chrome: Menü `⋮` → *Zum Startbildschirm hinzufügen* oder *App installieren*
    - Safari: Teilen-Button 📤 → *Zum Home-Bildschirm*
-4. **Supermarkt Kasse** vom Startbildschirm öffnen — startet direkt im Vollbild im Querformat
+4. **Supermarkt Kasse** vom Startbildschirm öffnen — startet im Vollbild im Querformat (Android nur über HTTPS)
 
 > Falls der Browser eine Quer-/Hochformat-Warnung zeigt: Tablet ins Querformat drehen.
 
