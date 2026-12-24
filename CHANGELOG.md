@@ -7,35 +7,72 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ## [2.1.0] — unveröffentlicht
 
+### ⚠️ Nach der Aktualisierung
+
+- Kasse und Terminal einmal neu laden, sonst läuft dort noch die alte Version.
+- Bezahlart prüfen: Wer sie nie selbst gewählt hat, steht jetzt auf „Ohne Karte“.
+
 ### ✨ Neu
 
-- **Scanner an der Kasse**: Kabel, Funk-Stecker oder Bluetooth. Ware scannen, dann liegt sie auf dem Kassenband. Braucht kein HTTPS.
-- **Geführte Einrichtung** unter „Technik → Scanner“: Anleitung zur gewählten Verbindung mit Koppeln und ein Test, der live zeigt, was ankommt.
-- **Aufkleber**: Jedes Produkt hat einen eigenen QR-Code oder Strichcode zum Ausdrucken, in drei Größen und beliebiger Stückzahl.
-- **Echte Packungen**: Ihr Strichcode lässt sich an der Kasse einlesen und einem Produkt zuordnen.
-- **Einstellbar**: Pause bei gleicher Ware und was bei unbekannten Codes passiert.
+#### Scanner an der Kasse
+- **Ware scannen**: Sie liegt danach auf dem Kassenband. Geht mit Kabel, Funk-Stecker oder Bluetooth und braucht kein HTTPS. Voreingestellt ist „Aus“.
+- **Geführte Einrichtung** unter „Technik → Scanner“: Schritte zur gewählten Verbindung mit Koppeln und ein Test, der live zeigt, was ankommt.
+- **Hilfe „Klappt nicht?“**: unter anderem Tastatur-Modus, Zahl beim Koppeln, falsche Zeichen und fehlende Bildschirmtastatur.
+- **Echte Packungen**: Ihr Strichcode lässt sich an der Kasse oder direkt am Eltern-Gerät einlesen und einem Produkt zuordnen.
+- **Gleiche Ware nochmal**: sofort, nach 1 s (voreingestellt) oder nach 2 s.
+- **Unbekannter Code**: Fehlerton (voreingestellt) oder nichts tun. Ausgeblendete Produkte gelten als unbekannt.
+- Während des Bezahlens zählt kein Scan. Beim grünen Haken schließt der nächste Scan ihn und beginnt den neuen Einkauf.
 
-- **Terminal per QR-Code öffnen**: Der Code erscheint, sobald eine Bezahlart mit Karte gewählt ist.
-- **Erinnerung an die Sicherung**, wenn die letzte älter als 30 Tage ist.
+#### Aufkleber
+- **Eigener Code für jedes Produkt**, ohne ihn einzutragen. Zu finden unter „Produkte → Aufkleber zum Scannen drucken“ oder im Produkt selbst.
+- **Einstellbar**: QR-Code oder Strichcode, drei Größen, mit Name, Name und Preis oder ohne Text, bis zu 50 Stück je Produkt.
+- Aufkleber gelten auch nach neuem Namen, Preis oder Foto und nach dem Wiederherstellen einer Sicherung.
+
+#### Hinweise für Eltern
+- **Terminal per QR-Code öffnen**: Der Code steht unter „Bezahlen“, sobald eine Bezahlart mit Karte gewählt ist, und immer unter „Technik → Terminal-Handy“.
+- **Karten-Seite**: Sie sagt, wenn gerade ohne Karte bezahlt wird.
+- **Erinnerung an die Sicherung** auf der Seite „Produkte“ nach 30 Tagen. Das Datum der letzten steht unter „Technik → Sicherung“.
 
 ### 🔄 Geändert
 
-- Voreingestellt ist „Ohne Karte“, damit eine neue Kasse ohne zweites Gerät funktioniert. Wer die Bezahlart nie gewählt hat, stellt sie nach der Aktualisierung einmal ein.
-- Einstellungen speichern sich selbst. Vor dem Verlust ungespeicherter Eingaben fragt die App nach.
-- Meldungen erscheinen immer sichtbar unter der Kopfzeile, die zu HTTPS sind einfacher formuliert.
-- Bei „Karte antippen“ zeigt die Kasse eine tippende Hand, und das Terminal zeigt mit einem Pfeil, dass es mehr Karten gibt.
-- „Hand-Scanner“ heißt jetzt „NFC am Terminal-Handy“ und steht bei „Scanner“. Die Einstellung bleibt erhalten, die Datenbank ändert sich nicht.
+#### Einstellungen
+- **Voreinstellung „Ohne Karte“**, damit eine neue Kasse ohne zweites Gerät funktioniert. „Danach“ (Geheimzahl, Unterschrift) erscheint nur noch bei einer Bezahlart mit Karte.
+- **Sofort gespeichert**: Auswahlknöpfe beim Antippen, Textfelder beim Verlassen des Feldes. Einen Knopf haben nur noch Eltern-PIN, Kassenbon und HTTPS.
+- „Hand-Scanner“ heißt jetzt „NFC am Terminal-Handy“ und steht bei „Scanner“. Die Einstellung bleibt erhalten.
+
+#### Meldungen
+- Sie stehen immer sichtbar unter der Kopfzeile. „Gespeichert“ verschwindet von selbst, Fehler bleiben bis zum Schließen.
+- Die Meldungen zu HTTPS sind ohne Fachbegriffe und nennen den Befehl zum Neustart.
+
+#### Kasse und Terminal
+- Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
+- Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt.
+
+#### Dokumentation
+- Neu im Handbuch: Scanner, Aufkleber, App im Vollbild, Ein- und Ausschalten und mehr Hilfe bei Problemen.
+- Der Befehl zum Aktualisieren holt auf `version-2` jetzt wirklich neue Änderungen.
 
 ### 🐛 Behoben
 
+- „Gespeichert“ und Fehlermeldungen in den Einstellungen lagen außerhalb des sichtbaren Bereichs.
+- Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
 - Nach einem Fehler beim Bondruck ließ sich der Druck-Knopf nicht noch einmal drücken.
 - Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
+
+### 🔧 Technik
+
+- Die Datenbank ändert sich nicht: Strichcodes stehen im vorhandenen Feld für NFC-Tags. Aufkleber tragen eine gültige EAN-13 aus dem Bereich für eigene Nummern (`2…`).
+- Neues Socket-Ereignis `code_scanned`. `/api/products/by_nfc/<uid>` findet auch Strichcodes und Aufkleber.
+- `POST /admin/settings` ohne `section` antwortet mit 204 oder mit 400 und der Fehlermeldung.
 
 ## [2.0.0] — unveröffentlicht
 
 ### ✨ Neu
 
 - **Neue Kasse**: Regalböden mit Preisschildern, farbige Fächer und ein Kassenband, auf dem immer alles zu sehen ist. Bedienbar ohne Lesen.
+- **Für Kinderhände**: Doppeltes Tippen auf die grüne Taste kauft nicht zweimal, und der grüne Haken schließt sich nicht durch denselben Tipp.
+- **Terminal**: Es wird während einer Zahlung nicht dunkel, und das Zahlenfeld passt auch auf kleine Handys.
+- **Einlesen**: Kommt eine Zahlung dazwischen, sagt der Eltern-Bereich Bescheid.
 - **Fotos ohne Hintergrund**: Der Hintergrund wird beim Hochladen im Browser entfernt, mit Vorschau und Regler. Fotos werden geprüft, gedreht und verkleinert.
 - **Neuer Eltern-Bereich** fürs Handy: Fächer und Produkte auf einer Seite, Farben, Sortieren, Fotos entfernen, Preise und Namen am Regal ein- und ausblenden.
 - **Ruhigere Meldungen**: runder grüner Haken und Karte mit rotem Kreuz statt ganzer grüner und roter Bildschirme.
