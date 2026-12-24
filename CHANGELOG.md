@@ -62,6 +62,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ### 🔧 Technik
 
+- Alle Pakete sind auf dem neuesten Stand (24.12.2026): Python 3.15.3 im Container, Socket.IO im Browser 4.8.4, python-engineio 4.16.0. Alle übrigen waren schon aktuell.
 - Die Datenbank ändert sich nicht: Strichcodes stehen im vorhandenen Feld für NFC-Tags. Aufkleber tragen eine gültige EAN-13 aus dem Bereich für eigene Nummern (`2…`).
 - Neues Socket-Ereignis `code_scanned`. `/api/products/by_nfc/<uid>` findet auch Strichcodes und Aufkleber.
 - `POST /admin/settings` ohne `section` antwortet mit 204 oder mit 400 und der Fehlermeldung.

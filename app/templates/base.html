@@ -16,7 +16,7 @@
 </head>
 <body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
 {% block content %}{% endblock %}
-<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}?v=4.8.4"></script>
 <script src="{{ url_for('static', filename='js/shared.js') }}?v=2.1.8"></script>
 <script src="{{ url_for('static', filename='js/images.js') }}?v=2.1.8"></script>
 {% block scripts %}{% endblock %}

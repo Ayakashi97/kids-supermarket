@@ -10,7 +10,7 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - Code language: **English** (variables, functions, comments)
 
 ## Tech Stack
-- **Backend**: Python 3.11+, Flask, Flask-SocketIO
+- **Backend**: Python 3.15, Flask, Flask-SocketIO
 - **Frontend**: HTML + Vanilla CSS + Vanilla JS (no frameworks)
 - **Communication**: WebSockets (Flask-SocketIO) for real-time updates between tablet and smartphone terminal
 - **Database**: SQLite via SQLAlchemy (for products, categories, transactions, customer cards, settings)
