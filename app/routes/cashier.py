@@ -3,7 +3,7 @@ from flask import Blueprint, render_template, redirect, url_for, request
 from app.models import Product, Category
 from app.seed import DEFAULT_RECEIPT_LAYOUT
 from app.services.qr_generator import generate_qr_code_base64
-from app.utils import get_setting
+from app.utils import get_setting, to_local
 
 cashier_bp = Blueprint("cashier", __name__)
 
@@ -28,7 +28,7 @@ def terminal():
 @cashier_bp.route("/receipt/<int:tx_id>")
 def view_receipt(tx_id):
     from app.models import Transaction
-    from datetime import datetime
+    from datetime import datetime, timezone
 
     tx = Transaction.query.get_or_404(tx_id)
 
@@ -46,7 +46,7 @@ def view_receipt(tx_id):
     qr_target_url = f"{base_url}/receipt/{tx.id}"
     qr_code_image = generate_qr_code_base64(qr_target_url)
 
-    dt = tx.created_at or datetime.now()
+    dt = to_local(tx.created_at or datetime.now(timezone.utc))
     date_str = dt.strftime("%d.%m.%Y")
     time_str = dt.strftime("%H:%M Uhr")
 

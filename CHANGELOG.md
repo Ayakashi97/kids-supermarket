@@ -5,6 +5,13 @@ Alle wesentlichen Änderungen an **Kinder-Supermarkt** werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 Versionierung nach [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### 🐛 Behoben
+
+- **Terminal hängt nach unbekannter Karte**: Nach dem Countdown blieb der Bildschirm „Hoppla!“ dauerhaft stehen. Das Terminal kehrt jetzt zur Kartenabfrage zurück.
+- **Uhrzeit auf Bons und im Admin**: Zeiten wurden in UTC statt in Ortszeit angezeigt. `docker-compose.yml` setzt dafür `TZ` (Standard `Europe/Berlin`).
+
 ## [1.1.0] — 2026-12-20
 
 ### ✨ Hinzugefügt

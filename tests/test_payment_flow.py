@@ -1,4 +1,7 @@
+import os
+import time
 import unittest
+from datetime import datetime
 from app import create_app
 from app.db import db
 from app.models import Product, Card, Transaction, TransactionItem
@@ -96,6 +99,29 @@ class TestPaymentFlow(unittest.TestCase):
         tx = Transaction.query.one()
         self.assertIsNone(tx.card_id)
         self.assertEqual(tx.total_cents, 240)
+
+    def test_times_are_shown_in_local_time(self):
+        old_tz = os.environ.get("TZ")
+        os.environ["TZ"] = "Europe/Berlin"
+        time.tzset()
+        try:
+            # 23:30 UTC is already the next day in Berlin
+            db.session.add(Transaction(id=7, total_cents=80, created_at=datetime(2026, 12, 24, 23, 30)))
+            db.session.commit()
+            client = self.app.test_client()
+            with client.session_transaction() as session:
+                session["admin_logged_in"] = True
+
+            receipt = client.get("/receipt/7").get_data(as_text=True)
+            self.assertIn("25.12.2026", receipt)
+            self.assertIn("00:30 Uhr", receipt)
+            self.assertIn("25.12.2026 00:30", client.get("/admin/transactions").get_data(as_text=True))
+            dashboard = client.get("/admin/").get_data(as_text=True)
+            self.assertIn("25.12.2026 00:30", dashboard)
+            self.assertNotIn("24.12", dashboard)
+        finally:
+            os.environ.pop("TZ") if old_tz is None else os.environ.update(TZ=old_tz)
+            time.tzset()
 
 
 if __name__ == "__main__":

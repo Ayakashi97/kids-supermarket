@@ -1,5 +1,6 @@
 """Shared utility functions for Kinder-Supermarkt."""
 import logging
+from datetime import datetime, timezone
 
 logger = logging.getLogger(__name__)
 
@@ -19,6 +20,13 @@ def get_setting(key: str, default_val: str) -> str:
 def format_cents(cents: int) -> str:
     """Format integer cents as German currency string, e.g. 150 -> '1,50 €'."""
     return f"{cents / 100:.2f}".replace(".", ",") + " €"
+
+
+def to_local(dt: datetime) -> datetime:
+    """Convert a DB timestamp to local time. SQLite drops the timezone, so naive values are UTC."""
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.astimezone()
 
 
 def get_ssl_context():

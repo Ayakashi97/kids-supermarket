@@ -94,12 +94,12 @@ def dashboard():
     from datetime import datetime, timedelta, timezone, date as date_type
     raw_daily = (
         db.session.query(
-            func.date(Transaction.created_at).label("day_str"),
+            func.date(Transaction.created_at, "localtime").label("day_str"),
             func.sum(Transaction.total_cents).label("daily_total")
         )
         .filter(Transaction.created_at.isnot(None))
-        .group_by(func.date(Transaction.created_at))
-        .order_by(func.date(Transaction.created_at).desc())
+        .group_by(func.date(Transaction.created_at, "localtime"))
+        .order_by(func.date(Transaction.created_at, "localtime").desc())
         .limit(7)
         .all()
     )

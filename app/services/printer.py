@@ -3,7 +3,7 @@ import json
 import logging
 from datetime import datetime, timedelta, timezone
 from app.config import Config
-from app.utils import get_setting
+from app.utils import get_setting, to_local
 
 logger = logging.getLogger(__name__)
 
@@ -96,7 +96,7 @@ def print_receipt(transaction_data: dict, check_enabled: bool = True) -> tuple:
     created_at_str = transaction_data.get("created_at")
     if created_at_str:
         try:
-            dt = datetime.fromisoformat(created_at_str.replace("Z", "+00:00"))
+            dt = to_local(datetime.fromisoformat(created_at_str.replace("Z", "+00:00")))
             date_str = dt.strftime("%d.%m.%Y")
             time_str = dt.strftime("%H:%M Uhr")
         except Exception:

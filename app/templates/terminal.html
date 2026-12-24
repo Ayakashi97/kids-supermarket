@@ -1307,11 +1307,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     let errorRetryTimer = null;
+    let wasWaiting = false;
 
     socket.on("payment_error", (data) => {
         termPin = "";
         playSound('error');
         errorMessageDisplay.textContent = data.message || "Unbekannte Karte 😕";
+
+        // A second error during the countdown must not overwrite where we came from
+        if (!errorRetryTimer) wasWaiting = !stateWaiting.classList.contains("hidden");
 
         const errorBar = document.getElementById("errorCountdownBar");
         if (errorBar) {
@@ -1326,9 +1330,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (errorRetryTimer) clearTimeout(errorRetryTimer);
         errorRetryTimer = setTimeout(() => {
-            if (activePayState === "waiting" || activePayState === "error") {
-                showState(stateWaiting);
-            }
+            if (wasWaiting) showState(stateWaiting);
+            else resetTerminalToIdle();
         }, 3000);
     });
 

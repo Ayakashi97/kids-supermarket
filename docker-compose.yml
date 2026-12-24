@@ -13,6 +13,9 @@ services:
     # Pass through USB thermal printer if available
     # devices:
     #   - "/dev/usb/lp0:/dev/usb/lp0"
+    environment:
+      # Receipts and statistics use local time
+      TZ: ${TZ:-Europe/Berlin}
     env_file:
       - .env
     restart: unless-stopped

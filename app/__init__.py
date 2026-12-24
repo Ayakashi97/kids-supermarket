@@ -9,6 +9,7 @@ from app.services.socket_events import socketio, register_socket_events
 from app.routes.cashier import cashier_bp
 from app.routes.admin import admin_bp
 from app.routes.api import api_bp
+from app.utils import to_local
 
 logging.basicConfig(
     level=logging.INFO,
@@ -37,6 +38,8 @@ def create_app(config_class=Config):
     # Initialize extensions
     db.init_app(app)
     socketio.init_app(app, cors_allowed_origins="*")
+
+    app.add_template_filter(to_local)
 
     # Register blueprints
     app.register_blueprint(cashier_bp)

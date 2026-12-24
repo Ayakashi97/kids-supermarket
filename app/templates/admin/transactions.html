@@ -31,7 +31,7 @@
                 {% for tx in transactions %}
                 <tr>
                     <td data-label="Bon-Nr."><span class="badge badge-secondary">#{{ tx.id }}</span></td>
-                    <td data-label="Datum & Zeit">{{ tx.created_at.strftime('%d.%m.%Y %H:%M') if tx.created_at else '-' }}</td>
+                    <td data-label="Datum & Zeit">{{ (tx.created_at|to_local).strftime('%d.%m.%Y %H:%M') if tx.created_at else '-' }}</td>
                     <td data-label="Kunde / Karte">
                         {% if tx.card %}
                             <strong>{{ tx.card.name }}</strong> 💳

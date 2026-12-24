@@ -142,7 +142,7 @@
                     {% for tx in recent_transactions %}
                     <tr>
                         <td data-label="Bon"><span class="badge badge-secondary">#{{ tx.id }}</span></td>
-                        <td data-label="Datum" style="font-size:0.85rem;">{{ tx.created_at.strftime('%d.%m.%Y %H:%M') if tx.created_at else '-' }}</td>
+                        <td data-label="Datum" style="font-size:0.85rem;">{{ (tx.created_at|to_local).strftime('%d.%m.%Y %H:%M') if tx.created_at else '-' }}</td>
                         <td data-label="Kunde"><strong>{{ tx.card.name if tx.card else 'Gast' }}</strong></td>
                         <td data-label="Betrag"><strong style="color: var(--admin-accent);">{{ "%.2f"|format(tx.total_cents / 100)|replace('.', ',') }} €</strong></td>
                         <td><a href="{{ url_for('cashier.view_receipt', tx_id=tx.id) }}" target="_blank" class="btn btn-icon btn-secondary" title="Bon anzeigen">📄</a></td>
