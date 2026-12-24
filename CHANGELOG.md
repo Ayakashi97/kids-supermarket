@@ -12,6 +12,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Neue Kasse**: Regalböden mit Preisschildern, farbige Fächer und ein Kassenband, auf dem immer alles zu sehen ist. Bedienbar ohne Lesen.
 - **Fotos ohne Hintergrund**: Der Hintergrund wird beim Hochladen im Browser entfernt, mit Vorschau und Regler. Fotos werden geprüft, gedreht und verkleinert.
 - **Neuer Eltern-Bereich** fürs Handy: Fächer und Produkte auf einer Seite, Farben, Sortieren, Fotos entfernen, Preise und Namen am Regal ein- und ausblenden.
+- **Ruhigere Bestätigung**: runder grüner Haken statt eines ganzen grünen Bildschirms.
 - **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
 - **Mehr Einstellungen**: Währung, Produkte auf einmal, Töne, wie lange der Bildschirm anbleibt und wie lange der grüne Haken bleibt. Fächer dürfen ein Foto und jede Farbe haben, auch die Markise.
 - **Kassenbon**: Jeder Block lässt sich mehrfach einfügen und hat eigene Optionen.

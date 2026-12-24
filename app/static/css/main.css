@@ -77,15 +77,14 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* --- Payment screens, same language on cashier and terminal --- */
 #payment { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: #22282c; color: #fff; }
-#payment[data-view=success] { background: #23a14b; }
 #payment[data-view=error] { background: #d8322f; }
 #payment .view { display: none; }
 #payment[data-view=card] [data-view=card], #payment[data-view=pin] [data-view=pin], #payment[data-view=signature] [data-view=signature],
 #payment[data-view=error] [data-view=error], #payment[data-view=success] [data-view=success] { display: grid; place-items: center; gap: 24px; }
 #payment .view > svg { width: min(620px, 82vw); max-height: 70vh; }
-#payment .check { width: min(320px, 45vw); stroke-width: 3; }
-#customerPhoto { width: min(300px, 38vh); height: min(300px, 38vh); border: 10px solid #fff; border-radius: 50%; object-fit: cover; }
-#customerPhoto:not([hidden]) + .check { width: 150px; }
+#payment .view > .check { width: min(180px, 26vh); padding: min(38px, 5.5vh); border-radius: 50%; background: #23a14b; stroke-width: 3; }
+#customerPhoto { width: min(240px, 28vh); height: min(240px, 28vh); border: 8px solid #fff; border-radius: 50%; object-fit: cover; }
+#payment .view > #customerPhoto:not([hidden]) + .check { width: 110px; padding: 24px; }
 #signature { height: 110px; padding: 8px 20px; border-radius: 14px; background: #fff; }
 .card { fill: #ffd23f; stroke: #22282c; }
 .phone { fill: #46525a; stroke: #fff; }
@@ -100,7 +99,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 @keyframes shake { 25% { transform: translateX(-22px); } 75% { transform: translateX(22px); } }
 
 #cancelButton, #printButton { width: 96px; height: 96px; padding: 24px; border-radius: 50%; }
-#cancelButton { position: absolute; right: 28px; bottom: 28px; background: #d8322f; color: #fff; }
+#cancelButton, #printButton { position: absolute; right: 28px; bottom: 28px; }
+#cancelButton { background: #d8322f; color: #fff; }
 #printButton { background: #fff; color: #22282c; }
 #printButton:disabled { opacity: .5; }
 #printButton.done { background: #15702f; color: #fff; opacity: 1; }
