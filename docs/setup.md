@@ -2,6 +2,8 @@
 
 Schritt-für-Schritt-Anleitung für die vollständige Einrichtung des Systems auf einem **Raspberry Pi**, **Tablet** und **Smartphone**.
 
+Wie man spielt und alles anpasst, steht im **[Handbuch](handbuch.md)**.
+
 ---
 
 ## Inhaltsverzeichnis
@@ -82,7 +84,7 @@ Nach dem Neustart wieder per SSH anmelden:
 git clone https://github.com/Ayakashi97/kids-supermarket.git
 cd kids-supermarket
 
-# .env erstellen und anpassen (optional — Standardwerte funktionieren sofort)
+# .env anlegen (muss da sein) und darin FLASK_SECRET_KEY ändern
 cp .env.example .env
 
 # Starten
@@ -98,7 +100,7 @@ Das System ist jetzt erreichbar:
 | `http://<pi-ip>/admin` | Admin-Panel (Standard-PIN: `1234`) |
 | `http://<pi-ip>/receipt/preview` | Muster-Bon (PDF-Test) |
 
-> Den Pi-IP-Auflösen: `hostname -I` im Pi-Terminal oder im Router nachschauen.  
+> Die Adresse des Pi zeigt `hostname -I` im Pi-Terminal oder der Router.  
 > Alternativ funktioniert `http://supermarket-server.local` wenn mDNS aktiv ist.
 
 ---
@@ -108,9 +110,10 @@ Das System ist jetzt erreichbar:
 1. `http://<pi-ip>/admin` im Browser öffnen — PIN `1234` eingeben
 2. **PIN ändern**: Einstellungen → Eltern-PIN
 3. **Namen setzen**: Einstellungen → Laden → Name (z. B. *Emmis Kaufladen*)
-4. **Server-URL setzen**: Einstellungen → Technik → HTTPS → Adresse des Servers (z. B. `http://192.168.1.50`) — wichtig für QR-Codes auf Bons
-5. **Kundenkarten registrieren**: Karten → `+` → Name eingeben → Smartphone mit NFC-Tag tippen → Speichern
-6. **Simulator ausschalten**: Einstellungen → Technik → Simulator → Aus *(für den echten Spielbetrieb)*
+4. **Bezahlart wählen**: Einstellungen → Bezahlen. „Karte antippen“ geht mit jedem Handy, „Ohne Karte“ sogar ohne Terminal
+5. **Server-URL setzen**: Einstellungen → Technik → HTTPS → Adresse des Servers (z. B. `http://192.168.1.50`) — wichtig für QR-Codes auf Bons
+6. **Kundenkarten anlegen**: Karten → `+` → Name eingeben → Speichern. Für echte NFC-Karten auf *Einlesen* tippen und die Karte an das Terminal-Handy halten
+7. **Simulator ausschalten**: Einstellungen → Technik → Simulator → Aus *(für den echten Spielbetrieb)*
 
 ---
 
@@ -121,7 +124,7 @@ Das System ist jetzt erreichbar:
 3. **Als PWA installieren**:
    - Chrome: Menü `⋮` → *Zum Startbildschirm hinzufügen* oder *App installieren*
    - Safari: Teilen-Button 📤 → *Zum Home-Bildschirm*
-4. **Supermarkt Kasse 🛒** vom Startbildschirm öffnen — startet direkt im Vollbild im Querformat
+4. **Supermarkt Kasse** vom Startbildschirm öffnen — startet direkt im Vollbild im Querformat
 
 > Falls der Browser eine Quer-/Hochformat-Warnung zeigt: Tablet ins Querformat drehen.
 
@@ -135,10 +138,10 @@ Das System ist jetzt erreichbar:
 
 1. Smartphone mit WLAN verbinden
 2. **Google Chrome** öffnen → `https://<pi-ip>/terminal` aufrufen
-3. Grünen Button **`📱 NFC-Leser aktivieren`** tippen → *Erlauben* antippen
-   - *Die App merkt sich diese Aktivierung dauerhaft — der Button verschwindet danach.*
+3. **NFC einschalten** antippen → *Erlauben* antippen
+   - *Chrome merkt sich die Erlaubnis, der Knopf verschwindet danach.*
 4. Chrome-Menü `⋮` → *Zum Startbildschirm hinzufügen*
-5. **Supermarkt Terminal 💳** vom Startbildschirm öffnen — Vollbild, kein Browser-Chrome
+5. **Terminal** vom Startbildschirm öffnen — Vollbild, kein Browser-Chrome
 
 Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 
@@ -147,7 +150,7 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 1. iPhone mit WLAN verbinden
 2. **Safari** öffnen → `http://<pi-ip>/terminal` aufrufen *(HTTP reicht für iOS)*
 3. Teilen-Button 📤 → *Zum Home-Bildschirm*
-4. **Supermarkt Terminal 💳** öffnen — Kinder tippen auf ihr Karten-Avatar-Bild
+4. **Terminal** öffnen — Kinder tippen auf ihr Kartenbild
 
 ---
 
@@ -173,7 +176,7 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
    docker compose down && docker compose up -d
    ```
 
-5. Im Admin-Panel prüfen: **Einstellungen → Technik → Bondrucker → Gerätepfad** → `/dev/usb/lp0`
+5. Im Admin-Panel unter **Einstellungen → Technik → Bondrucker** den *USB-Drucker* einschalten, *Papierbreite* wählen und den *Gerätepfad* prüfen (`/dev/usb/lp0`)
 
 ---
 
@@ -182,10 +185,10 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 Das Terminal-Smartphone kann im Leerlauf als NFC-Scanner für Waren eingesetzt werden — wie ein echter Supermarkt-Scanner.
 
 1. **Aktivieren**: Einstellungen → Technik → Terminal-Handy → *Hand-Scanner* → An
-2. **NFC-Tags Produkten zuweisen**: Admin → Produkte → Produkt bearbeiten → Feld *NFC-Tag* → `Scan 🏷️` klicken → Tag an Smartphone halten → Speichern
-3. **Im Spiel**: Im Leerlauf zeigt das Terminal **„Scanner bereit!"**. NFC-Tag an das Handy halten → Kassen-Scanner-Ton + Vibration → Produkt erscheint im Warenkorb auf dem Tablet
+2. **NFC-Tags Produkten zuweisen**: Admin → Produkte → Produkt antippen → *NFC-Tag für den Hand-Scanner* → *Einlesen* → Tag an das Terminal-Handy halten → Speichern
+3. **Im Spiel**: Im Leerlauf zeigt das Terminal einen Strichcode. NFC-Tag an das Handy halten → Scanner-Ton und Vibration → Produkt liegt auf dem Kassenband
 
-> Sobald auf dem Tablet `Bezahlen` getippt wird, wechselt das Terminal automatisch in den Zahlungsmodus.
+> Sobald auf dem Tablet die grüne Taste getippt wird, wechselt das Terminal automatisch in den Zahlungsmodus.
 
 ---
 
@@ -196,11 +199,11 @@ Android Chrome erlaubt Web NFC **nur über HTTPS**. Für den iOS-Touchscreen-Mod
 ### Option A: Direkt im Admin-Panel (empfohlen)
 
 1. Einstellungen → Technik → **HTTPS**
-2. `.pem` Zertifikat und privaten Schlüssel hochladen
-3. Optional: CA-Kette hochladen
-4. Basis-URL auf `https://` aktualisieren → Speichern
+2. Zertifikat (`.pem`) und privaten Schlüssel hochladen, falls nötig auch die Zertifikatskette
+3. *Adresse des Servers* mit `https://` eintragen → Speichern
+4. Neu starten: `docker compose restart`
 
-Das System startet automatisch einen HTTPS-Server auf Port 443 und leitet HTTP → HTTPS weiter.
+Danach läuft HTTPS auf Port 443, und HTTP wird dorthin weitergeleitet.
 
 ### Option B: Externe Anleitung
 
@@ -225,6 +228,6 @@ Alle Werte in der `.env`-Datei (aus `.env.example` kopieren):
 | `FLASK_DEBUG` | `false` | Flask-Debugger, nur auf dem eigenen Rechner |
 | `UPLOAD_FOLDER` | `app/static/images` | Ordner für hochgeladene Fotos |
 | `TZ` | `Europe/Berlin` | Zeitzone für Bons und Statistik |
-| `DATABASE_URL` | `sqlite:///data/supermarket.db` | Datenbank-Pfad (nicht ändern) |
+| `DATABASE_URL` | `app/data/supermarkt.db` im Projekt | Datenbank-Pfad (nicht ändern) |
 
-> Alle Einstellungen können nach dem Start auch direkt im **Admin-Panel → Einstellungen** geändert werden — ohne Neustart.
+> `ADMIN_PIN`, `SHOP_NAME`, `PRINTER_DEVICE` und `DEV_MODE` gelten nur beim ersten Start, danach zählt **Admin-Panel → Einstellungen**. Die übrigen Werte stehen nur hier. Alle Einstellungen erklärt das [Handbuch](handbuch.md#alle-einstellungen).

@@ -6,7 +6,7 @@ Der Simulator testet das ganze System auf einem Computer, ohne Raspberry Pi, Han
 
 Im Eltern-Bereich unter *Einstellungen → Technik → Simulator*. Vor dem ersten Start geht es auch mit `DEV_MODE=true` in der `.env`, danach gilt nur noch die Einstellung.
 
-Auf Kasse und Terminal erscheint dann oben rechts „Simulator“:
+Auf Kasse und Terminal erscheint dann ohne Neuladen oben rechts „Simulator“:
 
 | Knopf | Wirkung |
 |---|---|

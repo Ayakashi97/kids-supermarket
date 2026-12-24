@@ -1,0 +1,503 @@
+# Handbuch Kinder-Supermarkt
+
+Alles, was du zum Einrichten, Spielen und Anpassen brauchst. Die Bilder zeigen die mitgelieferten Beispielprodukte.
+
+**Zum Spielen:** [So funktioniert es](#so-funktioniert-es) · [Die Kasse](#die-kasse) · [Das Terminal](#das-terminal) · [Bezahlarten](#bezahlarten)
+
+**Für Eltern:** [Anmelden](#der-eltern-bereich) · [Produkte und Fächer](#produkte-und-fächer) · [Fotos](#fotos) · [Kundenkarten](#kundenkarten) · [Einkäufe und Bons](#einkäufe-und-bons) · [Alle Einstellungen](#alle-einstellungen)
+
+**Technik:** [Hand-Scanner](#hand-scanner) · [Bondrucker](#bondrucker) · [HTTPS](#https) · [Simulator](#simulator) · [Fremde Lesegeräte](#fremde-lesegeräte) · [Sichern](#sichern-und-wiederherstellen) · [Aktualisieren](#aktualisieren) · [`.env`](#werte-in-der-env) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+
+---
+
+## So funktioniert es
+
+| Gerät | Aufgabe | Adresse |
+|---|---|---|
+| Raspberry Pi oder anderer Computer | Server, läuft im Hintergrund | |
+| Tablet, quer | Kasse | `http://<adresse>/` |
+| Handy, hoch | Bezahl-Terminal | `http://<adresse>/terminal` |
+| Dein Handy oder Computer | Eltern-Bereich | `http://<adresse>/admin` |
+
+Alle Geräte müssen im selben WLAN sein. Internet braucht das Spiel nicht.
+
+Nur die Kasse ist Pflicht. Ohne Terminal stellst du die Bezahlart auf [„Ohne Karte“](#bezahlarten).
+
+### Der schnellste Weg zum ersten Einkauf
+
+1. Server nach der [Einrichtung](setup.md) starten.
+2. Auf dem Tablet `http://<adresse>/` öffnen. Es sind schon zwölf Produkte da.
+3. Im Eltern-Bereich `http://<adresse>/admin` anmelden, PIN `1234`.
+4. Unter **Einstellungen → Eltern-PIN** eine eigene PIN vergeben.
+5. Unter **Einstellungen → Bezahlen** eine Bezahlart wählen. „Karte antippen“ geht mit jedem Handy.
+
+---
+
+## Die Kasse
+
+![Kasse mit Fächern links, Regal in der Mitte und Kassenband unten](images/kasse.webp)
+
+Kinder müssen dafür nicht lesen können:
+
+1. **Links** ein Fach antippen. Das Regal bekommt die Farbe des Fachs.
+2. **In der Mitte** Ware antippen. Sie liegt danach auf dem Kassenband.
+3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab vier Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
+4. **Die grüne Taste** startet das Bezahlen.
+
+Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Fächer ohne Produkte zeigt die Kasse nicht.
+
+| Warten auf die Karte | Bezahlt | Das hat nicht geklappt |
+|---|---|---|
+| ![Karte bewegt sich zum Handy](images/kasse-karte.webp) | ![Grüner Haken mit Unterschrift](images/kasse-bezahlt.webp) | ![Karte mit Kreuz auf rotem Grund](images/kasse-fehler.webp) |
+| Das rote Kreuz bricht ab, die Ware bleibt auf dem Band. | Schließt von selbst oder beim Antippen. Das Band ist dann leer. | Zum Beispiel eine unbekannte Karte. Danach geht es von allein weiter. |
+
+---
+
+## Das Terminal
+
+Das Terminal zeigt immer den passenden Schritt. Es findet auch nach einem Neuladen in die laufende Zahlung zurück.
+
+| Karte antippen | Karte ans Handy halten | Geheimzahl | Unterschrift |
+|---|---|---|---|
+| ![Kundenkarten zum Antippen](images/terminal-antippen.webp) | ![Karte bewegt sich zum Handy](images/terminal-halten.webp) | ![Zahlenfeld](images/terminal-pin.webp) | ![Unterschriftenfeld](images/terminal-unterschrift.webp) |
+
+Danach erscheint der grüne Haken mit dem Bild des Kunden:
+
+<img src="images/terminal-bezahlt.webp" alt="Grüner Haken mit Kundenbild" width="220">
+
+Im Leerlauf wird das Terminal dunkel und zeigt einen Mond. Antippen oder eine neue Zahlung weckt es.
+
+---
+
+## Bezahlarten
+
+Einstellen unter **Einstellungen → Bezahlen**. Wirkt sofort, ohne Neuladen.
+
+| So wird bezahlt | Was passiert | Was du brauchst |
+|---|---|---|
+| **Ohne Karte** | Die grüne Taste bezahlt sofort. Der Kunde heißt auf dem Bon „Gast“. | nur die Kasse |
+| **Karte antippen** | Das Terminal zeigt alle Kundenkarten, das Kind tippt auf seine. | beliebiges Handy |
+| **Karte ans Handy halten** | Echte NFC-Karte ans Terminal halten. | Android mit NFC und Chrome, [HTTPS](#https), NFC-Karten |
+
+Bei „Karte ans Handy halten“ zeigen Handys ohne NFC, auch iPhones, von selbst die Karten zum Antippen.
+
+| Danach | Was passiert |
+|---|---|
+| **Sofort fertig** | Karte genügt. |
+| **Irgendeine Geheimzahl** | Vier beliebige Ziffern. Gut für Kinder, die noch keine Zahl behalten. |
+| **Eigene Geheimzahl** | Nur die Zahl der Karte gilt. Ohne eigene Zahl gilt `1234`. |
+| **Unterschrift** | Mit dem Finger unterschreiben. Die Unterschrift steht auf dem PDF-Bon. |
+
+---
+
+## Der Eltern-Bereich
+
+<img src="images/eltern-anmelden.webp" alt="Anmeldung mit PIN" width="260">
+
+`http://<adresse>/admin` öffnen und die PIN eingeben. Voreingestellt ist `1234`.
+
+Es gibt vier Seiten: **Produkte**, **Karten**, **Einkäufe** und **Einstellungen**. Was du speicherst, sehen Kasse und Terminal sofort. **Abmelden** steht ganz unten in den Einstellungen.
+
+> Die PIN hält Kinder ab, keine Angreifer: Falsche Versuche werden nicht begrenzt. Der Server gehört nur ins eigene WLAN, nicht ins Internet.
+
+---
+
+## Produkte und Fächer
+
+| Übersicht | Sortieren | Produkt | Fach |
+|---|---|---|---|
+| ![Produkte nach Fächern](images/eltern-produkte.webp) | ![Pfeile zum Sortieren](images/eltern-sortieren.webp) | ![Produkt bearbeiten](images/eltern-produkt.webp) | ![Fach bearbeiten](images/eltern-fach.webp) |
+
+### Produkt anlegen oder ändern
+
+Im Fach auf **+** tippen oder ein Produkt antippen.
+
+| Feld | Bedeutung |
+|---|---|
+| Foto | siehe [Fotos](#fotos) |
+| Name | bis 100 Zeichen. Steht auf dem Bon, am Regal nur auf Wunsch |
+| Preis | zum Beispiel `1,50` |
+| Fach | in welchem Fach die Ware liegt |
+| Im Regal zeigen | aus: Das Produkt verschwindet von der Kasse, bleibt aber gespeichert |
+| Bild ohne Foto | Emoji, das ohne Foto erscheint. Es lässt sich auch ein eigenes eintippen |
+| NFC-Tag für den Hand-Scanner | siehe [Hand-Scanner](#hand-scanner) |
+
+**Produkt löschen** steht unter dem Formular. Alte Bons behalten Name und Preis.
+
+### Fächer
+
+**Bearbeiten** neben dem Namen des Fachs. Ein Fach hat Name, Foto oder Emoji und eine Farbe: acht zur Auswahl oder mit **+** eine eigene. Neue Fächer legst du unten auf der Seite an.
+
+- **An der Kasse zeigen** aus: Das Fach verschwindet mit allen Produkten von der Kasse.
+- Löschen geht erst, wenn das Fach leer ist.
+
+### Reihenfolge
+
+Oben auf **Sortieren** tippen, mit den Pfeilen verschieben, dann **Fertig**.
+
+> **Restaurant oder Eisdiele statt Supermarkt?** Laden umbenennen, Fächer wie „Pizza“ und „Getränke“ anlegen, Gerichte als Produkte mit Foto eintragen.
+
+---
+
+## Fotos
+
+<img src="images/eltern-foto.webp" alt="Foto mit entferntem Hintergrund und Regler" width="300">
+
+1. Produkt auf ein **buntes Blatt Papier** legen, das sich farblich deutlich abhebt.
+2. Gleichmäßiges Licht, wenig Schatten, das Produkt ganz im Bild.
+3. Auf **Foto hinzufügen** tippen. Der Hintergrund verschwindet von selbst.
+4. Fehlt etwas vom Produkt, den Regler nach links schieben. Ist noch Hintergrund da, nach rechts. Ganz links bleibt das Foto, wie es ist.
+5. **Speichern**.
+
+| Gelingt gut | Gelingt schlecht |
+|---|---|
+| Banane auf blauem Papier | Ei auf weißem Teller |
+| Milchpackung auf rotem Papier | Brot auf einem Holztisch |
+
+- Bilder mit durchsichtigem Hintergrund bleiben unverändert, zum Beispiel ein in der iPhone-Fotos-App ausgeschnittenes Motiv.
+- Erlaubt sind JPEG, PNG und WebP bis 16 MB. Die App dreht sie richtig und verkleinert sie auf höchstens 800 Pixel.
+- Das Freistellen passiert im Browser. Das Foto geht nur an deinen eigenen Server.
+
+---
+
+## Kundenkarten
+
+| Übersicht | Karte bearbeiten |
+|---|---|
+| ![Kundenkarten](images/eltern-karten.webp) | ![Karte bearbeiten](images/eltern-karte.webp) |
+
+Auf **+** tippen, Name und am besten ein Foto eintragen, speichern. Damit lässt sich die Karte schon antippen.
+
+**Mit echter NFC-Karte:** Auf **Einlesen** tippen und die Karte an das Terminal-Handy halten. Das Terminal zeigt dabei ein Plus:
+
+<img src="images/terminal-einlesen.webp" alt="Terminal wartet auf eine neue Karte" width="220">
+
+Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt sich nur einmal vergeben.
+
+- **Geheimzahl**: vier Ziffern, gilt nur bei „Eigene Geheimzahl“.
+- **Karte funktioniert** aus: Die Karte wird an der Kasse abgelehnt.
+- „Lena“ und „Papa“ sind Beispiele und lassen sich ändern oder löschen. Sind gar keine Karten mehr da, legt der nächste Start die beiden wieder an.
+
+---
+
+## Einkäufe und Bons
+
+| Einkäufe | Kassenbon |
+|---|---|
+| ![Statistik und Liste der Kassenbons](images/eltern-einkaeufe.webp) | ![Kassenbon mit Unterschrift](images/bon.webp) |
+
+- Die Seite zeigt Umsatz, die letzten sieben Spieltage, Beliebtes, Stammkunden und die letzten 50 Bons.
+- Ein Bon öffnet sich beim Antippen. **Drucken / als PDF speichern** geht mit jedem Drucker, den dein Gerät kennt.
+- **Löschen** entfernt einen Bon, **Alle Einkäufe löschen** setzt die Statistik zurück. Beides ist endgültig.
+
+---
+
+## Alle Einstellungen
+
+Jeder Abschnitt hat einen eigenen Knopf **Speichern**. Alles wirkt sofort an Kasse und Terminal, nur die HTTPS-Verbindung braucht einen Neustart.
+
+### Laden
+
+<img src="images/einstellungen-laden.webp" alt="Einstellungen für den Laden" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Name** | bis 60 Zeichen | Kinder-Supermarkt | auf dem Bon, im Eltern-Bereich und im Titel |
+| **Farbe der Markise** | neun Farben oder eine eigene | Rot | Markise an Kasse, Terminal und im Eltern-Bereich |
+| **Währung** | bis 8 Zeichen, auch leer | € | hinter dem Preis am Terminal, auf dem Bon und bei den Einkäufen. „Taler“ und „Muscheln“ gehen auch |
+| **Preise am Regal** | An, Aus | An | Preisschilder an der Kasse |
+| **Namen am Regal** | An, Aus | Aus | Produktnamen an der Kasse, für Kinder, die schon lesen |
+| **Produkte auf einmal** | bis 4, bis 6, bis 8 | bis 8 | Weniger Produkte werden größer. Der Rest kommt über den Pfeil |
+| **Töne** | Normal, Leise, Aus | Normal | Töne an Kasse und Terminal |
+| **Bildschirm bleibt an** | 10 min, 30 min, 1 Stunde, immer | 10 min | so lange nach der letzten Berührung oder Zahlung. Der Browser erlaubt das nur über [HTTPS](#https), sonst gilt die Einstellung des Geräts |
+
+So sieht die Kasse mit eigener Farbe, Namen und höchstens vier Plätzen aus:
+
+![Kasse mit lila Markise, Namen und Pfeil](images/kasse-angepasst.webp)
+
+### Bezahlen
+
+<img src="images/einstellungen-bezahlen.webp" alt="Einstellungen zum Bezahlen" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **So wird bezahlt** | Ohne Karte, Karte antippen, Karte ans Handy halten | Karte ans Handy halten | siehe [Bezahlarten](#bezahlarten) |
+| **Danach** | Sofort fertig, Irgendeine Geheimzahl, Eigene Geheimzahl, Unterschrift | Sofort fertig | gilt nur beim Bezahlen mit Karte |
+| **Grüner Haken bleibt** | 3 s, 6 s, 10 s, 20 s | 6 s | an Kasse und Terminal. Antippen schließt ihn an der Kasse früher |
+
+### Eltern-PIN
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Neue PIN** | 4 bis 8 Ziffern | 1234 | Anmeldung im Eltern-Bereich |
+
+### Technik: Terminal-Handy
+
+<img src="images/technik-terminal.webp" alt="Einstellungen für das Terminal" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Hand-Scanner** | An, Aus | Aus | siehe [Hand-Scanner](#hand-scanner) |
+| **Im Leerlauf dunkel nach** | 15 s, 30 s, 1 min, 2 min, 5 min, nie | 30 s | schwarzes Bild mit Mond, nicht während einer Zahlung |
+
+### Technik: Bondrucker
+
+<img src="images/technik-printer.webp" alt="Einstellungen für den Drucker" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **USB-Drucker** | An, Aus | Aus | schaltet den Druck ein, siehe [Bondrucker](#bondrucker) |
+| **Nach dem Bezahlen** | Druck-Knopf zeigen, Immer drucken, Nur PDF | Druck-Knopf zeigen | wann gedruckt wird |
+| **Papierbreite** | 58 mm, 80 mm | 58 mm | Breite von gedrucktem Bon und PDF |
+| **Höchstens Bons pro Stunde** | 1 bis 500 | 20 | Schutz für die Papierrolle |
+| **Gerätepfad** | beginnt mit `/` | `/dev/usb/lp0` | wo der Server den Drucker findet |
+
+### Technik: Kassenbon gestalten
+
+![Baukasten für den Kassenbon mit Vorschau](images/technik-bon.webp)
+
+Der Bon besteht aus Blöcken. Rechts siehst du sofort das Ergebnis.
+
+- **Auge** blendet einen Block aus, **Pfeile** oder Ziehen verschieben ihn, das **Zahnrad** öffnet seine Optionen, der **Papierkorb** entfernt ihn.
+- Unten kommen neue Blöcke dazu. „Einkauf und Summe“ lässt sich nur ausblenden.
+- **Muster-Bon** zeigt den zuletzt gespeicherten Bon. **Zurücksetzen** holt den ursprünglichen Aufbau zurück, gültig nach dem Speichern.
+
+| Block | Optionen |
+|---|---|
+| Ladenname | Zeichen links und rechts (nur PDF), Ausrichtung |
+| Text | Text, Ausrichtung |
+| Linie | gestrichelt, durchgezogen oder nur Abstand |
+| Nummer und Datum | Bon-Nummer, Datum und Uhrzeit einzeln an oder aus |
+| Kunde | keine |
+| Einkauf und Summe | Wort vor der Summe |
+| Unterschrift | Überschrift |
+| QR-Code | Text darunter |
+
+Thermodrucker können keine Emojis drucken. Sie fehlen auf dem gedruckten Bon, im PDF sind sie da.
+
+### Technik: HTTPS
+
+<img src="images/technik-https.webp" alt="Einstellungen für HTTPS" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Verbindung** | HTTP, HTTPS | HTTP | gilt nach einem Neustart, siehe [HTTPS](#https) |
+| **Adresse des Servers** | `http://…`, `https://…` oder leer | leer | steht im QR-Code auf dem Bon. Leer: die Adresse, unter der die Kasse gerade geöffnet ist |
+| Zertifikat, Privater Schlüssel, Zertifikatskette | Dateien | keine | Zertifikat und Schlüssel immer zusammen hochladen |
+
+### Technik: Simulator
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Simulator an Kasse und Terminal** | An, Aus | Aus | siehe [Simulator](#simulator) |
+
+---
+
+## Hand-Scanner
+
+<img src="images/terminal-scanner.webp" alt="Terminal zeigt die gescannte Banane" width="220">
+
+Das Terminal-Handy wird zum Scanner: Ware mit NFC-Tag ans Handy halten, es piept, und sie liegt auf dem Kassenband. Du brauchst Android mit Chrome, [HTTPS](#https) und NFC-Aufkleber.
+
+1. **Einstellungen → Technik → Terminal-Handy → Hand-Scanner** auf An.
+2. Produkt öffnen, **NFC-Tag für den Hand-Scanner** aufklappen, auf **Einlesen** tippen, Tag ans Terminal-Handy halten, speichern.
+
+Während einer Zahlung liest das Terminal nur Kundenkarten.
+
+---
+
+## Bondrucker
+
+Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Drucker gibt es jeden Bon als PDF.
+
+1. Drucker am Server anschließen und den Pfad nachsehen:
+
+   ```bash
+   ls -l /dev/usb/lp*
+   ```
+
+2. In `docker-compose.yml` unter `web` freigeben:
+
+   ```yaml
+       devices:
+         - "/dev/usb/lp0:/dev/usb/lp0"
+   ```
+
+3. Neu starten:
+
+   ```bash
+   docker compose up -d
+   ```
+
+4. Unter **Einstellungen → Technik → Bondrucker** den USB-Drucker einschalten und die Papierbreite wählen.
+
+Bei „Druck-Knopf zeigen“ erscheint der Knopf neben dem grünen Haken. Er ist so lange da wie der Haken. Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
+
+---
+
+## HTTPS
+
+Android liest NFC-Karten nur über eine verschlüsselte Verbindung. Auch „Bildschirm bleibt an“ braucht sie. Für alles andere reicht HTTP.
+
+1. Zertifikat erstellen und auf den Geräten installieren: [HTTPS_SETUP.md](HTTPS_SETUP.md).
+2. Unter **Einstellungen → Technik → HTTPS** Zertifikat und Schlüssel hochladen. HTTPS ist damit eingeschaltet.
+3. Neu starten:
+
+   ```bash
+   docker compose restart
+   ```
+
+4. Am Terminal-Handy `https://<adresse>/terminal` öffnen, **NFC einschalten** antippen und erlauben.
+
+**Zertifikat löschen** schaltet nach einem Neustart zurück auf HTTP.
+
+---
+
+## Simulator
+
+![Kasse mit geöffnetem Simulator](images/simulator.webp)
+
+Testet Karten, Geheimzahl und Terminal ohne NFC. Einschalten unter **Einstellungen → Technik → Simulator**, vor dem Spielen wieder ausschalten. Was jeder Knopf tut, steht in [DEV_MODE.md](DEV_MODE.md).
+
+---
+
+## Fremde Lesegeräte
+
+Andere Geräte melden eine Karte über eine Adresse, zum Beispiel iOS-Kurzbefehle, Home Assistant oder ein PN532-Leser:
+
+```bash
+curl "http://<adresse>/api/nfc_tap?uid=04:A1:B2:C3"
+```
+
+Das wirkt genauso, als hieltest du die Karte ans Terminal. In der Antwort steht unter `result`, was passiert ist:
+
+| `result` | Bedeutung |
+|---|---|
+| `paid` | bezahlt |
+| `needs_pin`, `needs_signature` | am Terminal geht es weiter |
+| `product_scanned` | Produkt liegt auf dem Band (Hand-Scanner an) |
+| `captured` | Karte wurde im Eltern-Bereich eingelesen |
+| `rejected` | Karte unbekannt oder ausgeschaltet |
+| `ignored` | gerade nichts zu tun |
+
+Diese Adresse braucht keine Anmeldung. Weitere Adressen stehen in der [README](../README.md#-rest-api).
+
+---
+
+## Sichern und wiederherstellen
+
+Zwei Dinge gehören zusammen:
+
+| Was | Wo |
+|---|---|
+| Datenbank und Zertifikate | Docker-Volume `db_data`, im Container `/app_root/app/data` |
+| Fotos | Ordner `app/static/images` im Projekt |
+
+**Sichern**, im Projektordner:
+
+```bash
+mkdir -p sicherung && docker compose stop
+```
+
+```bash
+docker cp supermarket_web:/app_root/app/data sicherung/data
+```
+
+```bash
+cp -R app/static/images sicherung/
+```
+
+```bash
+docker compose start
+```
+
+Für jede weitere Sicherung einen neuen Ordnernamen nehmen. Die Sicherung enthält auch den privaten Schlüssel, also nicht weitergeben.
+
+**Wiederherstellen.** Das ersetzt den aktuellen Stand. Fehlen beim Kopieren der Fotos Rechte, `sudo` davorsetzen:
+
+```bash
+docker compose stop
+```
+
+```bash
+docker cp sicherung/data/. supermarket_web:/app_root/app/data
+```
+
+```bash
+cp -R sicherung/images/. app/static/images/
+```
+
+```bash
+docker compose start
+```
+
+> `docker compose down -v` löscht die Datenbank. Ohne `-v` bleibt sie erhalten.
+
+---
+
+## Aktualisieren
+
+Vorher [sichern](#sichern-und-wiederherstellen), dann:
+
+```bash
+git pull
+```
+
+```bash
+docker compose up -d --build
+```
+
+**Von Version 1 auf 2:** Produkte, Karten, Einkäufe, Fotos und Einstellungen bleiben. Die Datenbank wird beim ersten Start ergänzt, Version 1 kann sie danach weiter benutzen. Zwei Dinge prüfen:
+
+- Der Simulator bleibt an, wenn der Entwicklermodus an war. Ausschalten unter **Einstellungen → Technik → Simulator**.
+- Der alte Modus „Hardware“ hatte nie eine Funktion und wird zu „Karte ans Handy halten“.
+
+---
+
+## Werte in der `.env`
+
+Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehen sie nicht im Eltern-Bereich. Nach einer Änderung `docker compose up -d` ausführen.
+
+| Wert | Voreingestellt | Bedeutung |
+|---|---|---|
+| `FLASK_SECRET_KEY` | bekannter Platzhalter | schützt die Anmeldung. **Bitte ändern**, zum Beispiel auf die Ausgabe von `openssl rand -hex 32` |
+| `HTTP_PORT` | `80` | Port nach außen |
+| `HTTPS_PORT` | `443` | Port nach außen. Die Weiterleitung von HTTP auf HTTPS geht nur mit `443` |
+| `TZ` | `Europe/Berlin` | Zeitzone für Bons und Statistik |
+| `DATABASE_URL`, `UPLOAD_FOLDER` | im Projekt | Speicherorte, nur für [Tests ohne Docker](DEV_MODE.md#lokal-starten) ändern |
+| `FLASK_DEBUG` | `false` | nur zum Programmieren, nie beim Spielen |
+
+`SHOP_NAME`, `ADMIN_PIN`, `PRINTER_DEVICE` und `DEV_MODE` gelten nur beim allerersten Start. Danach zählt der Eltern-Bereich.
+
+**Fest eingebaut** sind technische Grenzen: 99 Stück je Produkt, 16 MB je Foto, 800 Pixel Bildgröße, 50 Bons in der Liste.
+
+---
+
+## Wenn etwas nicht klappt
+
+| Problem | Lösung |
+|---|---|
+| Kasse oder Terminal zeigt ein Verbindungssymbol | Server oder WLAN ist weg. Die Seite verbindet sich von selbst wieder. |
+| Terminal zeigt Karten zum Antippen statt „halten“ | Adresse muss mit `https://` beginnen, Handy muss Android mit Chrome und eingeschaltetem NFC sein. **NFC einschalten** antippen. |
+| „NFC einschalten“ kommt immer wieder | In den Chrome-Einstellungen der Seite NFC erlauben. |
+| Rotes Bild beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
+| „Noch keine Karten“ am Terminal | Im Eltern-Bereich unter **Karten** eine anlegen. |
+| Fach fehlt an der Kasse | Es ist leer, alle Produkte sind ausgeblendet oder „An der Kasse zeigen“ ist aus. |
+| Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |
+| Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS. Sonst die Zeit in den Einstellungen des Geräts erhöhen. |
+| QR-Code öffnet nichts | **Adresse des Servers** eintragen. `localhost` geht nur auf dem Server selbst. |
+| Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Grenze pro Stunde erreicht? |
+| Foto lässt sich nicht lesen | Als JPEG oder PNG speichern. iPhone: Einstellungen → Kamera → Formate → Maximale Kompatibilität. |
+| Seite nach HTTPS nicht erreichbar | Zertifikat und Namen prüfen: [HTTPS_SETUP.md](HTTPS_SETUP.md). |
+
+**Eltern-PIN vergessen?** Dieser Befehl setzt sie auf `1234` zurück:
+
+```bash
+docker compose exec web python -c "from app import create_app; from app.settings import set_setting; create_app().app_context().push(); set_setting('admin_pin', '1234')"
+```
+
+**Meldungen des Servers ansehen:**
+
+```bash
+docker compose logs --tail 50 web
+```

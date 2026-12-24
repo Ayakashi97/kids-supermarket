@@ -1,6 +1,7 @@
 # Plan: Kinderkasse 2.0
 
-> Umgesetzt auf dem Branch `version-2`. Offen sind nur die Prüfungen mit echter Hardware.
+> Umgesetzt auf dem Branch `version-2`. Offen sind die Prüfungen mit echter Hardware, unter Docker und der Test mit einem Kind.
+> Danach dazugekommen: weitere Einstellungen und das [Handbuch](docs/handbuch.md), siehe [CHANGELOG](CHANGELOG.md).
 
 Stand 24.12.2026. Grundlage: alle Bezahlwege liefen lokal gegen eine Test-Datenbank. PIN und Unterschrift wurden dabei simuliert, nicht am Tastenfeld eingegeben.
 Entwurf der neuen Kasse zum Antippen: [docs/entwurf-kasse.html](docs/entwurf-kasse.html)

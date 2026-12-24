@@ -39,6 +39,8 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - **Touch**: Use `press()` from `shared.js` for buttons used by children; it reacts when the finger lands
 - **Payment state lives on the server** (`server_state`), changed only through `set_state()`, sent to all screens as the `state` event. Every NFC reader goes through `handle_tap(uid)`
 - **Admin changes** reach the cashier through `catalog_changed` (sent after every admin POST)
+- **Settings**: defaults, allowed values and access live in `app/settings.py`. A new setting also needs a field in `admin/settings.html` and a line in `docs/handbuch.md`; `tests/test_settings.py` checks both
+- **Screens follow settings without a reload**: shared ones arrive with the `state` event (`applySettings()` in `shared.js`), the rest with the catalog
 - **Database changes**: new columns need NULL or a default, see the list in `app/__init__.py`
 - **No small text**: Minimum font size 18px everywhere in the cashier UI
 - **No scrolling for kids on Cashier UI**: Fixed height/width with one large arrow for the next page; the belt always shows everything
