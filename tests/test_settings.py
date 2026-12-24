@@ -76,6 +76,11 @@ class TestEverySetting(Version2Test):
         for form in re.findall(r"<form.*?</form>", page, re.S):
             self.assertNotEqual("data-autosave" in form.split(">")[0], "<button class=\"button" in form, form[:80])
 
+    def test_cards_page_tells_when_cards_are_not_used(self):
+        self.assertIn("ohne Karte bezahlt", self.web.get("/admin/cards").get_data(as_text=True))
+        self.web.post("/admin/settings", data={"nfc_mode": "touchscreen_simulation"})
+        self.assertNotIn("ohne Karte bezahlt", self.web.get("/admin/cards").get_data(as_text=True))
+
     def test_code_for_the_terminal(self):
         self.assertIn("statt mit „localhost“", self.page())
         self.web.post("/admin/settings", data={"base_url": "http://192.168.1.50"})

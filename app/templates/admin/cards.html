@@ -4,6 +4,7 @@
 
 {% block admin_content %}
 <div class="title"><h1>Kundenkarten</h1></div>
+{% if without_card %}<p class="card reminder">Gerade wird ohne Karte bezahlt. <a href="{{ url_for('admin.settings', _anchor='pay') }}">Ändern</a></p>{% endif %}
 <section class="shelf plain">
     <div class="tiles">
         {% for card in cards %}

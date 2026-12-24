@@ -332,7 +332,7 @@ def delete_category(cat_id):
 # --- Customer cards ---
 @admin_bp.route("/cards")
 def cards():
-    return render_template("admin/cards.html", cards=Card.query.order_by(Card.name).all())
+    return render_template("admin/cards.html", cards=Card.query.order_by(Card.name).all(), without_card=get_setting("nfc_mode") == "direct")
 
 
 @admin_bp.route("/cards/new", methods=["GET", "POST"])

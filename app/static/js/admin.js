@@ -33,8 +33,11 @@ document.querySelectorAll('form[data-autosave]').forEach((form) => {
     form.addEventListener('submit', (event) => event.preventDefault());
     form.addEventListener('change', async ({ target }) => {
         const field = target.type === 'color' ? target.closest('label').querySelector('[type=radio]') : target;
-        const { name, value } = field;
+        const { name, value, defaultValue } = field;
+        const typed = field.type !== 'radio';
+        if (typed) field.defaultValue = value; // on its way, so leaving now needs no question
         const saved = await saveSetting(name, value.trim());
+        if (typed && !saved) field.defaultValue = defaultValue;
         if (field.type === 'radio') {
             // The choice always shows what is really saved
             form.querySelectorAll(`[name=${name}]`).forEach((radio) => {
@@ -67,15 +70,18 @@ document.querySelectorAll('form[data-autosave]').forEach((form) => {
 // Compared by content, because photos, emojis, scanned codes and the receipt change without an input event
 const content = (form) => JSON.stringify([...new FormData(form)].map(([key, value]) => [key, value.name ?? value]));
 const watched = new Map([...document.querySelectorAll('main form[method=post]:not([data-confirm])')].map((form) => [form, content(form)]));
+const unsaved = (sent) => !leaving && ([...watched].some(([form, before]) => form !== sent && content(form) !== before)
+    // Refused or not sent
+    || [...document.querySelectorAll('form[data-autosave] .field > input')].some((input) => input.value !== input.defaultValue));
 const mayLeave = (sent) => {
-    const unsaved = !leaving && [...watched].some(([form, before]) => form !== sent && content(form) !== before);
-    if (unsaved && !confirm('Du hast etwas geändert und noch nicht gespeichert. Trotzdem weiter?')) return false;
+    if (unsaved(sent) && !confirm('Du hast etwas geändert und noch nicht gespeichert. Trotzdem weiter?')) return false;
     leaving = true;
     return true;
 };
 document.addEventListener('click', (event) => {
     const link = event.target.closest('a[href]');
     if (!link || link.target || link.hasAttribute('download') || event.defaultPrevented) return;
+    document.activeElement.blur(); // saves the text field that was just typed in, not every browser does that by itself
     if (link.closest('.actions')) leaving = true; // "Abbrechen"
     if (!mayLeave()) event.preventDefault();
 });
@@ -84,9 +90,7 @@ document.addEventListener('submit', (event) => {
     if (event.target.dataset.confirm) leaving = true; // was already asked
     if (!mayLeave(event.target)) event.preventDefault();
 });
-addEventListener('beforeunload', (event) => {
-    if (!leaving && [...watched].some(([form, before]) => content(form) !== before)) event.preventDefault();
-});
+addEventListener('beforeunload', (event) => { if (unsaved()) event.preventDefault(); });
 addEventListener('pageshow', () => { leaving = false; }); // back from the next page
 
 document.querySelectorAll('form[data-confirm]').forEach((form) => {

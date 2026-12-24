@@ -198,7 +198,7 @@ Oben auf **Sortieren** tippen, mit den Pfeilen verschieben, dann **Fertig**.
 |---|---|
 | ![Kundenkarten](images/eltern-karten.webp) | ![Karte bearbeiten](images/eltern-karte.webp) |
 
-Auf **+** tippen, Name und am besten ein Foto eintragen, speichern. Damit lässt sich die Karte schon antippen. Ohne Foto zeigt sie das Emoji aus dem Namen, zum Beispiel bei „Oma 👵“, sonst den ersten Buchstaben.
+Auf **+** tippen, Name und am besten ein Foto eintragen, speichern. Damit lässt sich die Karte schon antippen, sobald eine [Bezahlart](#bezahlarten) mit Karte gewählt ist. Ohne Foto zeigt sie das Emoji aus dem Namen, zum Beispiel bei „Oma 👵“, sonst den ersten Buchstaben.
 
 **Mit echter NFC-Karte:** Auf **Einlesen** tippen und die Karte an das Terminal-Handy halten. Das Terminal zeigt dabei ein Plus:
 
