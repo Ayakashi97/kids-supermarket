@@ -1,0 +1,15 @@
+# Private files must not get into the image. A new volume would even start with a copy of app/data
+.env
+sicherung*/
+app/data/*
+app/static/images/products/*
+app/static/images/cards/*
+app/static/images/categories/*
+**/*.pem
+**/*.key
+
+# Not needed in the container
+.git
+.venv
+**/__pycache__
+**/.DS_Store

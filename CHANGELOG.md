@@ -57,12 +57,14 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - „Gespeichert“ und Fehlermeldungen in den Einstellungen lagen außerhalb des sichtbaren Bereichs.
 - Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
 - Ein Bondrucker ohne Papier legte den ganzen Server lahm. Jetzt gibt er nach 5 Sekunden auf, und alle anderen spielen weiter.
+- Beim Bauen des Containers wurden private Dateien aus dem Projektordner mit hineinkopiert, zum Beispiel `.env`, Anmeldeschlüssel und Zertifikat.
 - Nach einem Fehler beim Bondruck ließ sich der Druck-Knopf nicht noch einmal drücken.
 - Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
 
 ### 🔧 Technik
 
 - Alle Pakete sind auf dem neuesten Stand (24.12.2026): Python 3.15.3 im Container, Socket.IO im Browser 4.8.4, python-engineio 4.16.0. Alle übrigen waren schon aktuell.
+- Der Container ist nur noch halb so groß (rund 380 statt 800 MB) und schneller gebaut. Er braucht ein 64-Bit-System, wie in der Anleitung beschrieben.
 - Die Datenbank ändert sich nicht: Strichcodes stehen im vorhandenen Feld für NFC-Tags. Aufkleber tragen eine gültige EAN-13 aus dem Bereich für eigene Nummern (`2…`).
 - Neues Socket-Ereignis `code_scanned`. `/api/products/by_nfc/<uid>` findet auch Strichcodes und Aufkleber.
 - `POST /admin/settings` ohne `section` antwortet mit 204 oder mit 400 und der Fehlermeldung.

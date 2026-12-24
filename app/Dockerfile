@@ -2,12 +2,7 @@ FROM python:3.15.3-slim
 
 WORKDIR /app_root
 
-# Install system dependencies (including USB libs for python-escpos if printer used)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libusb-1.0-0-dev \
-    && rm -rf /var/lib/apt/lists/*
-
+# Every package comes ready to use for 64-bit systems, so no compiler is needed
 COPY app/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
