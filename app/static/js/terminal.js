@@ -130,7 +130,7 @@ press($('signatureDone'), () => { playSound('add'); socket.emit('submit_signatur
 
 // --- Results ---
 socket.on('payment_success', (data) => {
-    playSound('success');
+    playSound('paid');
     renderCustomer($('successCard'), data.card_name ? { name: data.card_name, image_url: data.card_image_url } : null);
     showBriefly('success', state.success_seconds);
 });

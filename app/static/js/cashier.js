@@ -224,7 +224,7 @@ socket.on('payment_success', (data) => {
     $('printButton').hidden = !data.can_print;
     $('printButton').disabled = false;
     $('printButton').className = '';
-    playSound('success');
+    playSound('paid');
     showPayment('success');
     viewTimer = setTimeout(() => showPayment(VIEWS[state.mode]), state.success_seconds * 1000);
 });
@@ -233,7 +233,7 @@ press($('payButton'), () => {
     // Children tap twice. Without a card, the second tap would buy everything again before the answer arrives
     if (!socket.connected || VIEWS[state.mode] || Date.now() - paySentAt < 1500) return;
     paySentAt = Date.now();
-    playSound('pay');
+    if (state.nfc_mode !== 'direct') playSound('pay'); // without a card the chime for the paid purchase follows at once
     socket.emit('start_payment', { cart: [...belt].map(([id, item]) => ({ id, quantity: item.quantity })) });
 });
 press($('cancelButton'), () => { playSound('remove'); socket.emit('cancel_payment'); });

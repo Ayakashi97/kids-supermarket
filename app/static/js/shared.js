@@ -40,6 +40,7 @@ const SOUNDS = {
     remove: ['sine', 0.25, 0.06, 0.12, [600, 300]],
     page: ['sine', 0.2, 0, 0.08, [660]],
     pay: ['sine', 0.35, 0.08, 0.15, [523, 659, 880]],
+    paid: ['triangle', 0.4, 0.12, 0.6, [1319, 1760]], // short bright double chime like at a real card terminal
     success: ['triangle', 0.4, 0.1, 0.28, [523, 659, 784, 1047]],
     error: ['sawtooth', 0.25, 0.15, 0.18, [220, 180]],
     scanner: ['square', 0.18, 0, 0.09, [1900]],

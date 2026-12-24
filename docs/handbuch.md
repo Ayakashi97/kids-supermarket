@@ -381,11 +381,20 @@ Im Eltern-Bereich **Einstellungen → Technik → Scanner** öffnen und die Verb
 **Bluetooth koppeln:**
 
 1. Scanner laden und einschalten.
-2. Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Meist blinkt er dann blau.
+2. Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Bei manchen reicht es, die Scan-Taste etwa 10 Sekunden zu halten. Meist blinkt er dann blau.
 3. Am Kassen-Tablet die Bluetooth-Einstellungen öffnen, den Scanner antippen und koppeln.
 4. Zeigt das Tablet eine Zahl, die am Scanner einzugeben ist: Im Heft stehen dafür Codes für die Ziffern.
 
 Das ist nur einmal nötig. Danach verbindet er sich beim Einschalten von selbst. Koppeln kann nur das Tablet, nicht die Kasse im Browser.
+
+**Beispiel: Eyoyo Mini (EY-015P).** Laut [Anleitung des Herstellers](https://m.media-amazon.com/images/I/C1iPRVYduUL.pdf) (französisch, im Karton liegt meist ein mehrsprachiges Heft):
+
+- **Einschalten:** Scan-Taste 2 Sekunden halten.
+- **Koppeln:** Scan-Taste 8 bis 10 Sekunden halten, bis es piept und blau blinkt. Am Tablet **EY-015P** antippen. Leuchtet er dauerhaft blau, ist er verbunden. „Bluetooth HID“ und „Enter“ sind schon voreingestellt.
+- **Kabel:** Mit dem Ladekabel scannt er auch, vorgesehen ist das für Computer. Am Tablet mit Adapter ausprobieren.
+- **Bildschirmtastatur am iPad:** Scan-Taste zweimal schnell drücken.
+- **Schläft zu früh ein:** Code „Ne Jamais Dormir“ (nie schlafen) oder eine längere Zeit scannen (in dieser Anleitung Seite 28).
+- **Etwas verstellt:** Code „Restaurer Valeurs par Défaut“ (zurücksetzen) scannen (Seite 15).
 
 **Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün und nennt das Produkt oder den Code. Fertig.
 
@@ -405,7 +414,7 @@ Ein Produkt kann einen Strichcode oder einen NFC-Tag haben. Sein eigener [Aufkle
 
 - Während des Bezahlens zählt kein Scan. Beim grünen Haken schon: Er schließt sich, und der nächste Einkauf beginnt.
 - Ausgeblendete Produkte gelten beim Scannen als unbekannt.
-- **Tastatur fehlt am Tablet?** Solange der Scanner verbunden ist, blenden viele Tablets die Bildschirmtastatur aus. Den Eltern-Bereich dann am Handy öffnen oder den Scanner kurz ausschalten. Android hat dafür oft einen Schalter bei der „physischen Tastatur“.
+- **Tastatur fehlt am Tablet?** Solange der Scanner verbunden ist, blenden viele Tablets die Bildschirmtastatur aus. Den Eltern-Bereich dann am Handy öffnen oder den Scanner kurz ausschalten. Am iPad holt oft ein schneller Doppeldruck auf die Scan-Taste sie zurück. Android hat dafür oft einen Schalter bei der „physischen Tastatur“.
 - **Akku leer?** Die Kasse merkt nicht, ob der Scanner verbunden ist. Antippen geht immer.
 
 ### Scannen mit NFC

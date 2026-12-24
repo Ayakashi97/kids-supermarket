@@ -46,10 +46,12 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 #### Kasse und Terminal
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
+- Nach dem Bezahlen erklingt ein heller Doppelton wie an einem echten Kartenterminal. Bei „Ohne Karte“ überlagern sich die Töne nicht mehr.
 - Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt.
 
 #### Dokumentation
 - Neu im Handbuch: Scanner, Aufkleber, App im Vollbild, Ein- und Ausschalten und mehr Hilfe bei Problemen.
+- Schritte zum Koppeln eines Eyoyo-Scanners als Beispiel.
 - Der Befehl zum Aktualisieren holt auf `version-2` jetzt wirklich neue Änderungen.
 
 ### 🐛 Behoben

@@ -64,7 +64,7 @@
             </ol>
             <ol data-for="bluetooth">
                 <li>Scanner laden und einschalten.</li>
-                <li>Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Meist blinkt er dann blau.</li>
+                <li>Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Bei manchen reicht es, die Scan-Taste etwa 10 Sekunden zu halten. Meist blinkt er dann blau.</li>
                 <li>Am Kassen-Tablet die Bluetooth-Einstellungen öffnen, den Scanner antippen und koppeln. Das ist nur einmal nötig.</li>
                 <li>Unten testen. Wird das Feld grün, ist alles fertig.</li>
             </ol>
@@ -86,7 +86,7 @@
                     <li data-for="bluetooth">Er schläft? Einmal drücken, kurz warten, nochmal scannen.</li>
                     <li data-for="bluetooth">Das Tablet zeigt eine Zahl zum Eingeben? Codes für die Ziffern stehen im Heft.</li>
                     <li>Falsche Zeichen? Im Heft den Code für das deutsche oder US-Tastatur-Layout scannen.</li>
-                    <li>Bildschirmtastatur weg? Der Scanner gilt als Tastatur. Kurz ausschalten oder dieses Handy zum Tippen nehmen.</li>
+                    <li>Bildschirmtastatur weg? Der Scanner gilt als Tastatur. Am iPad oft die Scan-Taste zweimal schnell drücken, sonst ihn kurz ausschalten oder dieses Handy zum Tippen nehmen.</li>
                     <li>Einfache Scanner lesen nur Strichcodes. Dann eine Packung nehmen und bei den Aufklebern „Strichcode“ wählen.</li>
                 </ul>
             </details>
@@ -197,6 +197,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.8"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.8"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.9"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.9"></script>
 {% endblock %}
