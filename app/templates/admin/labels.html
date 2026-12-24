@@ -1,0 +1,37 @@
+{% extends "admin/base_admin.html" %}
+{% import "admin/_fields.html" as f %}
+{% set active_page = "products" %}
+{% block admin_title %}Aufkleber{% endblock %}
+
+{% block admin_content %}
+<h1>Aufkleber</h1>
+<form class="card" id="labelOptions">
+    {{ f.choice('label_code', 'Code', settings.label_code, [('qr', 'QR-Code'), ('barcode', 'Strichcode')], 'QR-Codes sind kleiner und lassen sich in jeder Richtung scannen. Einfache Scanner lesen nur Strichcodes.') }}
+    {{ f.choice('label_size', 'Größe', settings.label_size, [('small', 'Klein'), ('medium', 'Mittel'), ('large', 'Groß')]) }}
+    {{ f.choice('label_text', 'Unter dem Bild', settings.label_text, [('none', 'Nichts'), ('name', 'Name'), ('price', 'Name und Preis')]) }}
+    <div class="actions">
+        <button type="button" class="button plain" data-count="0">Keine</button>
+        <button type="button" class="button plain" data-count="1">Alle</button>
+        <button type="button" class="button" id="printLabels">Drucken</button>
+    </div>
+</form>
+{% if not products %}<p class="note">Es gibt noch keine Produkte im Regal.</p>{% endif %}
+
+<div class="labels" id="labels" data-code="{{ settings.label_code }}" data-size="{{ settings.label_size }}" data-text="{{ settings.label_text }}">
+    {% for product, qr, barcode in products %}
+    <div class="sticker" data-name="{{ product.name }}">
+        <div class="label">
+            <span class="picture">{% if product.image_path %}<img src="{{ url_for('static', filename=product.image_path) }}" alt="">{% else %}{{ product.emoji }}{% endif %}</span>
+            {{ qr }}{{ barcode }}
+            <strong>{{ product.name }}</strong>
+            <span class="price">{{ product.price_cents|format_cents }}</span>
+        </div>
+        <div class="copies">
+            <button type="button" data-step="-1" aria-label="{{ product.name }}: einer weniger">−</button>
+            <output>1</output>
+            <button type="button" data-step="1" aria-label="{{ product.name }}: einer mehr">+</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

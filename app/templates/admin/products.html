@@ -43,5 +43,6 @@
     </div>
 </section>
 {% endfor %}
-{% if not sorting %}<a class="button plain wide" href="{{ url_for('admin.edit_category') }}">Neues Fach</a>{% endif %}
+{% if not sorting %}<a class="button plain wide" href="{{ url_for('admin.edit_category') }}">Neues Fach</a>
+<a class="button plain wide" href="{{ url_for('admin.labels') }}">Aufkleber zum Scannen drucken</a>{% endif %}
 {% endblock %}

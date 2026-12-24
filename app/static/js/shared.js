@@ -131,6 +131,34 @@ async function readNfc(onTag) {
     };
 }
 
+// --- Barcode scanner: types the code like a keyboard, usually followed by Enter ---
+function readScanner(onCode) {
+    let code = '';
+    let timer = null;
+    let lastKey = 0;
+    const finish = () => {
+        clearTimeout(timer);
+        const read = code;
+        code = '';
+        if (read.length >= 4) onCode(read);
+    };
+    document.addEventListener('keydown', (event) => {
+        if (event.ctrlKey || event.altKey || event.metaKey) return;
+        if (event.target.closest('textarea, select, input:not([type=radio], [type=checkbox], [type=range], [type=file])')) return;
+        const ends = event.key === 'Enter' || event.key === 'Tab';
+        if (!ends && event.key.length !== 1) return;
+        // Enter, Tab and space without a code before: a person at a keyboard
+        if (!code && (event.key === ' ' || (ends && Date.now() - lastKey > 500))) return;
+        // Otherwise Enter would press the button touched last and put that product on the belt again
+        event.preventDefault();
+        lastKey = Date.now();
+        if (ends) { finish(); return; }
+        code += event.key;
+        clearTimeout(timer);
+        timer = setTimeout(finish, 300); // some scanners send no Enter
+    });
+}
+
 if ('serviceWorker' in navigator) {
     addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

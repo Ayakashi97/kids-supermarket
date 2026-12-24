@@ -70,3 +70,24 @@ def get_ssl_context():
     except Exception as e:
         logger.debug("Could not read SSL configuration from DB: %s", e)
     return None
+
+
+def _check_digit(digits: str) -> str:
+    return str(-sum(int(d) * (3 if i % 2 else 1) for i, d in enumerate(digits)) % 10)
+
+
+def product_code(product_id: int) -> str:
+    """Number on the sticker of a product.
+
+    A valid EAN-13 from the range that shops may use themselves (2...), so it never collides with real
+    goods. Only digits, because scanners type them the same on every keyboard layout.
+    """
+    digits = f"2{product_id:011d}"
+    return digits + _check_digit(digits)
+
+
+def product_id_from_code(code: str):
+    """The way back. None if it is not one of our stickers."""
+    if len(code) == 13 and code.isascii() and code.isdigit() and code[0] == "2" and code[-1] == _check_digit(code[:-1]):
+        return int(code[1:-1])
+    return None

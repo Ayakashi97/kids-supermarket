@@ -6,7 +6,7 @@ Alles, was du zum Einrichten, Spielen und Anpassen brauchst. Die Bilder zeigen d
 
 **Für Eltern:** [Anmelden](#der-eltern-bereich) · [Produkte und Fächer](#produkte-und-fächer) · [Fotos](#fotos) · [Kundenkarten](#kundenkarten) · [Einkäufe und Bons](#einkäufe-und-bons) · [Alle Einstellungen](#alle-einstellungen)
 
-**Technik:** [Hand-Scanner](#hand-scanner) · [Bondrucker](#bondrucker) · [HTTPS](#https) · [Simulator](#simulator) · [Fremde Lesegeräte](#fremde-lesegeräte) · [Sichern](#sichern-und-wiederherstellen) · [Aktualisieren](#aktualisieren) · [`.env`](#werte-in-der-env) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
+**Technik:** [Scanner](#scanner) · [Aufkleber](#aufkleber) · [Bondrucker](#bondrucker) · [HTTPS](#https) · [Simulator](#simulator) · [Fremde Lesegeräte](#fremde-lesegeräte) · [Sichern](#sichern-und-wiederherstellen) · [Aktualisieren](#aktualisieren) · [`.env`](#werte-in-der-env) · [Wenn etwas nicht klappt](#wenn-etwas-nicht-klappt)
 
 ---
 
@@ -122,7 +122,7 @@ Im Fach auf **+** tippen oder ein Produkt antippen.
 | Fach | in welchem Fach die Ware liegt |
 | Im Regal zeigen | aus: Das Produkt verschwindet von der Kasse, bleibt aber gespeichert |
 | Bild ohne Foto | Emoji, das ohne Foto erscheint. Es lässt sich auch ein eigenes eintippen |
-| NFC-Tag für den Hand-Scanner | siehe [Hand-Scanner](#hand-scanner) |
+| Scannen | Strichcode einer echten Packung oder NFC-Tag, siehe [Scanner](#scanner) |
 
 **Produkt löschen** steht unter dem Formular. Alte Bons behalten Name und Preis.
 
@@ -233,13 +233,33 @@ So sieht die Kasse mit eigener Farbe, Namen und höchstens vier Plätzen aus:
 |---|---|---|---|
 | **Neue PIN** | 4 bis 8 Ziffern | 1234 | Anmeldung im Eltern-Bereich |
 
+### Technik: Scanner
+
+<img src="images/technik-scanner.webp" alt="Scanner einrichten und testen" width="320">
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Scanner an der Kasse** | Aus, Kabel, Funk-Stecker, Bluetooth | Aus | schaltet ihn ein und zeigt die passende Anleitung, siehe [Scanner](#scanner) |
+| **Gleiche Ware nochmal** | sofort, nach 1 s, nach 2 s | nach 1 s | so lange zählt derselbe Code nicht noch einmal |
+| **Unbekannter Code** | Fehlerton, Nichts tun | Fehlerton | wenn kein Produkt zu dem Code gehört |
+| **NFC am Terminal-Handy** | An, Aus | Aus | siehe [Scannen mit NFC](#scannen-mit-nfc) |
+
+### Produkte: Aufkleber
+
+| Einstellung | Werte | Voreingestellt | Wirkung |
+|---|---|---|---|
+| **Code** | QR-Code, Strichcode | QR-Code | einfache Scanner lesen nur Strichcodes |
+| **Größe** | Klein, Mittel, Groß | Mittel | QR-Code 20, 28 oder 40 mm breit, Strichcode 32, 40 oder 56 mm |
+| **Unter dem Bild** | Nichts, Name, Name und Preis | Name | Text auf dem Aufkleber |
+
+Siehe [Aufkleber](#aufkleber). Die Auswahl wird sofort gespeichert.
+
 ### Technik: Terminal-Handy
 
 <img src="images/technik-terminal.webp" alt="Einstellungen für das Terminal" width="320">
 
 | Einstellung | Werte | Voreingestellt | Wirkung |
 |---|---|---|---|
-| **Hand-Scanner** | An, Aus | Aus | siehe [Hand-Scanner](#hand-scanner) |
 | **Im Leerlauf dunkel nach** | 15 s, 30 s, 1 min, 2 min, 5 min, nie | 30 s | schwarzes Bild mit Mond, nicht während einer Zahlung |
 
 ### Technik: Bondrucker
@@ -299,16 +319,84 @@ Alles in einer Datei sichern und zurückholen, siehe [Sichern und wiederherstell
 
 ---
 
-## Hand-Scanner
+## Scanner
+
+Ware scannen, es piept, und sie liegt auf dem Kassenband. Antippen geht weiterhin. Der Scanner wird mit dem **Kassen-Tablet** verbunden und braucht kein HTTPS.
+
+### Welcher Scanner passt?
+
+- **„2D“ oder „QR“**: liest QR-Codes und Strichcodes. Geräte mit „1D“ lesen nur Strichcodes, das geht auch.
+- **„HID“ oder „Tastatur-Modus“**: Er meldet sich am Tablet wie eine Tastatur. Prüfe vor dem Kauf, ob er zu deinem Tablet passt.
+- **LED statt Laser** als Ziellicht, weil Kinder auch mal ins Licht schauen.
+
+| Verbindung | Vorteil | Nachteil |
+|---|---|---|
+| **Kabel** | einstecken, fertig, kein Akku | belegt die Ladebuchse, oft mit USB-C-Adapter (OTG) |
+| **Funk-Stecker** | ohne Kabel und ohne Koppeln | belegt die Ladebuchse, Akku laden |
+| **Bluetooth** | Buchse bleibt frei | einmal koppeln, Akku laden |
+
+### Verbinden
+
+Im Eltern-Bereich **Einstellungen → Technik → Scanner** öffnen und die Verbindung antippen. Die passende Anleitung erscheint darunter.
+
+**Kabel oder Funk-Stecker:** Einschalten und ins Kassen-Tablet stecken.
+
+**Bluetooth koppeln:**
+
+1. Scanner laden und einschalten.
+2. Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Meist blinkt er dann blau.
+3. Am Kassen-Tablet die Bluetooth-Einstellungen öffnen, den Scanner antippen und koppeln.
+4. Zeigt das Tablet eine Zahl, die am Scanner einzugeben ist: Im Heft stehen dafür Codes für die Ziffern.
+
+Das ist nur einmal nötig. Danach verbindet er sich beim Einschalten von selbst. Koppeln kann nur das Tablet, nicht die Kasse im Browser.
+
+**Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün. Dann **Speichern**.
+
+### Echte Packungen
+
+Leere Packungen aus der Küche gehen mit ihrem eigenen Strichcode:
+
+1. Produkt öffnen, **Scannen** aufklappen, auf **Einlesen** tippen.
+2. Packung an der Kasse scannen.
+3. **Speichern**.
+
+Ein Produkt kann einen Strichcode oder einen NFC-Tag haben. Sein eigener [Aufkleber](#aufkleber) gilt immer zusätzlich.
+
+### Gut zu wissen
+
+- Während des Bezahlens zählt kein Scan.
+- **Tastatur fehlt am Tablet?** Solange der Scanner verbunden ist, blenden viele Tablets die Bildschirmtastatur aus. Den Eltern-Bereich dann am Handy öffnen oder den Scanner kurz ausschalten. Android hat dafür oft einen Schalter bei der „physischen Tastatur“.
+- **Akku leer?** Die Kasse merkt nicht, ob der Scanner verbunden ist. Antippen geht immer.
+
+### Scannen mit NFC
 
 <img src="images/terminal-scanner.webp" alt="Terminal zeigt die gescannte Banane" width="220">
 
-Das Terminal-Handy wird zum Scanner: Ware mit NFC-Tag ans Handy halten, es piept, und sie liegt auf dem Kassenband. Du brauchst Android mit Chrome, [HTTPS](#https) und NFC-Aufkleber.
+Ohne Scanner geht es auch mit dem Terminal-Handy: Ware mit NFC-Tag ans Handy halten. Du brauchst Android mit Chrome, [HTTPS](#https) und NFC-Aufkleber.
 
-1. **Einstellungen → Technik → Terminal-Handy → Hand-Scanner** auf An.
-2. Produkt öffnen, **NFC-Tag für den Hand-Scanner** aufklappen, auf **Einlesen** tippen, Tag ans Terminal-Handy halten, speichern.
+1. **Einstellungen → Technik → Scanner → NFC am Terminal-Handy** auf An.
+2. Produkt öffnen, **Scannen** aufklappen, auf **Einlesen** tippen, Tag ans Terminal-Handy halten, speichern.
 
 Während einer Zahlung liest das Terminal nur Kundenkarten.
+
+---
+
+## Aufkleber
+
+![Aufkleber mit Bild, QR-Code und Name](images/eltern-aufkleber.webp)
+
+Jedes Produkt hat von selbst einen Code. Du musst ihn nur drucken und aufkleben.
+
+1. Unter **Produkte** ganz unten auf **Aufkleber zum Scannen drucken** tippen.
+2. Aussehen wählen. Mit **−** und **+** stellst du ein, wie viele du von jedem brauchst. **Keine** setzt alle auf 0.
+3. **Drucken** und ausschneiden. Im Druckfenster A4 und 100 % wählen.
+
+Für ein einzelnes Produkt: Produkt öffnen, **Scannen**, **Aufkleber drucken**.
+
+- Am besten auf mattem Papier. Klebefilm darüber kann spiegeln.
+- Neuer Name, Preis oder neues Foto: Alte Aufkleber gelten weiter, nur der Aufdruck ist alt.
+- Nach dem [Wiederherstellen einer Sicherung](#sichern-und-wiederherstellen) gelten die Aufkleber weiter.
+- Produkt gelöscht? Aufkleber wegwerfen. Ein neues Produkt kann seine Nummer bekommen.
 
 ---
 
@@ -381,7 +469,7 @@ Das wirkt genauso, als hieltest du die Karte ans Terminal. In der Antwort steht 
 |---|---|
 | `paid` | bezahlt |
 | `needs_pin`, `needs_signature` | am Terminal geht es weiter |
-| `product_scanned` | Produkt liegt auf dem Band (Hand-Scanner an) |
+| `product_scanned` | Produkt liegt auf dem Band („NFC am Terminal-Handy“ an) |
 | `captured` | Karte wurde im Eltern-Bereich eingelesen |
 | `rejected` | Karte unbekannt oder ausgeschaltet |
 | `ignored` | gerade nichts zu tun |
@@ -512,6 +600,11 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | „Zu oft falsch“ beim Anmelden | Eine Minute warten. Ein Neustart hebt die Sperre auch auf. |
 | Karte mit rotem Kreuz beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
 | „Noch keine Karten“ am Terminal | Im Eltern-Bereich unter **Karten** eine anlegen. |
+| Scanner piept, aber nichts landet auf dem Band | **Einstellungen → Technik → Scanner** öffnen, Verbindung wählen und testen. Kasse muss im Vordergrund sein. |
+| Test zeigt Buchstaben oder falsche Zeichen | Im Heft des Scanners den Code für das deutsche oder US-Tastatur-Layout scannen, danach echte Packungen neu einlesen. |
+| Scanner lässt sich nicht koppeln | Er merkt sich oft das alte Gerät: Kopplung dort löschen, im Heft den Code zum Zurücksetzen scannen, neu koppeln. |
+| Scanner reagiert erst beim zweiten Mal | Er war eingeschlafen. Die Schlafzeit steht oft im Heft und lässt sich verlängern. |
+| Bildschirmtastatur am Tablet fehlt | Der Scanner gilt als Tastatur, siehe [Gut zu wissen](#gut-zu-wissen). |
 | Fach fehlt an der Kasse | Es ist leer, alle Produkte sind ausgeblendet oder „An der Kasse zeigen“ ist aus. |
 | Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |
 | Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS. Sonst die Zeit in den Einstellungen des Geräts erhöhen. |

@@ -1,6 +1,6 @@
 """All settings in one place: default, allowed values and access.
 
-A new setting needs an entry in DEFAULTS, a rule in CHOICES or TEXTS and a field in admin/settings.html.
+A new setting needs an entry in DEFAULTS, a rule in CHOICES or TEXTS and a field in admin/settings.html (stickers: admin/labels.html).
 tests/test_settings.py checks that, and that docs/handbuch.md explains it.
 """
 import json
@@ -45,8 +45,16 @@ DEFAULTS = {
     "success_seconds": "6",
     # Parents
     "admin_pin": Config.ADMIN_PIN,
+    # Scanner. The cashier sees no difference between cable and Bluetooth, the choice picks the right instructions
+    "barcode_scanner": "off",
+    "scan_pause": "1",
+    "unknown_code": "sound",
+    "scanner_mode": "disabled",  # NFC tags at the terminal phone
+    # Stickers
+    "label_code": "qr",
+    "label_size": "medium",
+    "label_text": "name",
     # Terminal
-    "scanner_mode": "disabled",
     "screen_timeout": "30",
     # Printer and receipt
     "printer_enabled": "false",
@@ -75,7 +83,13 @@ CHOICES = {
     "nfc_mode": ("web_nfc", "touchscreen_simulation", "direct"),
     "pin_mode": ("disabled", "any_4_digits", "exact_match", "signature"),
     "success_seconds": ("3", "6", "10", "20"),
+    "barcode_scanner": ("off", "cable", "dongle", "bluetooth"),
+    "scan_pause": ("0", "1", "2"),
+    "unknown_code": ("sound", "nothing"),
     "scanner_mode": ("enabled", "disabled"),
+    "label_code": ("qr", "barcode"),
+    "label_size": ("small", "medium", "large"),
+    "label_text": ("none", "name", "price"),
     "screen_timeout": ("15", "30", "60", "120", "300", "0"),
     "printer_enabled": ON_OFF,
     "print_mode": ("ask_cashier", "always", "never"),

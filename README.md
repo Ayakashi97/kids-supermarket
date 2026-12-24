@@ -5,7 +5,7 @@
 [![Flask](https://img.shields.io/badge/Flask-SocketIO-000000.svg)](https://flask.palletsprojects.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
 
-Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit echter Tablet-Kasse, NFC-Zahlungsterminal auf einem alten Smartphone, USB-Thermodrucker und einem vollständigen Admin-Panel für Eltern.
+Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit echter Tablet-Kasse, Barcode-Scanner, NFC-Zahlungsterminal auf einem alten Smartphone, USB-Thermodrucker und einem vollständigen Admin-Panel für Eltern.
 
 ![Kasse mit Fächern, Regal und Kassenband](docs/images/kasse.webp)
 
@@ -26,6 +26,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 | **Raspberry Pi** | Server (Flask, SQLite, Docker) | — |
 | **Tablet** | Kassen-UI (Landscape PWA) | Supermarkt Kasse 🛒 |
 | **Smartphone** | NFC-Terminal (Portrait PWA) | Supermarkt Terminal 💳 |
+| **Scanner** (optional) | Kabel, Funk-Stecker oder Bluetooth am Tablet, meldet sich als Tastatur | — |
 
 ---
 
@@ -36,6 +37,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - Eigene Produktfotos mit entferntem Hintergrund, sonst Emojis
 - Das Kassenband zeigt immer alles: gleiche Ware als Stapel, ab vier Stück mit Zahl. Antippen nimmt eins weg
 - Kein Scrollen: bei vielen Produkten (Anzahl einstellbar) und Fächern erscheint ein Pfeil zum Weiterblättern
+- **Scanner**: Aufkleber mit QR-Code oder Strichcode und echte Packungen scannen, dann liegen sie auf dem Kassenband. Mit Anleitung zum Koppeln und Live-Test
 - Änderungen der Eltern erscheinen sofort, ohne Neuladen
 
 ### 📲 Terminal (Smartphone, hoch)
@@ -43,7 +45,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - **iPhone und alle anderen**: zeigt die Kundenkarten zum Antippen
 - **Bezahlen**: ohne Karte, Karte antippen oder Karte ans Handy halten
 - **Danach** auf Wunsch: irgendeine Geheimzahl, die eigene Geheimzahl oder eine Unterschrift
-- **Hand-Scanner**: Produkte mit NFC-Tag ans Handy halten, dann liegen sie auf dem Kassenband
+- **Scannen mit NFC**: Produkte mit NFC-Tag ans Handy halten, dann liegen sie auf dem Kassenband
 - Findet nach Neuladen oder Verbindungsabbruch in die laufende Zahlung zurück
 
 ### 🧾 Kassenbons & Drucken
@@ -58,18 +60,19 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 
 ### 🔐 Eltern-Bereich (`/admin`)
 - Anmeldung mit PIN (voreingestellt `1234`), gemacht fürs Handy
-- **Produkte**: Fächer mit Name, Foto oder Emoji und beliebiger Farbe; Produkte mit Foto, Preis und NFC-Tag; ausblenden und sortieren
+- **Produkte**: Fächer mit Name, Foto oder Emoji und beliebiger Farbe; Produkte mit Foto, Preis, Strichcode oder NFC-Tag; ausblenden und sortieren
+- **Aufkleber**: zum Ausdrucken, mit QR-Code oder Strichcode, drei Größen, Stückzahl je Produkt
 - **Fotos**: Der Browser entfernt den Hintergrund mit Vorschau und Regler. Am besten auf einem bunten Blatt Papier fotografieren. Schon freigestellte Bilder bleiben unverändert
 - **Karten**: Kundenkarten mit Foto und Geheimzahl, NFC-Karte per Terminal-Handy einlesen, geht auch ohne echte Karte
 - **Einkäufe**: Umsatz der letzten Spieltage, Beliebtes, Stammkunden, alle Kassenbons
-- **Einstellungen**: Name, Farbe, Währung, Töne, Größe der Produkte, Bezahlart, Eltern-PIN; unter „Technik“ Terminal, Drucker, Kassenbon, HTTPS, Simulator und Sicherung
+- **Einstellungen**: Name, Farbe, Währung, Töne, Größe der Produkte, Bezahlart, Eltern-PIN; unter „Technik“ Scanner, Terminal, Drucker, Kassenbon, HTTPS, Simulator und Sicherung
 
 ### 🔌 REST API
 | Endpunkt | Methode | Beschreibung |
 |---|---|---|
 | `/api/health` | GET | Service-Health-Check |
 | `/api/products` | GET | Alle aktiven Produkte als JSON |
-| `/api/products/by_nfc/<uid>` | GET | Produkt per NFC-UID suchen |
+| `/api/products/by_nfc/<uid>` | GET | Produkt per NFC-UID, Strichcode oder Aufkleber suchen |
 | `/api/cards` | GET | Alle aktiven Kunden-Karten (ohne Geheimzahl) |
 | `/api/catalog` | GET | Fächer und Produkte, wie die Kasse sie zeigt |
 | `/api/nfc_tap` | GET/POST | Karte oder Tag eines fremden Lesegeräts melden (iOS Shortcuts, Home Assistant, PN532). `result` sagt, was passiert ist: `paid`, `needs_pin`, `needs_signature`, `product_scanned`, `captured`, `rejected`, `ignored` |

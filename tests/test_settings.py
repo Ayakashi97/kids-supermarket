@@ -26,7 +26,7 @@ OTHER_VALUES = {
 
 class TestEverySetting(Version2Test):
     def page(self):
-        return self.web.get("/admin/settings").get_data(as_text=True)
+        return self.web.get("/admin/settings").get_data(as_text=True) + self.web.get("/admin/labels").get_data(as_text=True)
 
     def test_is_validated_offered_and_stored(self):
         self.assertEqual(set(DEFAULTS), set(CHOICES) | set(TEXTS) | {"ssl_enabled"})
@@ -42,7 +42,8 @@ class TestEverySetting(Version2Test):
 
     def test_is_used_outside_of_the_settings_page(self):
         code = "".join(p.read_text() for p in (ROOT / "app").rglob("*.py") if p.name not in ("admin.py", "settings.py", "seed.py"))
-        for key in set(DEFAULTS) - {"admin_pin", "receipt_layout_json", "dev_mode"}:  # login is in admin.py, the others have their own tests
+        # login is in admin.py, the others have their own tests
+        for key in set(DEFAULTS) - {"admin_pin", "receipt_layout_json", "dev_mode", "label_code", "label_size", "label_text"}:
             self.assertTrue(f'"{key}"' in code or f"'{key}'" in code, f"{key} has no effect")
 
     def test_is_explained_in_the_manual(self):

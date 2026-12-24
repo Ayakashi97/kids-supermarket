@@ -5,6 +5,24 @@ Alle wesentlichen Änderungen an **Kinder-Supermarkt** werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 Versionierung nach [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] — unveröffentlicht
+
+### ✨ Neu
+
+- **Scanner an der Kasse**: Kabel, Funk-Stecker oder Bluetooth. Ware scannen, dann liegt sie auf dem Kassenband. Braucht kein HTTPS.
+- **Geführte Einrichtung** unter „Technik → Scanner“: Anleitung zur gewählten Verbindung mit Koppeln und ein Test, der live zeigt, was ankommt.
+- **Aufkleber**: Jedes Produkt hat einen eigenen QR-Code oder Strichcode zum Ausdrucken, in drei Größen und beliebiger Stückzahl.
+- **Echte Packungen**: Ihr Strichcode lässt sich an der Kasse einlesen und einem Produkt zuordnen.
+- **Einstellbar**: Pause bei gleicher Ware und was bei unbekannten Codes passiert.
+
+### 🔄 Geändert
+
+- „Hand-Scanner“ heißt jetzt „NFC am Terminal-Handy“ und steht bei „Scanner“. Die Einstellung bleibt erhalten, die Datenbank ändert sich nicht.
+
+### 🐛 Behoben
+
+- Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
+
 ## [2.0.0] — unveröffentlicht
 
 ### ✨ Neu

@@ -55,7 +55,7 @@
 {% macro nfc(value, target, label, hint) %}
 <div class="field nfc" data-target="{{ target }}">
     <label for="nfc_uid">{{ label }}</label>
-    <div class="inline"><input id="nfc_uid" name="nfc_uid" value="{{ value }}" autocomplete="off"><button type="button" class="button plain">Einlesen</button></div>
+    <div class="inline"><input id="nfc_uid" name="nfc_uid" value="{{ value }}" maxlength="100" autocomplete="off"><button type="button" class="button plain">Einlesen</button></div>
     <small>{{ hint }}</small>
 </div>
 {% endmacro %}

@@ -37,11 +37,58 @@
 </form>
 
 <h1>Technik</h1>
+<details class="card" id="scanner"{% if open_section == 'scanner' %} open{% endif %}>
+    <summary>Scanner</summary>
+    <form method="post">
+        <input type="hidden" name="section" value="scanner">
+        {{ f.choice('barcode_scanner', 'Scanner an der Kasse', settings.barcode_scanner, [('off', 'Aus'), ('cable', 'Kabel'), ('dongle', 'Funk-Stecker'), ('bluetooth', 'Bluetooth')], 'Ware scannen, dann liegt sie auf dem Kassenband.') }}
+        <div class="scanner-setup" data-for="cable dongle bluetooth">
+            <ol data-for="cable">
+                <li>Kabel ins Kassen-Tablet stecken. Passt es nicht, hilft ein USB-C-Adapter (OTG).</li>
+                <li>Unten testen, dann speichern.</li>
+            </ol>
+            <ol data-for="dongle">
+                <li>Scanner laden und einschalten.</li>
+                <li>Den kleinen Funk-Stecker ins Kassen-Tablet stecken. Passt er nicht, hilft ein USB-C-Adapter (OTG).</li>
+                <li>Unten testen, dann speichern.</li>
+            </ol>
+            <ol data-for="bluetooth">
+                <li>Scanner laden und einschalten.</li>
+                <li>Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Meist blinkt er dann blau.</li>
+                <li>Am Kassen-Tablet die Bluetooth-Einstellungen öffnen, den Scanner antippen und koppeln. Das ist nur einmal nötig.</li>
+                <li>Unten testen, dann speichern.</li>
+            </ol>
+            <div class="scan-test">
+                {% if test_product %}{{ test_code }}{% endif %}
+                <div>
+                    <strong>Testen</strong>
+                    <p>Kasse am Tablet öffnen und dort {% if test_product %}diesen Code ({{ test_product.name }}) oder eine Packung{% else %}eine Packung{% endif %} scannen.</p>
+                    <p id="scanTest" class="flash" role="status">Warte auf den Scanner …</p>
+                </div>
+            </div>
+            <details>
+                <summary>Es kommt nichts an?</summary>
+                <ul>
+                    <li>Die Kasse muss offen und im Vordergrund sein.</li>
+                    <li>Der Scanner muss im Tastatur-Modus sein, im Heft oft „HID“ oder „Keyboard“.</li>
+                    <li data-for="bluetooth">Er ist noch mit einem anderen Gerät gekoppelt? Dort entfernen und neu koppeln.</li>
+                    <li data-for="bluetooth">Er schläft? Einmal drücken, kurz warten, nochmal scannen.</li>
+                    <li>Einfache Scanner lesen nur Strichcodes. Dann eine Packung nehmen und bei den Aufklebern „Strichcode“ wählen.</li>
+                </ul>
+            </details>
+            {{ f.choice('scan_pause', 'Gleiche Ware nochmal', settings.scan_pause, [('0', 'sofort'), ('1', 'nach 1 s'), ('2', 'nach 2 s')], 'Schützt davor, dass eine Ware doppelt auf dem Band landet.') }}
+            {{ f.choice('unknown_code', 'Unbekannter Code', settings.unknown_code, [('sound', 'Fehlerton'), ('nothing', 'Nichts tun')]) }}
+            <a class="button plain" href="{{ url_for('admin.labels') }}">Aufkleber drucken</a>
+        </div>
+        {{ f.choice('scanner_mode', 'NFC am Terminal-Handy', settings.scanner_mode, [('enabled', 'An'), ('disabled', 'Aus')], 'Produkte mit NFC-Tag ans Terminal-Handy halten. Geht mit Android und HTTPS.') }}
+        <div class="actions"><button class="button">Speichern</button></div>
+    </form>
+</details>
+
 <details class="card" id="terminal"{% if open_section == 'terminal' %} open{% endif %}>
     <summary>Terminal-Handy</summary>
     <form method="post">
         <input type="hidden" name="section" value="terminal">
-        {{ f.choice('scanner_mode', 'Hand-Scanner', settings.scanner_mode, [('enabled', 'An'), ('disabled', 'Aus')], 'Produkte mit NFC-Tag ans Handy halten, dann liegen sie auf dem Kassenband.') }}
         {{ f.choice('screen_timeout', 'Im Leerlauf dunkel nach', settings.screen_timeout, [('15', '15 s'), ('30', '30 s'), ('60', '1 min'), ('120', '2 min'), ('300', '5 min'), ('0', 'nie')]) }}
         <div class="actions"><button class="button">Speichern</button></div>
     </form>
@@ -141,6 +188,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.5"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.5"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.6"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.6"></script>
 {% endblock %}

@@ -15,7 +15,7 @@ Wie man spielt und alles anpasst, steht im **[Handbuch](handbuch.md)**.
 5. [Tablet einrichten (Kasse)](#4-tablet-einrichten-kasse)
 6. [Smartphone einrichten (Terminal)](#5-smartphone-einrichten-terminal)
 7. [USB-Thermodrucker anschließen](#6-usb-thermodrucker-anschließen-optional)
-8. [Hand-Scanner-Modus](#7-hand-scanner-modus-optional)
+8. [Scanner](#7-scanner-optional)
 9. [HTTPS einrichten](#8-https-einrichten-für-web-nfc)
 10. [Umgebungsvariablen](#9-umgebungsvariablen)
 
@@ -29,6 +29,7 @@ Wie man spielt und alles anpasst, steht im **[Handbuch](handbuch.md)**.
 | **Tablet** | Kassen-UI | `http://<pi-ip>` |
 | **Smartphone** | NFC-Terminal | `http://<pi-ip>/terminal` |
 | **USB-Drucker** | Thermobon-Druck | per USB am Pi |
+| **Scanner** | Ware scannen | Kabel, Funk-Stecker oder Bluetooth am Tablet |
 
 Alle Geräte müssen im **selben WLAN** sein.
 
@@ -183,15 +184,16 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 
 ---
 
-## 7. Hand-Scanner-Modus (optional)
+## 7. Scanner (optional)
 
-Das Terminal-Smartphone kann im Leerlauf als NFC-Scanner für Waren eingesetzt werden — wie ein echter Supermarkt-Scanner.
+Ein Barcode-Scanner mit Tastatur-Modus („HID“) wird mit dem **Tablet** verbunden, nicht mit dem Pi. HTTPS ist dafür nicht nötig.
 
-1. **Aktivieren**: Einstellungen → Technik → Terminal-Handy → *Hand-Scanner* → An
-2. **NFC-Tags Produkten zuweisen**: Admin → Produkte → Produkt antippen → *NFC-Tag für den Hand-Scanner* → *Einlesen* → Tag an das Terminal-Handy halten → Speichern
-3. **Im Spiel**: Im Leerlauf zeigt das Terminal einen Strichcode. NFC-Tag an das Handy halten → Scanner-Ton und Vibration → Produkt liegt auf dem Kassenband
+1. Im Admin-Panel **Einstellungen → Technik → Scanner** öffnen und *Kabel*, *Funk-Stecker* oder *Bluetooth* wählen
+2. Den angezeigten Schritten folgen, bei Bluetooth einmal am Tablet koppeln
+3. Direkt dort testen → *Speichern*
+4. **Produkte → Aufkleber zum Scannen drucken**, oder echte Packungen im Produkt unter *Scannen* einlesen
 
-> Sobald auf dem Tablet die grüne Taste getippt wird, wechselt das Terminal automatisch in den Zahlungsmodus.
+Alles Weitere, auch das Scannen mit NFC am Terminal-Handy: [Handbuch](handbuch.md#scanner)
 
 ---
 

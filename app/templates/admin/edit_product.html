@@ -17,8 +17,9 @@
     {{ f.active('Im Regal zeigen', form.is_active) }}
     {{ f.emoji(form.emoji, emojis, 'Bild ohne Foto:') }}
     <details{% if form.nfc_uid %} open{% endif %}>
-        <summary>NFC-Tag für den Hand-Scanner</summary>
-        {{ f.nfc(form.nfc_uid, 'product', 'Tag-Nummer', 'Auf „Einlesen“ tippen und den Tag an das Terminal-Handy halten. Leer lassen, wenn es keinen gibt.') }}
+        <summary>Scannen</summary>
+        {{ f.nfc(form.nfc_uid, 'product', 'Strichcode oder NFC-Tag', 'Für echte Packungen: Auf „Einlesen“ tippen, dann an der Kasse scannen. Einen NFC-Tag an das Terminal-Handy halten.') }}
+        {% if product.id %}<p class="note">Der eigene Aufkleber geht immer, auch ohne Eintrag. <a href="{{ url_for('admin.labels', product=product.id) }}">Aufkleber drucken</a></p>{% endif %}
     </details>
     {{ f.save(url_for('admin.products')) }}
 </form>

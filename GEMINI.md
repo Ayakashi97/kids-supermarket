@@ -16,7 +16,8 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - **Database**: SQLite via SQLAlchemy (for products, categories, transactions, customer cards, settings)
 - **Orientation**: Terminal locked to **Portrait** (`portrait`); Cashier UI locked to **Landscape** (`landscape`) with kid-friendly **Pagination** (no scrolling)
 - **Printer**: Epson TM-series USB thermal receipt printer (via `python-escpos`) + Printable PDF Exporter
-- **NFC Reader**: Smartphone Web NFC API (`window.NDEFReader` on Android Chrome with `localStorage` activation persistence) OR Touchscreen Card Selector (iOS Safari / Fallback) OR any external reader that calls `/api/nfc_tap`. Also supports **Hand-Scanner Mode** in idle state to scan NFC tags assigned to products into the cart.
+- **NFC Reader**: Smartphone Web NFC API (`window.NDEFReader` on Android Chrome with `localStorage` activation persistence) OR Touchscreen Card Selector (iOS Safari / Fallback) OR any external reader that calls `/api/nfc_tap`. Also supports scanning NFC tags assigned to products into the cart while idle (`scanner_mode`).
+- **Barcode Scanner**: any HID scanner (cable, USB receiver, Bluetooth) paired with the cashier tablet by its OS. It types like a keyboard: `readScanner()` in `shared.js` collects the keys, socket event `code_scanned` → `handle_code()` answers the sending screen. Stickers carry `product_code(id)` (valid in-store EAN-13), real packaging is stored in `Product.nfc_uid`.
 - **PWA**: Dual Web App Manifests (`manifest.json` for Cashier App, `manifest-terminal.json` for Terminal App) + Service Worker (`sw.js`) for full-screen "Add to Home Screen" on iOS & Android
 - **Containerization**: Docker + Docker Compose (multi-service)
 - **Configuration**: Dynamic Shop Name (`shop_name`), categories, card photos, receipt layouts, scanner mode, and settings via admin panel (stored in SQLite)

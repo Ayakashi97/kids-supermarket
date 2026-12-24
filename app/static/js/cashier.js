@@ -252,6 +252,25 @@ socket.on('print_result', ({ success, message }) => {
 // Hand scanner: a product tag was held to the terminal, which also plays the beep
 socket.on('product_scanned', ({ id }) => changeQuantity(id, 1));
 
+// Barcode scanner: cable, USB receiver or Bluetooth
+let lastScan = { code: '', time: 0 };
+readScanner((code) => {
+    stayAwake();
+    if (!socket.connected) return; // would arrive much later, when nobody expects it
+    if (code === lastScan.code && Date.now() - lastScan.time < state.scan_pause * 1000) return;
+    lastScan = { code, time: Date.now() };
+    socket.emit('code_scanned', { code }, ({ result, id }) => {
+        if (result === 'captured') playSound('scanner'); // the parents wanted to know this code
+        if (result === 'product' && products.has(id)) {
+            playSound('scanner');
+            if ($('payment').dataset.view === 'success') showPayment(VIEWS[state.mode]); // the next customer is here
+            changeQuantity(id, 1);
+        } else if (['product', 'unknown'].includes(result) && state.unknown_code === 'sound') {
+            playSound('error');
+        }
+    });
+});
+
 // --- Start ---
 let connectedBefore = false;
 socket.on('connect', () => {

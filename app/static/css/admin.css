@@ -125,6 +125,7 @@
 .emoji div { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }
 .emoji div button { height: 46px; border-radius: 10px; background: #eef3f5; font-size: 27px; }
 .nfc { margin-top: 12px; }
+.nfc + .note { margin-top: 12px; }
 .actions { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 12px 0 max(4px, env(safe-area-inset-bottom)); background: #fff; }
 
 /* Purchases */
@@ -186,3 +187,44 @@
 #backup form { margin: 28px 0 14px; }
 #backup .button.wide { margin-top: 14px; }
 #backup form .button.wide { margin-top: 0; }
+
+/* Scanner setup */
+.scanner-setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.scanner-setup ol, .scanner-setup ul { display: grid; gap: 8px; padding-left: 24px; list-style: disc; }
+.scanner-setup ol { list-style: decimal; }
+.admin .scanner-setup li { display: list-item; padding: 0; border: 0; }
+.scanner-setup [open] ul { margin-top: 10px; }
+.scan-test { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: #eef3f5; }
+.scan-test > div { flex: 1 1 200px; min-width: 0; }
+.scan-test svg { width: 118px; height: 118px; border-radius: 10px; background: #fff; }
+.scan-test .flash { margin-top: 10px; background: #fff; overflow-wrap: anywhere; }
+.scan-test .flash.ok { background: #d6f0de; }
+svg.qr, svg.barcode { flex: none; fill: #000; stroke: none; shape-rendering: crispEdges; }
+
+/* Stickers: sizes in mm, so that the screen shows what comes out of the printer */
+.labels { --qr: 28mm; --bar: 40mm; --font: 4.2mm; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 18px; }
+.labels[data-size=small] { --qr: 20mm; --bar: 32mm; --font: 3.2mm; }
+.labels[data-size=large] { --qr: 40mm; --bar: 56mm; --font: 5.6mm; }
+.label { display: grid; grid-template-columns: var(--qr) var(--qr); align-items: center; justify-items: center; padding: 1.5mm; border: 1px dashed #8d9aa2; background: #fff; color: #000; font-size: var(--font); line-height: 1.25; text-align: center; }
+.label .picture { display: grid; place-items: center; width: 100%; height: var(--qr); font-size: calc(var(--qr) * .68); line-height: 1; }
+.label .picture img { width: 88%; height: calc(var(--qr) * .88); }
+.label .qr { width: var(--qr); height: var(--qr); }
+.label .barcode { display: none; width: var(--bar); height: calc(var(--bar) * .42); }
+.label strong, .label .price { grid-column: 1 / -1; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.labels[data-code=barcode] .label { grid-template-columns: var(--bar); }
+.labels[data-code=barcode] .qr, .labels[data-text=none] strong, .labels:not([data-text=price]) .price { display: none; }
+.labels[data-code=barcode] .barcode { display: block; }
+.sticker.none .label { opacity: .3; }
+.copies { display: flex; align-items: center; justify-content: center; gap: 14px; margin-top: 6px; font-weight: 700; }
+.copies button { width: 44px; height: 44px; border-radius: 12px; background: #dde6ea; font-size: 22px; }
+.copy { display: none; }
+
+@page { margin: 10mm; }
+@media print {
+    .admin { background: none; }
+    .admin .top, .admin h1, .admin .flash, .admin #labelOptions, .copies, .sticker.none { display: none; }
+    .page { max-width: none; padding: 0; }
+    .labels { display: block; margin: 0; font-size: 0; }
+    .sticker { display: contents; }
+    .label, .label.copy { display: inline-grid; margin: 0 2mm 2mm 0; vertical-align: top; break-inside: avoid; }
+}

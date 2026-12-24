@@ -120,7 +120,8 @@ document.querySelectorAll('.nfc').forEach((field) => {
             return;
         }
         setWaiting(true);
-        field.querySelector('small').textContent = 'Jetzt an das Terminal-Handy halten …';
+        field.querySelector('small').textContent = field.dataset.target === 'product'
+            ? 'Jetzt an der Kasse scannen oder an das Terminal-Handy halten …' : 'Jetzt an das Terminal-Handy halten …';
         socket.emit('start_registration', { target: field.dataset.target });
         if ('NDEFReader' in window) readNfc((uid) => { if (waiting) socket.emit('card_tapped', { uid }); }).catch(() => {});
     });
@@ -130,6 +131,17 @@ document.querySelectorAll('.nfc').forEach((field) => {
         setWaiting(false);
         field.querySelector('small').textContent = 'Erkannt. Jetzt speichern.';
     });
+    // Enter from a scanner that types right into the field must not save a half-finished form
+    input.addEventListener('keydown', (event) => { if (event.key === 'Enter') event.preventDefault(); });
+    // The scanner can also be connected to this device
+    if (field.dataset.target === 'product') {
+        readScanner((code) => {
+            if (waiting) { socket.emit('code_scanned', { code }); return; }
+            input.value = code;
+            field.closest('details').open = true;
+            field.querySelector('small').textContent = 'Erkannt. Jetzt speichern.';
+        });
+    }
     const stop = (message) => {
         if (!waiting) return;
         setWaiting(false);
@@ -141,3 +153,50 @@ document.querySelectorAll('.nfc').forEach((field) => {
     socket.on('state', ({ mode }) => { if (mode.startsWith('waiting') && mode !== 'waiting_for_registration') interrupted(); });
     socket.on('payment_success', interrupted);
 });
+
+// --- Setting up the scanner: steps for the chosen connection and a live test ---
+if ($('scanTest')) {
+    const showSteps = () => {
+        const chosen = document.querySelector('[name=barcode_scanner]:checked').value;
+        document.querySelectorAll('#scanner [data-for]').forEach((part) => { part.hidden = !part.dataset.for.split(' ').includes(chosen); });
+    };
+    document.querySelectorAll('[name=barcode_scanner]').forEach((radio) => radio.addEventListener('change', showSteps));
+    showSteps();
+
+    const socket = connect();
+    socket.on('code_read', ({ code, product }) => {
+        $('scanTest').classList.add('ok');
+        $('scanTest').textContent = product ? `Klappt: ${product}` : `Klappt. Den Code ${code} kennt noch kein Produkt.`;
+    });
+    readScanner((code) => socket.emit('code_scanned', { code })); // connected to this device
+}
+
+// --- Stickers ---
+if ($('labels')) {
+    const sheet = $('labels');
+    $('labelOptions').addEventListener('change', ({ target }) => {
+        sheet.dataset[target.name.replace('label_', '')] = target.value;
+        fetch('/admin/settings', { method: 'POST', body: new URLSearchParams({ [target.name]: target.value }), redirect: 'manual' });
+    });
+    // Copies are only visible on paper
+    const setCount = (sticker, count) => {
+        const label = sticker.querySelector('.label');
+        sticker.querySelectorAll('.copy').forEach((copy) => copy.remove());
+        for (let i = 1; i < count; i++) {
+            const copy = label.cloneNode(true);
+            copy.classList.add('copy');
+            sticker.append(copy);
+        }
+        sticker.classList.toggle('none', count === 0);
+        sticker.querySelector('output').textContent = count;
+    };
+    sheet.addEventListener('click', ({ target }) => {
+        if (!target.dataset.step) return;
+        const sticker = target.closest('.sticker');
+        setCount(sticker, Math.min(50, Math.max(0, Number(sticker.querySelector('output').textContent) + Number(target.dataset.step))));
+    });
+    document.querySelectorAll('[data-count]').forEach((button) => button.addEventListener('click', () => {
+        sheet.querySelectorAll('.sticker').forEach((sticker) => setCount(sticker, Number(button.dataset.count)));
+    }));
+    $('printLabels').addEventListener('click', () => print());
+}

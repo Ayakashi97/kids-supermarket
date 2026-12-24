@@ -12,7 +12,7 @@ from app.db import db
 from app.models import Card, Product, Transaction, TransactionItem
 from app.services.printer import print_receipt
 from app.settings import get_setting
-from app.utils import format_cents, image_url
+from app.utils import format_cents, image_url, product_id_from_code
 
 logger = logging.getLogger(__name__)
 socketio = SocketIO()
@@ -29,6 +29,7 @@ server_state = dict(IDLE_STATE)
 
 MAX_QUANTITY = 99
 MAX_SIGNATURE_LENGTH = 500_000
+MAX_CODE_LENGTH = 100
 
 
 def normalize_uid(uid: str) -> str:
@@ -51,8 +52,9 @@ def find_card_by_uid(uid: str) -> Card:
 
 
 def find_product_by_nfc_uid(uid: str, include_hidden: bool = False) -> Product:
+    """By the NFC tag or the barcode stored with the product, otherwise by our own sticker."""
     query = Product.query if include_hidden else Product.query.filter_by(is_active=True)
-    return _find_by_uid(query, Product, uid)
+    return _find_by_uid(query, Product, uid) or query.filter(Product.id == product_id_from_code(normalize_uid(uid))).first()
 
 
 def cart_total(cart: list) -> int:
@@ -79,6 +81,8 @@ def current_state() -> dict:
         "mode": mode,
         "nfc_mode": get_setting("nfc_mode"),
         "scanner_mode": get_setting("scanner_mode"),
+        "scan_pause": int(get_setting("scan_pause")),
+        "unknown_code": get_setting("unknown_code"),
         "screen_timeout": get_setting("screen_timeout"),
         "success_seconds": int(get_setting("success_seconds")),
         "sound": get_setting("sound"),
@@ -211,6 +215,23 @@ def handle_tap(uid: str) -> str:
     return "ignored"
 
 
+def handle_code(code: str) -> dict:
+    """A barcode scanner read something. Unlike handle_tap this never pays, so goods can't be taken for a card."""
+    code = code.strip()[:MAX_CODE_LENGTH]
+    if not code:
+        return {"result": "ignored"}
+    if server_state["mode"] == "waiting_for_registration" and server_state["registration_target"] == "product":
+        set_state()
+        socketio.emit("card_captured", {"uid": code})
+        return {"result": "captured"}
+
+    product = find_product_by_nfc_uid(code)
+    socketio.emit("code_read", {"code": code, "product": product.name if product else None})  # for the test in the admin area
+    if server_state["mode"] != "idle" or get_setting("barcode_scanner") == "off":
+        return {"result": "ignored"}
+    return {"result": "product", "id": product.id} if product else {"result": "unknown"}
+
+
 def register_socket_events(socket_io: SocketIO):
     def pending_card():
         """Card of the running PIN/signature step. Cancels the payment if it was deleted meanwhile."""
@@ -260,6 +281,11 @@ def register_socket_events(socket_io: SocketIO):
         uid = str((data or {}).get("uid") or "").strip()
         if uid:
             handle_tap(uid)
+
+    @socket_io.on("code_scanned")
+    def handle_code_scanned(data):
+        """The answer goes back to the screen the scanner is connected to, so only that one gets the goods."""
+        return handle_code(str((data or {}).get("code") or ""))
 
     @socket_io.on("card_selected")
     def handle_card_selected(data):

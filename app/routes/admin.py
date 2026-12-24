@@ -16,10 +16,10 @@ from app.db import db
 from app.models import Product, Card, Transaction, TransactionItem, Category
 from app.services.backup import MAX_UPLOAD, BackupError, before_restore_file, left_out, restore_backup, write_backup
 from app.services.images import delete_image, save_image
-from app.services.qr_generator import generate_qr_code_base64
-from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, set_state, socketio
+from app.services.qr_generator import barcode_svg, generate_qr_code_base64, qr_svg
+from app.services.socket_events import MAX_CODE_LENGTH, broadcast_state, find_card_by_uid, find_product_by_nfc_uid, set_state, socketio
 from app.settings import CHOICES, DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE, SHOP_COLOR, TEXTS, get_setting, is_color, set_setting
-from app.utils import format_cents, server_url
+from app.utils import format_cents, product_code, server_url
 
 logger = logging.getLogger(__name__)
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -84,7 +84,7 @@ def check_nfc_uid(uid: str, row):
     """Error message if the tag already belongs to something else."""
     for other in (find_product_by_nfc_uid(uid, include_hidden=True), find_card_by_uid(uid)):
         if other is not None and other is not row:
-            return f"Dieser NFC-Tag gehört schon zu „{other.name}“."
+            return f"Dieser Tag oder Code gehört schon zu „{other.name}“."
     return None
 
 
@@ -145,6 +145,20 @@ def products():
     return render_template("admin/products.html", shelves=shelves, sorting=request.args.get("sort") == "1")
 
 
+@admin_bp.route("/labels")
+def labels():
+    """Stickers to print and scan. ?product= shows only this one, even if it is hidden."""
+    if only := request.args.get("product", type=int):
+        rows = [db.get_or_404(Product, only)]
+    else:
+        rows = [p for category in ordered_categories() if category.is_active for p in products_of(category) if p.is_active]
+    return render_template(
+        "admin/labels.html",
+        products=[(p, qr_svg(product_code(p.id)), barcode_svg(product_code(p.id))) for p in rows],
+        settings={key: get_setting(key) for key in ("label_code", "label_size", "label_text")},
+    )
+
+
 @admin_bp.route("/products/new", methods=["GET", "POST"])
 @admin_bp.route("/products/edit/<int:product_id>", methods=["GET", "POST"])
 def edit_product(product_id=None):
@@ -170,7 +184,7 @@ def edit_product(product_id=None):
         "price": request.form.get("price", ""),
         "category_id": request.form.get("category_id", type=int),
         "emoji": request.form.get("emoji", "").strip() or "🛒",
-        "nfc_uid": request.form.get("nfc_uid", "").strip(),
+        "nfc_uid": request.form.get("nfc_uid", "").strip()[:MAX_CODE_LENGTH],
         "is_active": request.form.get("is_active") == "1",
     }
     price_cents = parse_price(form["price"])
@@ -557,8 +571,8 @@ def settings():
                 auto_url = f"{scheme}://{cert_info['common_name']}"
                 set_setting("base_url", auto_url)
 
-        # Only flash generic success if nothing else was reported
-        if not session.get("_flashes"):
+        # Only if nothing else was reported. The stickers page saves in the background and sends no section
+        if request.form.get("section") and not session.get("_flashes"):
             flash("Gespeichert", "success")
 
         section = request.form.get("section", "")
@@ -566,6 +580,7 @@ def settings():
 
     ssl_cert_path = get_setting("ssl_cert_path")
     before_restore = before_restore_file()
+    test_product = Product.query.filter_by(is_active=True).order_by(Product.id).first()
     return render_template(
         "admin/settings.html",
         settings={key: get_setting(key) for key in DEFAULTS},
@@ -574,6 +589,8 @@ def settings():
         default_layout=DEFAULT_RECEIPT_LAYOUT,
         sample_qr=generate_qr_code_base64(f"{server_url()}/receipt/preview"),
         open_section=request.args.get("open", ""),
+        test_product=test_product,
+        test_code=qr_svg(product_code(test_product.id)) if test_product else "",
         left_out=left_out(),
         before_restore=datetime.fromtimestamp(before_restore.stat().st_mtime) if before_restore.exists() else None,
     )
