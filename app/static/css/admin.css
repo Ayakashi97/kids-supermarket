@@ -67,6 +67,8 @@
 /* Fields */
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .admin input[type=file] { max-width: 100%; }
+.admin input[type=file]::file-selector-button { min-height: 48px; margin-right: 12px; padding: 0 18px; border: 0; border-radius: 13px; background: #dde6ea; color: #22282c; font: inherit; font-weight: 700; cursor: pointer; }
+.admin .field input[type=file] { color: #55636c; font-size: 15px; }
 .field label, .admin legend, .strength { font-weight: 700; }
 .admin input:not([type]), .admin input[type=number], .admin input[type=password], .admin input[type=text], .admin select {
     width: 100%; min-height: 50px; padding: 0 14px; border: 2px solid #c3ced4; border-radius: 12px; background: #fff; font-size: 17px;
