@@ -42,7 +42,7 @@ class TestEverySetting(Version2Test):
 
     def test_is_used_outside_of_the_settings_page(self):
         code = "".join(p.read_text() for p in (ROOT / "app").rglob("*.py") if p.name not in ("admin.py", "settings.py", "seed.py"))
-        for key in set(DEFAULTS) - {"admin_pin", "receipt_layout_json"}:  # login is in admin.py, the layout has its own test
+        for key in set(DEFAULTS) - {"admin_pin", "receipt_layout_json", "dev_mode"}:  # login is in admin.py, the others have their own tests
             self.assertTrue(f'"{key}"' in code or f"'{key}'" in code, f"{key} has no effect")
 
     def test_is_explained_in_the_manual(self):

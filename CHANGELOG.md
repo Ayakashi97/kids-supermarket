@@ -16,6 +16,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Sicherere Anmeldung**: Die App erzeugt ihren Schlüssel selbst, der alte Platzhalter war öffentlich. Nach fünf falschen PINs ist eine Minute Pause.
 - **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
 - **Mehr Einstellungen**: Währung, Produkte auf einmal, Töne, wie lange der Bildschirm anbleibt und wie lange der grüne Haken bleibt. Fächer dürfen ein Foto und jede Farbe haben, auch die Markise.
+- **Sicherung**: Produkte, Fotos, Karten, Einkäufe und Einstellungen als eine ZIP-Datei herunterladen und wiederherstellen. Vorher wird der jetzige Stand gesichert.
 - **Kassenbon**: Jeder Block lässt sich mehrfach einfügen und hat eigene Optionen.
 - **[Handbuch](docs/handbuch.md)** mit Bildern. Ein Test stellt sicher, dass jede Einstellung dort erklärt ist.
 - **Kundenkarten ohne NFC**: für alle, die am Terminal nur antippen.

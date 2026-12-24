@@ -4,12 +4,11 @@ from pathlib import Path
 from flask import Flask
 from app.config import PUBLIC_SECRET_KEY, Config, load_secret_key
 from app.db import db
-from app.seed import seed_default_products, seed_settings_from_env, upgrade_data
+from app.seed import prepare_database
 from app.services.socket_events import socketio, register_socket_events
 from app.routes.cashier import cashier_bp
 from app.routes.admin import admin_bp
 from app.routes.api import api_bp
-from app.settings import get_setting
 from app.utils import to_local
 
 logging.basicConfig(
@@ -54,34 +53,7 @@ def create_app(config_class=Config):
 
     # Create tables and seed data
     with app.app_context():
-        db.create_all()
-
-        # New columns need NULL or a default: version 1 keeps writing to the same database
-        for table, column, ddl in (
-            ("cards", "pin", "VARCHAR(10)"),
-            ("transactions", "signature_data", "TEXT"),
-            ("products", "nfc_uid", "VARCHAR(50)"),
-            ("products", "category_id", "INTEGER REFERENCES categories(id)"),
-            ("products", "sort_order", "INTEGER NOT NULL DEFAULT 0"),
-            ("categories", "color", "VARCHAR(7)"),
-            ("categories", "image_path", "VARCHAR(255)"),
-        ):
-            if column not in {c["name"] for c in db.inspect(db.engine).get_columns(table)}:
-                db.session.execute(db.text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
-                db.session.commit()
-                logger.info("Migrated SQLite schema: added %s.%s column.", table, column)
-
-        seed_default_products()
-        seed_settings_from_env()
-        upgrade_data()
-
-        # Update app.config['DEV_MODE'] based on DB setting
-        try:
-            db_dev_mode = get_setting("dev_mode")
-            app.config['DEV_MODE'] = db_dev_mode.lower() in ("true", "1", "yes")
-            logger.info("Runtime DEV_MODE set to %s from database", app.config['DEV_MODE'])
-        except Exception as e:
-            logger.error("Failed to load dev_mode from DB: %s", e)
+        prepare_database()
 
     logger.info("Kinder-Supermarkt app initialized successfully.")
     return app

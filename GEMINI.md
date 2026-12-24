@@ -41,7 +41,7 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - **Admin changes** reach the cashier through `catalog_changed` (sent after every admin POST)
 - **Settings**: defaults, allowed values and access live in `app/settings.py`. A new setting also needs a field in `admin/settings.html` and a line in `docs/handbuch.md`; `tests/test_settings.py` checks both
 - **Screens follow settings without a reload**: shared ones arrive with the `state` event (`applySettings()` in `shared.js`), the rest with the catalog
-- **Database changes**: new columns need NULL or a default, see the list in `app/__init__.py`
+- **Database changes**: new columns need NULL or a default, see the list in `prepare_database()` in `app/seed.py`. A new photo folder also belongs in `app/services/backup.py`
 - **No small text**: Minimum font size 18px everywhere in the cashier UI
 - **No scrolling for kids on Cashier UI**: Fixed height/width with one large arrow for the next page; the belt always shows everything
 - **Orientation Enforcement**: Terminal is locked to Portrait mode; Cashier is locked to Landscape mode.

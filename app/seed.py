@@ -1,8 +1,9 @@
 import json
 import logging
+from flask import current_app
 from app.db import db
 from app.models import Product, Card, Category, Setting
-from app.settings import DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE
+from app.settings import DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE, get_setting
 
 logger = logging.getLogger(__name__)
 
@@ -107,3 +108,28 @@ def seed_settings_from_env():
             logger.info("Seeding setting %s from bootstrap env", key)
             db.session.add(Setting(key=key, value=DEFAULTS[key]))
     db.session.commit()
+
+
+def prepare_database():
+    """Create or migrate the tables and fill in what is missing. Runs on every start and after a restore."""
+    db.create_all()
+
+    # New columns need NULL or a default: version 1 keeps writing to the same database
+    for table, column, ddl in (
+        ("cards", "pin", "VARCHAR(10)"),
+        ("transactions", "signature_data", "TEXT"),
+        ("products", "nfc_uid", "VARCHAR(50)"),
+        ("products", "category_id", "INTEGER REFERENCES categories(id)"),
+        ("products", "sort_order", "INTEGER NOT NULL DEFAULT 0"),
+        ("categories", "color", "VARCHAR(7)"),
+        ("categories", "image_path", "VARCHAR(255)"),
+    ):
+        if column not in {c["name"] for c in db.inspect(db.engine).get_columns(table)}:
+            db.session.execute(db.text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+            db.session.commit()
+            logger.info("Migrated SQLite schema: added %s.%s column.", table, column)
+
+    seed_default_products()
+    seed_settings_from_env()
+    upgrade_data()
+    current_app.config["DEV_MODE"] = get_setting("dev_mode") == "true"

@@ -287,6 +287,10 @@ Thermodrucker können keine Emojis drucken. Sie fehlen auf dem gedruckten Bon, i
 | **Adresse des Servers** | `http://…`, `https://…` oder leer | leer | steht im QR-Code auf dem Bon. Leer: die Adresse, unter der die Kasse gerade geöffnet ist |
 | Zertifikat, Privater Schlüssel, Zertifikatskette | Dateien | keine | Zertifikat und Schlüssel immer zusammen hochladen |
 
+### Technik: Sicherung
+
+Alles in einer Datei sichern und zurückholen, siehe [Sichern und wiederherstellen](#sichern-und-wiederherstellen).
+
 ### Technik: Simulator
 
 | Einstellung | Werte | Voreingestellt | Wirkung |
@@ -388,14 +392,31 @@ Diese Adresse braucht keine Anmeldung. Weitere Adressen stehen in der [README](.
 
 ## Sichern und wiederherstellen
 
-Zwei Dinge gehören zusammen:
+<img src="images/technik-sicherung.webp" alt="Sicherung herunterladen und wiederherstellen" width="320">
 
-| Was | Wo |
+Unter **Einstellungen → Technik → Sicherung**. Die Sicherung ist eine einzelne ZIP-Datei auf deinem Handy oder Computer.
+
+**Sichern:** Auf **Sicherung herunterladen** tippen. Am besten nach jedem größeren Umbau und vor jeder Aktualisierung.
+
+**Wiederherstellen:** ZIP-Datei auswählen, auf **Wiederherstellen** tippen und bestätigen. Kasse und Terminal zeigen den alten Stand sofort. Das geht auch auf einem neuen Raspberry Pi.
+
+| In der Datei | Nicht in der Datei |
 |---|---|
-| Datenbank, Zertifikate und Anmelde-Schlüssel | Docker-Volume `db_data`, im Container `/app_root/app/data` |
-| Fotos | Ordner `app/static/images` im Projekt |
+| Produkte, Fächer und Fotos | Eltern-PIN |
+| Kundenkarten mit Geheimzahl | Zertifikat, HTTPS und Adresse des Servers |
+| Einkäufe und Unterschriften | Schlüssel für die Anmeldung |
+| alle übrigen Einstellungen | Werte aus der `.env` |
 
-**Sichern**, im Projektordner:
+- Was nicht in der Datei steht, bleibt beim Wiederherstellen so, wie es gerade ist. Auf einem neuen Gerät gilt also die PIN, mit der du dich dort angemeldet hast.
+- **Falsche Datei erwischt?** Der Stand vor dem letzten Wiederherstellen steht darunter zum Herunterladen. Damit kommst du zurück.
+- Ist die Datei beschädigt oder keine Sicherung, wird nichts geändert.
+- Die ZIP-Datei enthält Fotos und Namen, also nicht öffentlich ablegen. Sie darf höchstens 500 MB groß sein.
+
+> `docker compose down -v` löscht die Datenbank. Ohne `-v` bleibt sie erhalten.
+
+### Version 1 sichern
+
+Version 1 hat diese Seite noch nicht. Vor dem Umstieg im Projektordner:
 
 ```bash
 mkdir -p sicherung && docker compose stop
@@ -412,28 +433,6 @@ cp -R app/static/images sicherung/
 ```bash
 docker compose start
 ```
-
-Für jede weitere Sicherung einen neuen Namen nehmen, zum Beispiel `sicherung-2`. Die Sicherung enthält auch private Schlüssel, also nicht weitergeben.
-
-**Wiederherstellen.** Das ersetzt den aktuellen Stand. Fehlen beim Kopieren der Fotos Rechte, `sudo` davorsetzen:
-
-```bash
-docker compose stop
-```
-
-```bash
-docker cp sicherung/data/. supermarket_web:/app_root/app/data
-```
-
-```bash
-cp -R sicherung/images/. app/static/images/
-```
-
-```bash
-docker compose start
-```
-
-> `docker compose down -v` löscht die Datenbank. Ohne `-v` bleibt sie erhalten.
 
 ---
 
@@ -499,6 +498,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | QR-Code öffnet nichts | **Adresse des Servers** eintragen. `localhost` geht nur auf dem Server selbst. |
 | Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Grenze pro Stunde erreicht? |
 | Foto lässt sich nicht lesen | Als JPEG oder PNG speichern. iPhone: Einstellungen → Kamera → Formate → Maximale Kompatibilität. |
+| „Das ist keine Sicherung“ | Die ZIP-Datei so nehmen, wie sie heruntergeladen wurde. Nicht entpacken und neu packen. |
 | Seite nach HTTPS nicht erreichbar | Zertifikat und Namen prüfen: [HTTPS_SETUP.md](HTTPS_SETUP.md). |
 
 **Eltern-PIN vergessen?** Dieser Befehl setzt sie auf `1234` zurück:

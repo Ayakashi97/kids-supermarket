@@ -176,3 +176,6 @@
     .builder { grid-template-columns: 1fr 300px; }
 }
 .note + form { margin-top: 16px; }
+#backup form { margin: 28px 0 14px; }
+#backup .button.wide { margin-top: 14px; }
+#backup form .button.wide { margin-top: 0; }

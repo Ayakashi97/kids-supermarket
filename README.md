@@ -62,7 +62,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - **Fotos**: Der Browser entfernt den Hintergrund mit Vorschau und Regler. Am besten auf einem bunten Blatt Papier fotografieren. Schon freigestellte Bilder bleiben unverändert
 - **Karten**: Kundenkarten mit Foto und Geheimzahl, NFC-Karte per Terminal-Handy einlesen, geht auch ohne echte Karte
 - **Einkäufe**: Umsatz der letzten Spieltage, Beliebtes, Stammkunden, alle Kassenbons
-- **Einstellungen**: Name, Farbe, Währung, Töne, Größe der Produkte, Bezahlart, Eltern-PIN; unter „Technik“ Terminal, Drucker, Kassenbon, HTTPS und Simulator
+- **Einstellungen**: Name, Farbe, Währung, Töne, Größe der Produkte, Bezahlart, Eltern-PIN; unter „Technik“ Terminal, Drucker, Kassenbon, HTTPS, Simulator und Sicherung
 
 ### 🔌 REST API
 | Endpunkt | Methode | Beschreibung |

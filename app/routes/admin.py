@@ -2,19 +2,22 @@ import json
 import logging
 import os
 import re
+import tempfile
 import time
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 
-from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
+from flask import Blueprint, render_template, request, redirect, url_for, flash, send_file, session, current_app
 from sqlalchemy import func
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.config import Config
 from app.db import db
 from app.models import Product, Card, Transaction, TransactionItem, Category
+from app.services.backup import MAX_UPLOAD, BackupError, before_restore_file, restore_backup, write_backup
 from app.services.images import delete_image, save_image
 from app.services.qr_generator import generate_qr_code_base64
-from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, socketio
+from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, set_state, socketio
 from app.settings import CHOICES, DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE, SHOP_COLOR, TEXTS, get_setting, is_color, set_setting
 from app.utils import format_cents, server_url
 
@@ -562,6 +565,7 @@ def settings():
         return redirect(url_for("admin.settings", open=section, _anchor=section))
 
     ssl_cert_path = get_setting("ssl_cert_path")
+    before_restore = before_restore_file()
     return render_template(
         "admin/settings.html",
         settings={key: get_setting(key) for key in DEFAULTS},
@@ -570,7 +574,38 @@ def settings():
         default_layout=DEFAULT_RECEIPT_LAYOUT,
         sample_qr=generate_qr_code_base64(f"{server_url()}/receipt/preview"),
         open_section=request.args.get("open", ""),
+        before_restore=datetime.fromtimestamp(before_restore.stat().st_mtime) if before_restore.exists() else None,
     )
+
+
+@admin_bp.route("/backup")
+def backup():
+    file = tempfile.TemporaryFile()
+    write_backup(file)
+    file.seek(0)
+    return send_file(file, "application/zip", as_attachment=True, download_name=f"kinder-supermarkt-{date.today()}.zip")
+
+
+@admin_bp.route("/backup/before_restore")
+def backup_before_restore():
+    return send_file(before_restore_file(), "application/zip", as_attachment=True, download_name="kinder-supermarkt-vorher.zip")
+
+
+@admin_bp.route("/restore", methods=["POST"])
+def restore():
+    request.max_content_length = MAX_UPLOAD
+    try:
+        file = request.files.get("backup")
+        if not file or not file.filename:
+            raise BackupError("Bitte zuerst die Sicherung auswählen.")
+        restore_backup(file.stream)
+        set_state()  # a running payment belongs to the old products
+        flash("Alles wiederhergestellt. Die Eltern-PIN ist gleich geblieben.", "success")
+    except RequestEntityTooLarge:
+        flash("Die Sicherung ist zu groß.", "danger")
+    except BackupError as e:
+        flash(str(e), "danger")
+    return redirect(url_for("admin.settings", open="backup", _anchor="backup"))
 
 
 @admin_bp.route("/settings/delete_cert", methods=["POST"])
