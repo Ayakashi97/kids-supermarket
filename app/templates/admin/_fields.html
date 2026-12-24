@@ -1,0 +1,67 @@
+{% macro choice(name, label, value, options, hint='') %}
+<fieldset class="choice">
+    <legend>{{ label }}</legend>
+    <div>
+        {% for option, text in options %}
+        <label><input type="radio" name="{{ name }}" value="{{ option }}"{% if option == value %} checked{% endif %}><span>{{ text }}</span></label>
+        {% endfor %}
+    </div>
+    {% if hint %}<small>{{ hint }}</small>{% endif %}
+</fieldset>
+{% endmacro %}
+
+{% macro colors(name, label, value, options) %}
+<fieldset class="colors">
+    <legend>{{ label }}</legend>
+    <div>
+        {% for color in options %}
+        <label style="--c: {{ color }}"><input type="radio" name="{{ name }}" value="{{ color }}" aria-label="Farbe {{ loop.index }}"{% if color == value %} checked{% endif %}><span></span></label>
+        {% endfor %}
+    </div>
+</fieldset>
+{% endmacro %}
+
+{% macro active(label, value) %}
+<label class="switch"><input type="checkbox" name="is_active" value="1"{% if value %} checked{% endif %}><span></span>{{ label }}</label>
+{% endmacro %}
+
+{# cutout: offer to remove the background (products), not for people #}
+{% macro photo(image_url, fallback, cutout) %}
+<div class="photo{% if not cutout %} person{% endif %}" data-cutout="{{ 1 if cutout else 0 }}">
+    <div class="preview">{% if image_url %}<img src="{{ image_url }}" alt="Aktuelles Foto">{% else %}<span>{{ fallback }}</span>{% endif %}</div>
+    <div class="photo-buttons">
+        <label class="button">Foto {{ 'ändern' if image_url else 'hinzufügen' }}<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+        <button type="button" class="button plain" data-remove-photo{% if not image_url %} hidden{% endif %}>Foto entfernen</button>
+    </div>
+    <input type="hidden" name="remove_photo" value="0">
+    {% if cutout %}
+    <label class="strength" hidden>Hintergrund entfernen<input type="range" min="0" max="140" value="60"></label>
+    <small class="photo-hint">Am besten auf einem bunten Blatt Papier fotografieren, dann verschwindet der Hintergrund von selbst.</small>
+    {% endif %}
+    <p class="photo-message" role="status"></p>
+</div>
+{% endmacro %}
+
+{% macro emoji(value, emojis, label) %}
+<details class="emoji">
+    <summary>{{ label }} <output>{{ value }}</output></summary>
+    <input name="emoji" value="{{ value }}" aria-label="Eigenes Emoji">
+    <div>{% for e in emojis %}<button type="button">{{ e }}</button>{% endfor %}</div>
+</details>
+{% endmacro %}
+
+{% macro nfc(value, target, label, hint) %}
+<div class="field nfc" data-target="{{ target }}">
+    <label for="nfc_uid">{{ label }}</label>
+    <div class="inline"><input id="nfc_uid" name="nfc_uid" value="{{ value }}" autocomplete="off"><button type="button" class="button plain">Einlesen</button></div>
+    <small>{{ hint }}</small>
+</div>
+{% endmacro %}
+
+{% macro save(cancel_url) %}
+<div class="actions"><a class="button plain" href="{{ cancel_url }}">Abbrechen</a><button class="button">Speichern</button></div>
+{% endmacro %}
+
+{% macro delete(url, label, question) %}
+<form method="post" action="{{ url }}" data-confirm="{{ question }}" class="delete"><button class="button danger">{{ label }}</button></form>
+{% endmacro %}

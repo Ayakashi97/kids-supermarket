@@ -1,5 +1,7 @@
 # Plan: Kinderkasse 2.0
 
+> Umgesetzt auf dem Branch `version-2`. Offen sind nur die Prüfungen mit echter Hardware.
+
 Stand 24.12.2026. Grundlage: alle Bezahlwege liefen lokal gegen eine Test-Datenbank. PIN und Unterschrift wurden dabei simuliert, nicht am Tastenfeld eingegeben.
 Entwurf der neuen Kasse zum Antippen: [docs/entwurf-kasse.html](docs/entwurf-kasse.html)
 
@@ -67,7 +69,7 @@ Bei jeder CSS- oder JS-Änderung steigen `SW_VERSION` und die `?v=`-Nummern, son
 - Grenze: braucht einen ruhigen Hintergrund, am besten buntes Papier. Weißes auf Weiß und Holz gelingen nicht sauber. Reicht das nicht, kommt ein KI-Modell dazu (zusätzlicher Download).
 - iPhone-Fotos: Das Upload-Feld fordert JPEG/PNG/WebP an; nicht lesbare Formate ergeben eine klare Meldung.
 - Neue Spalten nach dem vorhandenen Migrationsmuster: `products.sort_order`, `categories.color`.
-- Socket.IO und Schrift lokal ausliefern (zwei Downloads: `socket.io.min.js` 4.7.4, Schrift Outfit).
+- Socket.IO lokal ausliefern (`socket.io.min.js` 4.7.4). Statt Outfit wird die Systemschrift benutzt, das spart einen Download.
 - Fehler 8 bis 11. Zu 11: Flask-Debug wird vom Entwicklermodus getrennt. In der bestehenden Datenbank ist der Modus gespeichert und muss einmal im Admin ausgeschaltet werden.
 - Eigener Bilderordner für Testläufe (über das ungenutzte `Config.UPLOAD_FOLDER`), damit Tests nie echte Fotos ersetzen oder löschen.
 - **Prüfung:** zwei Fotos mit gleichem Namen bleiben getrennt, Transparenz bleibt erhalten, Kopie der echten Datenbank startet ohne Verlust, Bezahlen klappt ohne Internet.

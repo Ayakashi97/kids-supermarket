@@ -1,48 +1,116 @@
-import os
+import json
 import logging
-from datetime import datetime, timezone
-from werkzeug.utils import secure_filename
+import os
+import re
+from datetime import date, datetime, timezone
+from decimal import Decimal, InvalidOperation
+
 from flask import Blueprint, render_template, request, redirect, url_for, flash, session, current_app
+from sqlalchemy import func
+
 from app.config import Config
 from app.db import db
-from app.models import Product, Card, Transaction, Setting, Category
-from app.services.socket_events import server_state, socketio
+from app.models import Product, Card, Transaction, TransactionItem, Setting, Category
+from app.seed import DEFAULT_RECEIPT_LAYOUT, PALETTE, SHOP_COLOR
+from app.services.images import delete_image, save_image
+from app.services.qr_generator import generate_qr_code_base64
+from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, socketio
+from app.utils import format_cents, get_setting
 
 logger = logging.getLogger(__name__)
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
+admin_bp.add_app_template_filter(format_cents)
+
+EMOJIS = (
+    "🍎 🍏 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🍆 🥔 🥕 🌽 🥒 🥬 🥦 🧅 🧄 🍄 🥜 "
+    "🍞 🥐 🥖 🥨 🥯 🥞 🧇 🧀 🥚 🍳 🥓 🥩 🍗 🌭 🍔 🍟 🍕 🥪 🌮 🥗 🍝 🍜 🍲 🍣 🍤 🐟 "
+    "🥛 🧈 🍼 🧃 🥤 💧 🍵 ☕ 🍦 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍯 🧂 🥫 "
+    "🧻 🧼 🪥 🧽 💐 🌷 🧸 🎈 📚 ✏️ 📦 🛒"
+).split()
+
+RECENT_PURCHASES = 50
 
 
-def is_logged_in():
-    return session.get("admin_logged_in") is True
+@admin_bp.before_request
+def require_login():
+    if not session.get("admin_logged_in") and request.endpoint != "admin.login":
+        return redirect(url_for("admin.login"))
 
 
-from app.utils import get_setting
+@admin_bp.context_processor
+def shop_look():
+    return {"shop_name": get_setting("shop_name", Config.SHOP_NAME), "shop_color": get_setting("shop_color", SHOP_COLOR)}
+
+
+@admin_bp.after_request
+def notify_screens(response):
+    """Cashier and terminal pick up every change right away."""
+    if request.method == "POST" and response.status_code < 400 and request.endpoint != "admin.login":
+        socketio.emit("catalog_changed")
+        broadcast_state()
+    return response
 
 
 def set_setting(key: str, val: str):
-    setting = Setting.query.get(key)
+    setting = db.session.get(Setting, key)
     if not setting:
-        setting = Setting(key=key, value=val)
-        db.session.add(setting)
+        db.session.add(Setting(key=key, value=val))
     else:
         setting.value = val
     db.session.commit()
 
 
+def parse_price(text: str):
+    """'1,50' or '1.5' -> 150 cents. None if it is not a usable price."""
+    try:
+        cents = Decimal(text.strip().replace(",", ".")) * 100
+    except InvalidOperation:
+        return None
+    return int(cents.to_integral_value()) if cents.is_finite() and 0 <= cents <= 99999 else None
+
+
+def apply_photo(row, kind: str):
+    """Take over the photo field of a form. Returns the old path, to be deleted after the commit."""
+    old_path = row.image_path
+    upload = request.files.get("photo")
+    if upload and upload.filename:
+        row.image_path = save_image(upload, kind)
+    elif request.form.get("remove_photo") == "1":
+        row.image_path = None
+    return old_path if old_path != row.image_path else None
+
+
+def check_nfc_uid(uid: str, row):
+    """Error message if the tag already belongs to something else."""
+    for other in (find_product_by_nfc_uid(uid, include_hidden=True), find_card_by_uid(uid)):
+        if other is not None and other is not row:
+            return f"Dieser NFC-Tag gehört schon zu „{other.name}“."
+    return None
+
+
+def move(rows: list, row, direction: str):
+    """Swap a row with its neighbour and number all of them anew."""
+    i = rows.index(row)
+    j = i - 1 if direction == "up" else i + 1
+    if 0 <= j < len(rows):
+        rows[i], rows[j] = rows[j], rows[i]
+    for position, item in enumerate(rows):
+        item.sort_order = position
+    db.session.commit()
+
+
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():
+    current_pin = get_setting("admin_pin", Config.ADMIN_PIN)
     if request.method == "POST":
-        pin = request.form.get("pin", "")
-        current_pin = get_setting("admin_pin", Config.ADMIN_PIN)
-        if pin == current_pin:
+        if request.form.get("pin", "") == current_pin:
             session["admin_logged_in"] = True
-            return redirect(url_for("admin.dashboard"))
-        else:
-            flash("Falsche PIN!", "danger")
-    return render_template("admin/login.html")
+            return redirect(url_for("admin.products"))
+        flash("Falsche PIN", "danger")
+    return render_template("admin/login.html", show_default_pin=current_pin == "1234")
 
 
-@admin_bp.route("/logout")
+@admin_bp.route("/logout", methods=["POST"])
 def logout():
     session.pop("admin_logged_in", None)
     return redirect(url_for("admin.login"))
@@ -50,448 +118,271 @@ def logout():
 
 @admin_bp.route("/")
 def dashboard():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    from app.db import db
-    from sqlalchemy import func
-
-    products_count = Product.query.count()
-    active_products_count = Product.query.filter_by(is_active=True).count()
-    cards_count = Card.query.count()
-    transactions_count = Transaction.query.count()
-    total_revenue_cents = db.session.query(func.sum(Transaction.total_cents)).scalar() or 0
-
-    # Recent transactions (last 5)
-    recent_transactions = Transaction.query.order_by(Transaction.created_at.desc()).limit(5).all()
-
-    # Top 5 products by quantity sold
-    from app.models import TransactionItem
-    top_products = (
-        db.session.query(
-            TransactionItem.product_name,
-            func.sum(TransactionItem.quantity).label("total_qty"),
-            func.sum(TransactionItem.price_cents * TransactionItem.quantity).label("total_revenue")
-        )
-        .group_by(TransactionItem.product_name)
-        .order_by(func.sum(TransactionItem.quantity).desc())
-        .limit(5)
-        .all()
-    )
-
-    # Revenue by category (from TransactionItems joined with product name)
-    category_stats = (
-        db.session.query(
-            TransactionItem.product_name,
-            func.sum(TransactionItem.price_cents * TransactionItem.quantity).label("cat_revenue")
-        )
-        .group_by(TransactionItem.product_name)
-        .all()
-    )
-
-    # Revenue per day for the last 7 days — use func.date() for SQLite compatibility
-    # (SQLite stores datetimes as strings; cast(..., Date) fails with fromisoformat error)
-    from datetime import datetime, timedelta, timezone, date as date_type
-    raw_daily = (
-        db.session.query(
-            func.date(Transaction.created_at, "localtime").label("day_str"),
-            func.sum(Transaction.total_cents).label("daily_total")
-        )
-        .filter(Transaction.created_at.isnot(None))
-        .group_by(func.date(Transaction.created_at, "localtime"))
-        .order_by(func.date(Transaction.created_at, "localtime").desc())
-        .limit(7)
-        .all()
-    )
-    # Convert string dates to Python date objects and put in chronological order
-    daily_revenue = []
-    for row in reversed(raw_daily):
-        try:
-            day_obj = date_type.fromisoformat(row.day_str) if row.day_str else None
-        except Exception:
-            day_obj = None
-        daily_revenue.append({"day": day_obj, "daily_total": row.daily_total or 0})
-
-
-    # Most active cards
-    top_cards = (
-        db.session.query(
-            Card.name,
-            func.count(Transaction.id).label("tx_count"),
-            func.sum(Transaction.total_cents).label("card_revenue")
-        )
-        .join(Transaction, Transaction.card_id == Card.id)
-        .group_by(Card.id, Card.name)
-        .order_by(func.count(Transaction.id).desc())
-        .limit(5)
-        .all()
-    )
-
-    return render_template(
-        "admin/dashboard.html",
-        products_count=products_count,
-        active_products_count=active_products_count,
-        cards_count=cards_count,
-        transactions_count=transactions_count,
-        total_revenue_formatted=f"{total_revenue_cents / 100:.2f}".replace(".", ",") + " €",
-        recent_transactions=recent_transactions,
-        top_products=top_products,
-        daily_revenue=daily_revenue,
-        top_cards=top_cards,
-    )
-
-
-# --- Product Management ---
-@admin_bp.route("/products", methods=["GET", "POST"])
-def products():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        price_euros = float(request.form.get("price", "0.0").replace(",", "."))
-        price_cents = int(round(price_euros * 100))
-        category = request.form.get("category", "Sonstiges")
-        emoji = request.form.get("emoji", "🛒").strip()
-
-        image_path = None
-        if "image_file" in request.files:
-            file = request.files["image_file"]
-            if file and file.filename:
-                filename = secure_filename(file.filename)
-                save_dir = os.path.join(current_app.root_path, "static", "images", "products")
-                os.makedirs(save_dir, exist_ok=True)
-                file.save(os.path.join(save_dir, filename))
-                image_path = f"images/products/{filename}"
-
-        nfc_uid = request.form.get("nfc_uid", "").strip() or None
-
-        if nfc_uid:
-            existing_nfc = Product.query.filter_by(nfc_uid=nfc_uid).first()
-            if existing_nfc:
-                flash(f"NFC-Tag '{nfc_uid}' ist bereits dem Produkt '{existing_nfc.name}' zugewiesen!", "danger")
-                return redirect(url_for("admin.products"))
-
-        cat_obj = Category.query.filter_by(name=category).first()
-
-        product = Product(
-            name=name,
-            price_cents=price_cents,
-            category=category,
-            category_id=cat_obj.id if cat_obj else None,
-            emoji=emoji,
-            image_path=image_path,
-            nfc_uid=nfc_uid,
-            is_active=True,
-        )
-        db.session.add(product)
-        db.session.commit()
-        flash(f"Produkt '{name}' erfolgreich hinzugefügt!", "success")
-        return redirect(url_for("admin.products"))
-
-
-    all_products = Product.query.order_by(Product.category, Product.name).all()
-    categories = Category.query.filter_by(is_active=True).order_by(Category.sort_order).all()
-    return render_template("admin/products.html", products=all_products, categories=categories)
-
-
-# --- Category Management ---
-@admin_bp.route("/categories", methods=["GET", "POST"])
-def categories():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        emoji = request.form.get("emoji", "📦").strip()
-        sort_order = int(request.form.get("sort_order", "0"))
-
-        if not name:
-            flash("Bitte Name der Kategorie eingeben!", "danger")
-            return redirect(url_for("admin.categories"))
-
-        existing = Category.query.filter_by(name=name).first()
-        if existing:
-            flash(f"Kategorie '{name}' existiert bereits!", "danger")
-            return redirect(url_for("admin.categories"))
-
-        category = Category(name=name, emoji=emoji, sort_order=sort_order, is_active=True)
-        db.session.add(category)
-        db.session.commit()
-        flash(f"Kategorie '{name}' erfolgreich hinzugefügt! 🎉", "success")
-        return redirect(url_for("admin.categories"))
-
-    all_cats = Category.query.order_by(Category.sort_order, Category.id).all()
-    return render_template("admin/categories.html", categories=all_cats)
-
-
-@admin_bp.route("/categories/toggle/<int:cat_id>")
-def toggle_category(cat_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    cat = Category.query.get_or_404(cat_id)
-    cat.is_active = not cat.is_active
-    db.session.commit()
-    return redirect(url_for("admin.categories"))
-
-
-@admin_bp.route("/categories/edit/<int:cat_id>", methods=["GET", "POST"])
-def edit_category(cat_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    cat = Category.query.get_or_404(cat_id)
-
-    if request.method == "POST":
-        new_name = request.form.get("name", "").strip()
-        emoji = request.form.get("emoji", "📦").strip()
-        sort_order = int(request.form.get("sort_order", "0"))
-
-        if not new_name:
-            flash("Bitte Name der Kategorie eingeben!", "danger")
-            return redirect(url_for("admin.edit_category", cat_id=cat.id))
-
-        if new_name != cat.name:
-            existing = Category.query.filter_by(name=new_name).first()
-            if existing:
-                flash(f"Kategorie '{new_name}' existiert bereits!", "danger")
-                return redirect(url_for("admin.edit_category", cat_id=cat.id))
-
-            Product.query.filter_by(category=cat.name).update({"category": new_name})
-
-        cat.name = new_name
-        cat.emoji = emoji
-        cat.sort_order = sort_order
-        db.session.commit()
-        flash(f"Kategorie '{cat.name}' erfolgreich aktualisiert! 🎉", "success")
-        return redirect(url_for("admin.categories"))
-
-    return render_template("admin/edit_category.html", category=cat)
-
-
-@admin_bp.route("/categories/delete/<int:cat_id>")
-def delete_category(cat_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    cat = Category.query.get_or_404(cat_id)
-    product_count = Product.query.filter_by(category=cat.name).count()
-    if product_count > 0:
-        flash(f"Kategorie '{cat.name}' kann nicht gelöscht werden, da noch {product_count} Produkte zugeordnet sind!", "danger")
-        return redirect(url_for("admin.categories"))
-
-    db.session.delete(cat)
-    db.session.commit()
-    flash(f"Kategorie '{cat.name}' gelöscht!", "info")
-    return redirect(url_for("admin.categories"))
-
-
-@admin_bp.route("/products/edit/<int:product_id>", methods=["GET", "POST"])
-def edit_product(product_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    product = Product.query.get_or_404(product_id)
-
-    if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        price_euros = float(request.form.get("price", "0.0").replace(",", "."))
-        price_cents = int(round(price_euros * 100))
-        category = request.form.get("category", "Sonstiges")
-        emoji = request.form.get("emoji", "🛒").strip()
-
-        nfc_uid = request.form.get("nfc_uid", "").strip() or None
-
-        if not name:
-            flash("Bitte Produktname angeben!", "danger")
-            return redirect(url_for("admin.edit_product", product_id=product.id))
-
-        if nfc_uid:
-            existing_nfc = Product.query.filter(
-                Product.nfc_uid == nfc_uid,
-                Product.id != product.id
-            ).first()
-            if existing_nfc:
-                flash(f"NFC-Tag '{nfc_uid}' ist bereits dem Produkt '{existing_nfc.name}' zugewiesen!", "danger")
-                return redirect(url_for("admin.edit_product", product_id=product.id))
-
-        if "image_file" in request.files:
-            file = request.files["image_file"]
-            if file and file.filename:
-                filename = secure_filename(file.filename)
-                save_dir = os.path.join(current_app.root_path, "static", "images", "products")
-                os.makedirs(save_dir, exist_ok=True)
-                file.save(os.path.join(save_dir, filename))
-                product.image_path = f"images/products/{filename}"
-
-        cat_obj = Category.query.filter_by(name=category).first()
-
-        product.name = name
-        product.price_cents = price_cents
-        product.category = category
-        product.category_id = cat_obj.id if cat_obj else None
-        product.emoji = emoji
-        product.nfc_uid = nfc_uid
-
-        db.session.commit()
-        flash(f"Produkt '{product.name}' erfolgreich aktualisiert! 🎉", "success")
-        return redirect(url_for("admin.products"))
-
-    categories = Category.query.filter_by(is_active=True).order_by(Category.sort_order).all()
-    return render_template("admin/edit_product.html", product=product, categories=categories)
-
-
-@admin_bp.route("/products/toggle/<int:product_id>")
-def toggle_product(product_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    product = Product.query.get_or_404(product_id)
-    product.is_active = not product.is_active
-    db.session.commit()
     return redirect(url_for("admin.products"))
 
 
-@admin_bp.route("/products/delete/<int:product_id>")
+# --- Shelves and products ---
+def ordered_categories() -> list:
+    return Category.query.order_by(Category.sort_order, Category.id).all()
+
+
+def products_of(category: Category) -> list:
+    return Product.query.filter_by(category=category.name).order_by(Product.sort_order, Product.id).all()
+
+
+@admin_bp.route("/products")
+def products():
+    shelves = [(category, products_of(category)) for category in ordered_categories()]
+    return render_template("admin/products.html", shelves=shelves, sorting=request.args.get("sort") == "1")
+
+
+@admin_bp.route("/products/new", methods=["GET", "POST"])
+@admin_bp.route("/products/edit/<int:product_id>", methods=["GET", "POST"])
+def edit_product(product_id=None):
+    categories = ordered_categories()
+    if not categories:
+        flash("Bitte zuerst ein Fach anlegen.", "danger")
+        return redirect(url_for("admin.edit_category"))
+
+    product = db.get_or_404(Product, product_id) if product_id else Product(is_active=True, emoji="🛒")
+    form = {
+        "name": product.name or "",
+        "price": f"{product.price_cents / 100:.2f}".replace(".", ",") if product_id else "",
+        "category_id": product.category_id or request.args.get("category", type=int) or categories[0].id,
+        "emoji": product.emoji or "🛒",
+        "nfc_uid": product.nfc_uid or "",
+        "is_active": product.is_active,
+    }
+    if request.method == "GET":
+        return render_template("admin/edit_product.html", product=product, form=form, categories=categories, emojis=EMOJIS)
+
+    form = {
+        "name": request.form.get("name", "").strip()[:100],
+        "price": request.form.get("price", ""),
+        "category_id": request.form.get("category_id", type=int),
+        "emoji": request.form.get("emoji", "").strip() or "🛒",
+        "nfc_uid": request.form.get("nfc_uid", "").strip(),
+        "is_active": request.form.get("is_active") == "1",
+    }
+    price_cents = parse_price(form["price"])
+    category = next((c for c in categories if c.id == form["category_id"]), None)
+    error = None
+    if not form["name"]:
+        error = "Bitte einen Namen eingeben."
+    elif price_cents is None:
+        error = "Bitte einen Preis eingeben, zum Beispiel 1,50."
+    elif not category:
+        error = "Bitte ein Fach auswählen."
+    elif form["nfc_uid"]:
+        error = check_nfc_uid(form["nfc_uid"], product)
+    old_photo = None
+    if not error:
+        try:
+            old_photo = apply_photo(product, "products")
+        except ValueError as e:
+            error = str(e)
+    if error:
+        db.session.rollback()
+        flash(error, "danger")
+        return render_template("admin/edit_product.html", product=product, form=form, categories=categories, emojis=EMOJIS)
+
+    if product.category != category.name:
+        product.sort_order = max((p.sort_order for p in products_of(category)), default=-1) + 1
+    product.name = form["name"]
+    product.price_cents = price_cents
+    product.category = category.name
+    product.category_id = category.id
+    product.emoji = form["emoji"]
+    product.nfc_uid = form["nfc_uid"] or None
+    product.is_active = form["is_active"]
+    db.session.add(product)
+    db.session.commit()
+    delete_image(old_photo)
+    flash(f"„{product.name}“ gespeichert", "success")
+    return redirect(url_for("admin.products", _anchor=f"p{product.id}"))
+
+
+@admin_bp.route("/products/move/<int:product_id>/<any(up, down):direction>", methods=["POST"])
+def move_product(product_id, direction):
+    product = db.get_or_404(Product, product_id)
+    siblings = Product.query.filter_by(category=product.category).order_by(Product.sort_order, Product.id).all()
+    move(siblings, product, direction)
+    return redirect(url_for("admin.products", sort=1, _anchor=f"p{product.id}"))
+
+
+@admin_bp.route("/products/delete/<int:product_id>", methods=["POST"])
 def delete_product(product_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    product = Product.query.get_or_404(product_id)
-    # Delete associated image file from disk
-    if product.image_path:
-        img_full_path = os.path.join(current_app.root_path, "static", product.image_path)
-        if os.path.isfile(img_full_path):
-            try:
-                os.remove(img_full_path)
-            except OSError as e:
-                logger.warning("Could not delete product image %s: %s", img_full_path, e)
+    product = db.get_or_404(Product, product_id)
+    photo = product.image_path
     db.session.delete(product)
     db.session.commit()
-    flash("Produkt gelöscht!", "info")
+    delete_image(photo)
+    flash(f"„{product.name}“ gelöscht", "success")
     return redirect(url_for("admin.products"))
 
 
-@admin_bp.route("/products/clear_nfc/<int:product_id>")
-def clear_product_nfc(product_id):
-    """Remove the NFC tag assignment from a product."""
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    product = Product.query.get_or_404(product_id)
-    product.nfc_uid = None
+@admin_bp.route("/categories")
+def categories():
+    return redirect(url_for("admin.products"))
+
+
+@admin_bp.route("/categories/new", methods=["GET", "POST"])
+@admin_bp.route("/categories/edit/<int:cat_id>", methods=["GET", "POST"])
+def edit_category(cat_id=None):
+    if cat_id:
+        category = db.get_or_404(Category, cat_id)
+    else:
+        count = Category.query.count()
+        category = Category(name="", emoji="📦", is_active=True, sort_order=count, color=PALETTE[count % len(PALETTE)])
+    form = {"name": category.name, "emoji": category.emoji or "📦", "color": category.color or PALETTE[0], "is_active": category.is_active}
+
+    if request.method == "POST":
+        form = {
+            "name": request.form.get("name", "").strip()[:50],
+            "emoji": request.form.get("emoji", "").strip() or "📦",
+            "color": request.form.get("color", ""),
+            "is_active": request.form.get("is_active") == "1",
+        }
+        same_name = Category.query.filter_by(name=form["name"]).first()
+        if not form["name"]:
+            flash("Bitte einen Namen eingeben.", "danger")
+        elif same_name and same_name is not category:
+            flash(f"Das Fach „{form['name']}“ gibt es schon.", "danger")
+        elif form["color"] not in PALETTE:
+            flash("Bitte eine Farbe auswählen.", "danger")
+        else:
+            if cat_id and form["name"] != category.name:
+                Product.query.filter_by(category=category.name).update({"category": form["name"]})
+            for key, value in form.items():
+                setattr(category, key, value)
+            db.session.add(category)
+            db.session.commit()
+            flash(f"Fach „{category.name}“ gespeichert", "success")
+            return redirect(url_for("admin.products", _anchor=f"c{category.id}"))
+
+    product_count = len(products_of(category)) if cat_id else 0
+    return render_template("admin/edit_category.html", category=category, form=form, palette=PALETTE, emojis=EMOJIS, product_count=product_count)
+
+
+@admin_bp.route("/categories/move/<int:cat_id>/<any(up, down):direction>", methods=["POST"])
+def move_category(cat_id, direction):
+    move(ordered_categories(), db.get_or_404(Category, cat_id), direction)
+    return redirect(url_for("admin.products", sort=1, _anchor=f"c{cat_id}"))
+
+
+@admin_bp.route("/categories/delete/<int:cat_id>", methods=["POST"])
+def delete_category(cat_id):
+    category = db.get_or_404(Category, cat_id)
+    if products_of(category):
+        flash(f"In „{category.name}“ liegen noch Produkte. Bitte zuerst verschieben oder löschen.", "danger")
+        return redirect(url_for("admin.edit_category", cat_id=cat_id))
+    db.session.delete(category)
     db.session.commit()
-    flash(f"NFC-Tag von '{product.name}' entfernt.", "info")
-    return redirect(url_for("admin.edit_product", product_id=product_id))
+    flash(f"Fach „{category.name}“ gelöscht", "success")
+    return redirect(url_for("admin.products"))
 
 
-# --- Card Management (NFC Registration & Photos) ---
-@admin_bp.route("/cards", methods=["GET", "POST"])
+# --- Customer cards ---
+@admin_bp.route("/cards")
 def cards():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    if request.method == "POST":
-        nfc_uid = request.form.get("nfc_uid", "").strip()
-        name = request.form.get("name", "").strip()
-
-        if not nfc_uid or not name:
-            flash("Bitte Name und NFC UID angeben!", "danger")
-            return redirect(url_for("admin.cards"))
-
-        # Check existing
-        existing = Card.query.filter_by(nfc_uid=nfc_uid).first()
-        if existing:
-            flash(f"NFC-Karte mit UID {nfc_uid} ist bereits registriert ({existing.name})!", "danger")
-            return redirect(url_for("admin.cards"))
-
-        image_path = None
-        if "photo_file" in request.files:
-            file = request.files["photo_file"]
-            if file and file.filename:
-                filename = secure_filename(file.filename)
-                save_dir = os.path.join(current_app.root_path, "static", "images", "cards")
-                os.makedirs(save_dir, exist_ok=True)
-                file.save(os.path.join(save_dir, filename))
-                image_path = f"images/cards/{filename}"
-
-        pin = request.form.get("pin", "").strip() or None
-
-        card = Card(
-            nfc_uid=nfc_uid,
-            name=name,
-            pin=pin,
-            image_path=image_path,
-            is_active=True,
-            created_at=datetime.now(timezone.utc),
-        )
-        db.session.add(card)
-        db.session.commit()
-        flash(f"Karte für '{name}' (UID: {nfc_uid}) erfolgreich registriert! 🎉", "success")
-        return redirect(url_for("admin.cards"))
-
-    all_cards = Card.query.order_by(Card.name).all()
-    return render_template("admin/cards.html", cards=all_cards)
+    return render_template("admin/cards.html", cards=Card.query.order_by(Card.name).all())
 
 
-@admin_bp.route("/cards/toggle/<int:card_id>")
-def toggle_card(card_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    card = Card.query.get_or_404(card_id)
-    card.is_active = not card.is_active
-    db.session.commit()
-    return redirect(url_for("admin.cards"))
-
-
+@admin_bp.route("/cards/new", methods=["GET", "POST"])
 @admin_bp.route("/cards/edit/<int:card_id>", methods=["GET", "POST"])
-def edit_card(card_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    card = Card.query.get_or_404(card_id)
+def edit_card(card_id=None):
+    card = db.get_or_404(Card, card_id) if card_id else Card(is_active=True)
+    form = {"name": card.name or "", "nfc_uid": card.nfc_uid or "", "pin": card.pin or "", "is_active": card.is_active}
 
     if request.method == "POST":
-        name = request.form.get("name", "").strip()
-        pin = request.form.get("pin", "").strip() or None
-
-        if not name:
-            flash("Bitte Name angeben!", "danger")
-            return redirect(url_for("admin.edit_card", card_id=card.id))
-
-        if "photo_file" in request.files:
-            file = request.files["photo_file"]
-            if file and file.filename:
-                filename = secure_filename(file.filename)
-                save_dir = os.path.join(current_app.root_path, "static", "images", "cards")
-                os.makedirs(save_dir, exist_ok=True)
-                file.save(os.path.join(save_dir, filename))
-                card.image_path = f"images/cards/{filename}"
-
-        card.name = name
-        card.pin = pin
-        db.session.commit()
-        flash(f"Kundenkarte '{card.name}' erfolgreich aktualisiert! 🎉", "success")
-        return redirect(url_for("admin.cards"))
-
-    return render_template("admin/edit_card.html", card=card)
-
-
-@admin_bp.route("/cards/delete/<int:card_id>")
-def delete_card(card_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    card = Card.query.get_or_404(card_id)
-    # Delete associated photo file from disk
-    if card.image_path:
-        img_full_path = os.path.join(current_app.root_path, "static", card.image_path)
-        if os.path.isfile(img_full_path):
+        form = {
+            "name": request.form.get("name", "").strip()[:100],
+            "nfc_uid": request.form.get("nfc_uid", "").strip(),
+            "pin": request.form.get("pin", "").strip(),
+            "is_active": request.form.get("is_active") == "1",
+        }
+        # Without a real card, the customer can still be chosen on the touchscreen
+        uid = form["nfc_uid"] or card.nfc_uid or f"TOUCH-{os.urandom(4).hex()}"
+        error = None
+        if not form["name"]:
+            error = "Bitte einen Namen eingeben."
+        elif form["pin"] and not re.fullmatch(r"\d{4}", form["pin"]):
+            error = "Die Geheimzahl braucht genau 4 Ziffern."
+        else:
+            error = check_nfc_uid(uid, card)
+        old_photo = None
+        if not error:
             try:
-                os.remove(img_full_path)
-            except OSError as e:
-                logger.warning("Could not delete card image %s: %s", img_full_path, e)
+                old_photo = apply_photo(card, "cards")
+            except ValueError as e:
+                error = str(e)
+        if not error:
+            card.name = form["name"]
+            card.nfc_uid = uid
+            card.pin = form["pin"] or None
+            card.is_active = form["is_active"]
+            db.session.add(card)
+            db.session.commit()
+            delete_image(old_photo)
+            flash(f"Karte von {card.name} gespeichert", "success")
+            return redirect(url_for("admin.cards"))
+        db.session.rollback()
+        flash(error, "danger")
+
+    return render_template("admin/edit_card.html", card=card, form=form, pin_mode=get_setting("pin_mode", "disabled"))
+
+
+@admin_bp.route("/cards/delete/<int:card_id>", methods=["POST"])
+def delete_card(card_id):
+    card = db.get_or_404(Card, card_id)
+    photo = card.image_path
     db.session.delete(card)
     db.session.commit()
-    flash("Kundenkarte gelöscht!", "info")
+    delete_image(photo)
+    flash(f"Karte von {card.name} gelöscht", "success")
     return redirect(url_for("admin.cards"))
 
 
+# --- Purchases and statistics ---
+@admin_bp.route("/transactions")
+def transactions():
+    day = func.date(Transaction.created_at, "localtime")
+    daily = db.session.query(day, func.sum(Transaction.total_cents)).group_by(day).order_by(day.desc()).limit(7).all()
+    quantity = func.sum(TransactionItem.quantity)
+    return render_template(
+        "admin/transactions.html",
+        count=Transaction.query.count(),
+        revenue=db.session.query(func.sum(Transaction.total_cents)).scalar() or 0,
+        daily=[(date.fromisoformat(d), cents) for d, cents in reversed(daily) if d],
+        top_products=db.session.query(TransactionItem.product_name, quantity).group_by(TransactionItem.product_name)
+            .order_by(quantity.desc()).limit(5).all(),
+        top_cards=db.session.query(Card.name, func.count(Transaction.id), func.sum(Transaction.total_cents))
+            .join(Transaction, Transaction.card_id == Card.id).group_by(Card.id)
+            .order_by(func.count(Transaction.id).desc()).limit(5).all(),
+        recent=Transaction.query.order_by(Transaction.created_at.desc()).limit(RECENT_PURCHASES).all(),
+        recent_limit=RECENT_PURCHASES,
+    )
+
+
+@admin_bp.route("/transactions/delete/<int:tx_id>", methods=["POST"])
+def delete_transaction(tx_id):
+    db.session.delete(db.get_or_404(Transaction, tx_id))
+    db.session.commit()
+    flash(f"Einkauf {tx_id} gelöscht", "success")
+    return redirect(url_for("admin.transactions"))
+
+
+@admin_bp.route("/transactions/clear", methods=["POST"])
+def clear_transactions():
+    # Bulk deletes skip the ORM cascade, so the items need their own delete
+    TransactionItem.query.delete()
+    Transaction.query.delete()
+    db.session.commit()
+    flash("Alle Einkäufe gelöscht", "success")
+    return redirect(url_for("admin.transactions"))
+
+
+# --- Settings ---
 def get_cert_details(cert_path):
     """Retrieve Subject CN, SANs, Issuer, and Expiry from a PEM certificate."""
     if not cert_path or not os.path.exists(cert_path):
@@ -541,71 +432,57 @@ def get_cert_details(cert_path):
         return {"error": str(e)}
 
 
-from urllib.parse import urlparse
+ON_OFF = ("true", "false")
+CHOICES = {
+    "show_names": ON_OFF,
+    "show_prices": ON_OFF,
+    "nfc_mode": ("web_nfc", "touchscreen_simulation", "direct"),
+    "pin_mode": ("disabled", "any_4_digits", "exact_match", "signature"),
+    "scanner_mode": ("enabled", "disabled"),
+    "screen_timeout": ("15", "30", "60", "120", "300", "0"),
+    "printer_enabled": ON_OFF,
+    "print_mode": ("ask_cashier", "always", "never"),
+    "paper_width": ("58mm", "80mm"),
+    "dev_mode": ON_OFF,
+    "shop_color": [SHOP_COLOR, *PALETTE],
+}
 
 
-def extract_hostname(url_str: str) -> str:
-    """Extract lowercase hostname from a URL or domain string."""
-    url_str = (url_str or "").strip()
-    if not url_str:
-        return ""
-    if not (url_str.startswith("http://") or url_str.startswith("https://")):
-        url_str = "https://" + url_str
-    parsed = urlparse(url_str)
-    return (parsed.hostname or "").lower()
+def is_layout(text: str) -> bool:
+    try:
+        layout = json.loads(text)
+    except ValueError:
+        return False
+    return isinstance(layout, list) and all(isinstance(block, dict) for block in layout)
 
 
-# --- Settings Route ---
+# key: (is valid?, message if not)
+TEXTS = {
+    "shop_name": (lambda v: 0 < len(v) <= 60, "Bitte einen Namen für den Laden eingeben."),
+    # The login pad only has digits and takes up to 8
+    "admin_pin": (lambda v: re.fullmatch(r"\d{4,8}", v), "Die Eltern-PIN braucht 4 bis 8 Ziffern."),
+    "max_prints_per_hour": (lambda v: v.isdecimal() and 1 <= int(v) <= 500, "Bitte 1 bis 500 Bons pro Stunde angeben."),
+    "printer_device": (lambda v: v.startswith("/"), "Der Drucker-Pfad muss mit / beginnen."),
+    "receipt_layout_json": (is_layout, "Das Bon-Layout ist ungültig."),
+    "base_url": (lambda v: True, ""),
+}
+
+
 @admin_bp.route("/settings", methods=["GET", "POST"])
 def settings():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
     if request.method == "POST":
-        # Card 1: Supermarkt-Einstellungen
-        if "shop_name" in request.form:
-            set_setting("shop_name", request.form.get("shop_name", Config.SHOP_NAME))
-        if "admin_pin" in request.form:
-            set_setting("admin_pin", request.form.get("admin_pin", Config.ADMIN_PIN))
-        if "nfc_mode" in request.form:
-            set_setting("nfc_mode", request.form.get("nfc_mode", "web_nfc"))
-        if "scanner_mode" in request.form:
-            set_setting("scanner_mode", request.form.get("scanner_mode", "disabled"))
-        if "pin_mode" in request.form:
-            set_setting("pin_mode", request.form.get("pin_mode", "disabled"))
-        if "screen_timeout" in request.form:
-            set_setting("screen_timeout", request.form.get("screen_timeout", "30"))
-        if "show_nfc_toast" in request.form:
-            set_setting("show_nfc_toast", request.form.get("show_nfc_toast", "true"))
-
-        # Card 3: Bon-Drucker Hardware-Einstellungen
-        if "printer_enabled" in request.form:
-            set_setting("printer_enabled", request.form.get("printer_enabled", "false"))
-        if "print_mode" in request.form:
-            set_setting("print_mode", request.form.get("print_mode", "ask_cashier"))
-        if "max_prints_per_hour" in request.form:
-            set_setting("max_prints_per_hour", request.form.get("max_prints_per_hour", "20"))
-        if "printer_device" in request.form:
-            set_setting("printer_device", request.form.get("printer_device", Config.PRINTER_DEVICE))
-        if "paper_width" in request.form:
-            set_setting("paper_width", request.form.get("paper_width", "58mm"))
-
-        # Card 4: Visueller Kassenbon Template-Builder
-        if "receipt_layout_json" in request.form:
-            receipt_layout_json = request.form.get("receipt_layout_json", "")
-            if receipt_layout_json:
-                set_setting("receipt_layout_json", receipt_layout_json)
-
-        # Card 5: Entwickler-Einstellungen
-        if "dev_mode" in request.form:
-            dev_mode = request.form.get("dev_mode", "false")
-            set_setting("dev_mode", dev_mode)
-            current_app.config["DEV_MODE"] = dev_mode.lower() in ("true", "1", "yes")
-
-        # Card 2: HTTPS & SSL-Zertifikat (now includes base_url)
-        if "base_url" in request.form:
-            user_base_url = request.form.get("base_url", "").strip()
-            set_setting("base_url", user_base_url)
+        # Every section of the page is its own form, so only the submitted keys are saved
+        for key, allowed in CHOICES.items():
+            if request.form.get(key) in allowed:
+                set_setting(key, request.form[key])
+        for key, (is_valid, message) in TEXTS.items():
+            if key in request.form:
+                value = request.form[key].strip()
+                if is_valid(value):
+                    set_setting(key, value)
+                else:
+                    flash(message, "danger")
+        current_app.config["DEV_MODE"] = get_setting("dev_mode", "false") == "true"
 
         cert_file = request.files.get("ssl_cert_file")
         key_file = request.files.get("ssl_key_file")
@@ -703,50 +580,34 @@ def settings():
                 auto_url = f"{scheme}://{cert_info['common_name']}"
                 set_setting("base_url", auto_url)
 
-        # Only flash generic success if no other card flashed a message
+        # Only flash generic success if nothing else was reported
         if not session.get("_flashes"):
-            flash("Einstellungen erfolgreich gespeichert! ⚙️", "success")
+            flash("Gespeichert", "success")
 
-        return redirect(url_for("admin.settings"))
-
-
-    from app.seed import DEFAULT_RECEIPT_LAYOUT
-    import json
-    default_json = json.dumps(DEFAULT_RECEIPT_LAYOUT)
+        section = request.form.get("section", "")
+        return redirect(url_for("admin.settings", open=section, _anchor=section))
 
     ssl_cert_path = get_setting("ssl_cert_path", "")
-    cert_info = get_cert_details(ssl_cert_path) if ssl_cert_path else None
-
-    current_settings = {
-        "shop_name": get_setting("shop_name", Config.SHOP_NAME),
-        "admin_pin": get_setting("admin_pin", Config.ADMIN_PIN),
-        "pin_mode": get_setting("pin_mode", "disabled"),
-        "nfc_mode": get_setting("nfc_mode", "web_nfc"),
-        "scanner_mode": get_setting("scanner_mode", "disabled"),
-        "printer_enabled": get_setting("printer_enabled", "false"),
-        "print_mode": get_setting("print_mode", "ask_cashier"),
-        "max_prints_per_hour": get_setting("max_prints_per_hour", "20"),
-        "printer_device": get_setting("printer_device", Config.PRINTER_DEVICE),
-        "receipt_header": get_setting("receipt_header", "🛒 WILLKOMMEN IM KINDER-MARKT 🛒"),
-        "receipt_footer": get_setting("receipt_footer", "Vielen Dank für deinen Einkauf! 😊"),
-        "show_card_name": get_setting("show_card_name", "true"),
-        "show_date_time": get_setting("show_date_time", "true"),
-        "paper_width": get_setting("paper_width", "58mm"),
-        "screen_timeout": get_setting("screen_timeout", "30"),
-        "show_nfc_toast": get_setting("show_nfc_toast", "true"),
-        "base_url": get_setting("base_url", ""),
-        "receipt_layout_json": get_setting("receipt_layout_json", default_json),
-        "ssl_enabled": get_setting("ssl_enabled", "false"),
-        "dev_mode": get_setting("dev_mode", "true" if Config.DEV_MODE else "false"),
+    base_url = get_setting("base_url", "")
+    defaults = {
+        "shop_name": Config.SHOP_NAME, "shop_color": SHOP_COLOR, "show_names": "false", "show_prices": "true",
+        "admin_pin": Config.ADMIN_PIN, "nfc_mode": "web_nfc", "pin_mode": "disabled", "scanner_mode": "disabled",
+        "screen_timeout": "30", "printer_enabled": "false", "print_mode": "ask_cashier", "max_prints_per_hour": "20",
+        "printer_device": Config.PRINTER_DEVICE, "paper_width": "58mm", "base_url": "", "ssl_enabled": "false",
+        "receipt_layout_json": json.dumps(DEFAULT_RECEIPT_LAYOUT), "dev_mode": "false",
     }
-
-    return render_template("admin/settings.html", settings=current_settings, cert_info=cert_info)
+    return render_template(
+        "admin/settings.html",
+        settings={key: get_setting(key, default) for key, default in defaults.items()},
+        colors=[SHOP_COLOR, *PALETTE],
+        cert_info=get_cert_details(ssl_cert_path) if ssl_cert_path else None,
+        sample_qr=generate_qr_code_base64(f"{base_url or request.host_url.rstrip('/')}/receipt/1042"),
+        open_section=request.args.get("open", ""),
+    )
 
 
 @admin_bp.route("/settings/delete_cert", methods=["POST"])
 def delete_cert():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
     try:
         ssl_dir = os.path.join(current_app.root_path, "data", "ssl")
         for filename in ["cert.pem", "key.pem", "ca.pem"]:
@@ -780,35 +641,3 @@ def delete_cert():
     else:
         redirect_url = f"http://{host}{url_for('admin.settings')}"
     return redirect(redirect_url)
-
-
-
-# --- Transaction History Route ---
-@admin_bp.route("/transactions")
-def transactions():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-
-    all_tx = Transaction.query.order_by(Transaction.created_at.desc()).all()
-    return render_template("admin/transactions.html", transactions=all_tx)
-
-
-@admin_bp.route("/transactions/delete/<int:tx_id>")
-def delete_transaction(tx_id):
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    tx = Transaction.query.get_or_404(tx_id)
-    db.session.delete(tx)
-    db.session.commit()
-    flash(f"Einkauf #{tx_id} gelöscht!", "info")
-    return redirect(url_for("admin.transactions"))
-
-
-@admin_bp.route("/transactions/clear")
-def clear_transactions():
-    if not is_logged_in():
-        return redirect(url_for("admin.login"))
-    Transaction.query.delete()
-    db.session.commit()
-    flash("Alle Einkäufe wurden zurückgesetzt!", "info")
-    return redirect(url_for("admin.transactions"))

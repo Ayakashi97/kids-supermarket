@@ -1,0 +1,29 @@
+{# Shown on cashier and terminal: "no connection" sign and the simulator #}
+<div class="offline-sign" role="status" aria-label="Keine Verbindung">
+    <svg viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16.3a5 5 0 0 1 6 0M12 20h.01M3 3l18 18"/></svg>
+</div>
+{% if config.DEV_MODE %}
+<details class="simulator">
+    <summary>Simulator</summary>
+    <div>
+        <button type="button" data-uid="TEST_LENA_123">Lena</button>
+        <button type="button" data-uid="TEST_PAPA_456">Papa</button>
+        <button type="button" data-uid="UNKNOWN_999">Unbekannte Karte</button>
+        <form><input name="uid" placeholder="NFC-UID" aria-label="NFC-UID"><button>Halten</button></form>
+        <button type="button" data-pin="1234">PIN 1234</button>
+        <a href="/receipt/latest" target="_blank">Letzter Bon</a>
+        <a href="/terminal" target="_blank">Terminal</a>
+        <a href="/admin" target="_blank">Eltern</a>
+    </div>
+</details>
+<script>
+document.querySelector('.simulator').addEventListener('click', ({ target }) => {
+    if (target.dataset.uid) socket.emit('card_tapped', { uid: target.dataset.uid });
+    if (target.dataset.pin) socket.emit('submit_pin', { pin: target.dataset.pin });
+});
+document.querySelector('.simulator form').addEventListener('submit', (event) => {
+    event.preventDefault();
+    socket.emit('card_tapped', { uid: event.target.uid.value });
+});
+</script>
+{% endif %}

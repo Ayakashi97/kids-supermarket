@@ -1,28 +1,50 @@
 import json
-from flask import Blueprint, render_template, redirect, url_for, request
+from flask import Blueprint, current_app, render_template, redirect, send_from_directory, url_for, request
+from app.config import Config
 from app.models import Product, Category
-from app.seed import DEFAULT_RECEIPT_LAYOUT
+from app.seed import DEFAULT_RECEIPT_LAYOUT, SHOP_COLOR
 from app.services.qr_generator import generate_qr_code_base64
 from app.utils import get_setting, to_local
 
 cashier_bp = Blueprint("cashier", __name__)
 
 
+def build_catalog() -> dict:
+    """Shop look and all visible shelves with their products."""
+    products = Product.query.filter_by(is_active=True).order_by(Product.sort_order, Product.id).all()
+    shelves = []
+    for category in Category.query.filter_by(is_active=True).order_by(Category.sort_order, Category.id):
+        shelf = [p.to_dict() for p in products if p.category == category.name]
+        if shelf:
+            shelves.append({**category.to_dict(), "products": shelf})
+    return {
+        "shop_name": get_setting("shop_name", Config.SHOP_NAME),
+        "shop_color": get_setting("shop_color", SHOP_COLOR),
+        "show_names": get_setting("show_names", "false") == "true",
+        "show_prices": get_setting("show_prices", "true") == "true",
+        "shelves": shelves,
+    }
+
+
 @cashier_bp.route("/")
 def index():
-    products = Product.query.filter_by(is_active=True).all()
-    categories = Category.query.filter_by(is_active=True).order_by(Category.sort_order, Category.id).all()
-    shop_name = get_setting("shop_name", "Kinder-Supermarkt")
-    return render_template("cashier.html", products=products, categories=categories, shop_name=shop_name)
+    return render_template("cashier.html", catalog=build_catalog())
 
 
 @cashier_bp.route("/terminal")
 def terminal():
-    """Touchscreen terminal view for Raspberry Pi #2 or Smartphone."""
-    screen_timeout = get_setting("screen_timeout", "30")
-    shop_name = get_setting("shop_name", "Kinder-Supermarkt")
-    show_nfc_toast = get_setting("show_nfc_toast", "true")
-    return render_template("terminal.html", screen_timeout=screen_timeout, shop_name=shop_name, show_nfc_toast=show_nfc_toast)
+    """Payment terminal for a phone: reads NFC cards or shows them for tapping."""
+    return render_template(
+        "terminal.html",
+        shop_name=get_setting("shop_name", Config.SHOP_NAME),
+        shop_color=get_setting("shop_color", SHOP_COLOR),
+    )
+
+
+@cashier_bp.route("/static/images/<any(products, cards):kind>/<path:name>")
+def uploaded_image(kind, name):
+    """Photos may live outside the static folder (UPLOAD_FOLDER); the URL stays the same."""
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"] / kind, name, max_age=31536000)
 
 
 @cashier_bp.route("/receipt/<int:tx_id>")
@@ -147,32 +169,12 @@ def latest_receipt():
 
 
 @cashier_bp.route("/manifest.json")
-def manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest.json", mimetype="application/manifest+json")
-
-
 @cashier_bp.route("/manifest-terminal.json")
-def terminal_manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest-terminal.json", mimetype="application/manifest+json")
-
-
 @cashier_bp.route("/manifest-admin.json")
-def admin_manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest-admin.json", mimetype="application/manifest+json")
+def manifest():
+    return send_from_directory(current_app.static_folder, request.path.lstrip("/"), mimetype="application/manifest+json")
 
 
 @cashier_bp.route("/sw.js")
 def service_worker():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "sw.js", mimetype="application/javascript")
+    return send_from_directory(current_app.static_folder, "sw.js", mimetype="application/javascript", max_age=0)

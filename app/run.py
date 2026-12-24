@@ -94,7 +94,7 @@ if __name__ == "__main__":
         run_kwargs = {
             "host": "0.0.0.0",
             "port": https_port,
-            "debug": is_dev,
+            "debug": Config.FLASK_DEBUG,
             "allow_unsafe_werkzeug": is_dev,
             "certfile": certfile,
             "keyfile": keyfile
@@ -107,7 +107,7 @@ if __name__ == "__main__":
         run_kwargs = {
             "host": "0.0.0.0",
             "port": http_port,
-            "debug": is_dev,
+            "debug": Config.FLASK_DEBUG,
             "allow_unsafe_werkzeug": is_dev
         }
         app.logger.info("Starting server in HTTP mode on port %d (dev_mode=%s)", http_port, is_dev)

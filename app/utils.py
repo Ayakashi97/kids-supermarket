@@ -22,6 +22,11 @@ def format_cents(cents: int) -> str:
     return f"{cents / 100:.2f}".replace(".", ",") + " €"
 
 
+def image_url(image_path: str):
+    """Public URL of an uploaded photo, or None."""
+    return f"/static/{image_path}" if image_path else None
+
+
 def to_local(dt: datetime) -> datetime:
     """Convert a DB timestamp to local time. SQLite drops the timezone, so naive values are UTC."""
     if dt.tzinfo is None:

@@ -5,7 +5,37 @@ Alle wesentlichen Änderungen an **Kinder-Supermarkt** werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 Versionierung nach [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [2.0.0] — unveröffentlicht
+
+### ✨ Neu
+
+- **Neue Kasse**: Regalböden mit Preisschildern, farbige Fächer und ein Kassenband, auf dem immer alles zu sehen ist. Bedienbar ohne Lesen.
+- **Fotos ohne Hintergrund**: Der Hintergrund wird beim Hochladen im Browser entfernt, mit Vorschau und Regler. Fotos werden geprüft, gedreht und verkleinert.
+- **Neuer Eltern-Bereich** fürs Handy: Fächer und Produkte auf einer Seite, Farben, Sortieren, Fotos entfernen, Preise und Namen am Regal ein- und ausblenden.
+- **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
+- **Kundenkarten ohne NFC**: für alle, die am Terminal nur antippen.
+- **Fremde Lesegeräte** können über `/api/nfc_tap` wirklich bezahlen und erfahren das Ergebnis.
+- **Ohne Internet**: Socket.IO liegt jetzt im Projekt, Schriften und QR-Codes brauchen keine fremden Server mehr.
+
+### 🔄 Geändert
+
+- Die Datenbank wird beim ersten Start automatisch ergänzt. Version 1 kann sie danach weiter benutzen.
+- Der Modus „Hardware“ hatte nie eine Funktion und wird zu „Karte ans Handy halten“.
+- `DEV_MODE` ist ohne Angabe aus. Der Flask-Debugger hängt jetzt an `FLASK_DEBUG`.
+- Übersicht und Einkäufe sind eine Seite. Löschen geht nur noch über Formulare statt über Links.
+
+### 🐛 Behoben
+
+- Fotos mit gleichem Namen überschrieben sich, und beim Löschen verschwand das Foto eines anderen Produkts.
+- Als Foto ließen sich beliebige Dateien hochladen, auch HTML.
+- Die Kasse hing nach einem Abbruch am Terminal und während der Unterschrift.
+- Ein Terminal, das sich während einer Zahlung verband, zeigte „Bereit“.
+- `/api/cards` gab die Geheimzahlen ohne Anmeldung heraus.
+- Ungültige Preise führten zu einem Serverfehler.
+- „Alle Einkäufe löschen“ ließ die Artikel in der Datenbank zurück.
+- Produkte ausgeblendeter Fächer blieben sichtbar.
+
+## [1.1.1] — unveröffentlicht
 
 ### 🐛 Behoben
 

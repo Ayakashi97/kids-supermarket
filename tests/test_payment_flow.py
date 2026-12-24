@@ -115,10 +115,9 @@ class TestPaymentFlow(unittest.TestCase):
             receipt = client.get("/receipt/7").get_data(as_text=True)
             self.assertIn("25.12.2026", receipt)
             self.assertIn("00:30 Uhr", receipt)
-            self.assertIn("25.12.2026 00:30", client.get("/admin/transactions").get_data(as_text=True))
-            dashboard = client.get("/admin/").get_data(as_text=True)
-            self.assertIn("25.12.2026 00:30", dashboard)
-            self.assertNotIn("24.12", dashboard)
+            purchases = client.get("/admin/transactions").get_data(as_text=True)
+            self.assertIn("25.12.2026 00:30", purchases)
+            self.assertNotIn("24.12", purchases)  # daily chart
         finally:
             os.environ.pop("TZ") if old_tz is None else os.environ.update(TZ=old_tz)
             time.tzset()

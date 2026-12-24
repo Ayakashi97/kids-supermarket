@@ -19,6 +19,10 @@ DEFAULT_RECEIPT_LAYOUT = [
     {"id": "qr_code", "type": "qrcode", "enabled": True, "content": "tx_id"}
 ]
 
+# Offered as shelf and shop colors in the admin
+PALETTE = ["#e2574c", "#e8a33d", "#4a9fd0", "#4fae6a", "#d873a0", "#8f7cc3", "#3aa6a0", "#8a6f5a"]
+SHOP_COLOR = "#d8322f"
+
 DEFAULT_CATEGORIES = [
     {"name": "Obst & Gemüse", "emoji": "🍎", "sort_order": 1},
     {"name": "Backwaren", "emoji": "🥨", "sort_order": 2},
@@ -94,6 +98,25 @@ def seed_default_products():
         logger.info("Successfully seeded default receipt layout.")
 
 
+def upgrade_data():
+    """Bring existing rows up to date. Safe to run on every start."""
+    db.session.execute(db.text("""
+        UPDATE products SET category_id = (
+            SELECT id FROM categories WHERE categories.name = products.category
+        ) WHERE category_id IS NULL
+    """))
+    # Version 1 left the items behind when clearing all purchases; new receipts could pick them up
+    db.session.execute(db.text(
+        "DELETE FROM transaction_items WHERE transaction_id NOT IN (SELECT id FROM transactions)"
+    ))
+    # The "hardware" mode never had any code behind it. External readers use /api/nfc_tap
+    db.session.execute(db.text("UPDATE settings SET value = 'web_nfc' WHERE key = 'nfc_mode' AND value = 'hardware'"))
+    for i, category in enumerate(Category.query.order_by(Category.sort_order, Category.id)):
+        if not category.color:
+            category.color = PALETTE[i % len(PALETTE)]
+    db.session.commit()
+
+
 def seed_settings_from_env():
     """Bootstrap DB settings from environment/config on first run only."""
     from app.config import Config
@@ -105,7 +128,7 @@ def seed_settings_from_env():
     }
     for key, val in defaults.items():
         if Setting.query.get(key) is None:
-            logger.info("Seeding setting %s = %s from bootstrap env", key, val)
+            logger.info("Seeding setting %s from bootstrap env", key)
             setting = Setting(key=key, value=str(val))
             db.session.add(setting)
     db.session.commit()

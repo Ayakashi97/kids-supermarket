@@ -23,8 +23,12 @@ class Config:
     HTTP_PORT = int(os.getenv("HTTP_PORT", 80))
     HTTPS_PORT = int(os.getenv("HTTPS_PORT", 443))
 
-    UPLOAD_FOLDER = BASE_DIR / "static" / "images"
-    ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "gif", "webp"}
+    # Photos live in products/ and cards/ below this folder; served under /static/images/
+    UPLOAD_FOLDER = Path(os.getenv("UPLOAD_FOLDER", BASE_DIR / "static" / "images"))
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max upload size
 
-    DEV_MODE = os.getenv("DEV_MODE", "true").lower() in ("true", "1", "yes")
+    SESSION_COOKIE_SAMESITE = "Lax"
+
+    # Shows the simulator. The Flask debugger is separate: it allows running code from the browser
+    DEV_MODE = os.getenv("DEV_MODE", "false").lower() in ("true", "1", "yes")
+    FLASK_DEBUG = os.getenv("FLASK_DEBUG", "false").lower() in ("true", "1", "yes")

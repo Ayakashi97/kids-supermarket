@@ -27,27 +27,20 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 
 ## ✨ Features
 
-### 🛒 Kassen-Tablet (Landscape)
-- Große, bunte Produktkacheln mit Emoji oder Foto, kategoriegefilterter Seitenleiste und Kind-gerechter Pagination (◀ ZURÜCK / WEITER ▶) — kein Scrollen
-- Echtzeit-Warenkorb mit Summe, Mengen-Buttons und Leeren-Funktion
-- Synthesized Web-Audio-Sounds: Kassen-Piep, Siegesfanfare, Fehlerbuzz
-- Vollbild-Zahlungsoverlay mit Kundenphoto, Unterschrift und automatischem 8-Sekunden-Countdown
-- Automatischer NFC-Produkt-Scanner-Banner (Hand-Scanner Modus)
-- Installierbar als PWA — kein Browser-Chrome, echtes App-Feeling
+### 🛒 Kasse (Tablet, quer)
+- Bedienbar ohne Lesen: Fächer links, Ware auf Regalböden, Kassenband unten, ein grüner Knopf zum Bezahlen
+- Eigene Produktfotos mit entferntem Hintergrund, sonst Emojis
+- Das Kassenband zeigt immer alles: gleiche Ware als Stapel, ab vier Stück mit Zahl. Antippen nimmt eins weg
+- Kein Scrollen: ab dem 9. Produkt und bei vielen Fächern erscheint ein Pfeil zum Weiterblättern
+- Änderungen der Eltern erscheinen sofort, ohne Neuladen
 
-### 📲 Terminal-Smartphone (Portrait)
-- **Android Chrome**: liest NFC-Karten direkt per `window.NDEFReader` (Web NFC)
-- **iOS Safari**: Touchscreen-Kartenwahl mit Tap auf Avatar-Button
-- **Ohne Karte** (NFC-Modus „💸 Direkt“): Bezahlen-Knopf schließt die Zahlung sofort als Gast ab — kein Scan, keine PIN
-- NFC-Berechtigung einmalig aktivieren — wird dauerhaft in `localStorage` gespeichert
-- **4 Zahlungsmodi** (im Admin konfigurierbar):
-  1. **Direkt** — sofortige Zahlung nach Karten-Tap
-  2. **Spielgeld-Modus** — Terminal verlangt beliebige 4-stellige PIN
-  3. **Sicherheits-Modus** — exakt hinterlegter PIN der Karte wird geprüft
-  4. **Unterschrift** — Kind zeichnet Unterschrift auf dem Touchscreen-Canvas
-- **Hand-Scanner-Modus**: Im Leerlauf NFC-Tags an Produkte halten → Artikel direkt in den Warenkorb auf dem Tablet
-- Konfigurierbarer Standby-Timeout (15 s – Nie)
-- Installierbar als PWA — Vollbild, kein Browser
+### 📲 Terminal (Smartphone, hoch)
+- **Android Chrome**: liest NFC-Karten direkt (Web NFC, braucht HTTPS)
+- **iPhone und alle anderen**: zeigt die Kundenkarten zum Antippen
+- **Bezahlen**: ohne Karte, Karte antippen oder Karte ans Handy halten
+- **Danach** auf Wunsch: irgendeine Geheimzahl, die eigene Geheimzahl oder eine Unterschrift
+- **Hand-Scanner**: Produkte mit NFC-Tag ans Handy halten, dann liegen sie auf dem Kassenband
+- Findet nach Neuladen oder Verbindungsabbruch in die laufende Zahlung zurück
 
 ### 🧾 Kassenbons & Drucken
 - **Visueller Drag & Drop Bon-Builder** im Admin — Blöcke per Drag verschieben, aktivieren/deaktivieren
@@ -59,16 +52,13 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - Konfigurierbares Papierformat: 58 mm / 80 mm
 - Druckmodus: Immer / Nachfragen / Nie — mit Rate-Limiting
 
-### 🔐 Admin-Panel (`/admin`)
-- Touchscreen-PIN-Pad zur Eltern-Authentifizierung (Standard: `1234`)
-- **Dashboard**: KPI-Kacheln, 7-Tage-Umsatzchart, Top-Produkte, Top-Kunden, letzte Einkäufe
-- **Produkte**: CRUD mit Bild-Upload, Emoji-Picker, Preis in Cent, Kategorie, NFC-UID (live scannen)
-- **Kategorien**: CRUD mit Emoji-Picker, Sortierung, Aktiv/Inaktiv
-- **Kundenkarten**: NFC-Registrierung per Tap, Foto, PIN, Aktiv/Inaktiv
-- **Transaktionen**: vollständige Kaufhistorie mit Bon-Link, Einzellöschung, Komplett-Reset
-- **Einstellungen**: Shop-Name, Admin-PIN, NFC-Modus, Hand-Scanner, Terminal-Timeout, Debug-Modus, Bon-Builder, Druckeroptionen
-- **SSL/HTTPS**: Zertifikat & privaten Schlüssel direkt im Browser hochladen — kein SSH nötig
-- Installierbar als PWA
+### 🔐 Eltern-Bereich (`/admin`)
+- Anmeldung mit PIN (voreingestellt `1234`), gemacht fürs Handy
+- **Produkte**: Fächer mit Name, Bild und Farbe; Produkte mit Foto, Preis und NFC-Tag; ausblenden und sortieren
+- **Fotos**: Der Browser entfernt den Hintergrund mit Vorschau und Regler. Am besten auf einem bunten Blatt Papier fotografieren. Schon freigestellte Bilder bleiben unverändert
+- **Karten**: Kundenkarten mit Foto und Geheimzahl, NFC-Karte per Terminal-Handy einlesen, geht auch ohne echte Karte
+- **Einkäufe**: Umsatz der letzten Spieltage, Beliebtes, Stammkunden, alle Kassenbons
+- **Einstellungen**: Laden, Bezahlen, Eltern-PIN; unter „Technik“ Terminal, Drucker, Kassenbon, HTTPS und Simulator
 
 ### 🔌 REST API
 | Endpunkt | Methode | Beschreibung |
@@ -76,18 +66,13 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 | `/api/health` | GET | Service-Health-Check |
 | `/api/products` | GET | Alle aktiven Produkte als JSON |
 | `/api/products/by_nfc/<uid>` | GET | Produkt per NFC-UID suchen |
-| `/api/cards` | GET | Alle aktiven Kunden-Karten |
-| `/api/nfc_tap` | GET/POST | NFC-Tap per Webhook auslösen (iOS Shortcuts, Home Assistant, etc.) |
+| `/api/cards` | GET | Alle aktiven Kunden-Karten (ohne Geheimzahl) |
+| `/api/catalog` | GET | Fächer und Produkte, wie die Kasse sie zeigt |
+| `/api/nfc_tap` | GET/POST | Karte oder Tag eines fremden Lesegeräts melden (iOS Shortcuts, Home Assistant, PN532). `result` sagt, was passiert ist: `paid`, `needs_pin`, `needs_signature`, `product_scanned`, `captured`, `rejected`, `ignored` |
 | `/api/print_receipt/<tx_id>` | POST | Thermaldruck eines Bons auslösen |
 
-### 🧪 Dev-Simulator
-Bei aktivem `DEV_MODE` erscheint ein 🧪-Button auf der Kasse. Ein Klick öffnet ein Drawer-Panel mit:
-- **Schnell-Testkarten**: 1-Klick-Tap als Lena 👧, Papa 👨 oder unbekannte Karte ❓
-- **Custom NFC-UID**: beliebige UID manuell eingeben und simulieren
-- **PIN simulieren**: PIN `1234` direkt eintippen
-- **Schnelllinks**: Terminal öffnen, letzten Bon als PDF ansehen, Admin-Panel öffnen
-
-> Dev-Modus in den Admin-Einstellungen oder per `.env` (`DEV_MODE=false`) für den produktiven Betrieb deaktivieren.
+### 🧪 Simulator
+Testet Karten, PIN und Terminal ohne NFC. Einschalten unter *Einstellungen → Technik → Simulator*, beim Spielen ausschalten. Mehr in [docs/DEV_MODE.md](./docs/DEV_MODE.md).
 
 ---
 
@@ -111,7 +96,7 @@ Danach erreichbar unter:
 |---|---|
 | `http://localhost` | Kassen-Tablet |
 | `http://localhost/terminal` | Terminal (Smartphone) |
-| `http://localhost/admin` | Admin-Panel (PIN: `1234`) |
+| `http://localhost/admin` | Eltern-Bereich (PIN: `1234`) |
 | `http://localhost/receipt/preview` | Muster-Bon (PDF) |
 
 ---

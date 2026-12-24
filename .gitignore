@@ -43,3 +43,6 @@ app/static/images/products/*
 # Keep the directories themselves
 !app/static/images/cards/.gitkeep
 !app/static/images/products/.gitkeep
+
+# Uploads of the local test instance
+app/data/test-uploads/

@@ -1,0 +1,59 @@
+.terminal { display: flex; flex-direction: column; background: #22282c; color: #fff; padding-bottom: env(safe-area-inset-bottom); }
+.terminal .awning { flex: 0 0 40px; }
+#amount { flex: 0 0 84px; margin: 16px 16px 0; font-size: 56px; }
+
+#views { flex: 1; min-height: 0; display: grid; }
+#views .view { display: none; min-height: 0; padding: 20px; }
+#views[data-view=idle] [data-view=idle], #views[data-view=scanner] [data-view=scanner], #views[data-view=registration] [data-view=registration],
+#views[data-view=captured] [data-view=captured], #views[data-view=hold] [data-view=hold], #views[data-view=choose] [data-view=choose],
+#views[data-view=pin] [data-view=pin], #views[data-view=signature] [data-view=signature], #views[data-view=success] [data-view=success],
+#views[data-view=error] [data-view=error] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+#views .view > svg { width: min(60vw, 280px); }
+#views .hold, #views .shake { width: min(92vw, 460px); }
+#views[data-view=success], #views[data-view=captured] { background: #23a14b; }
+#views[data-view=error] { background: #d8322f; }
+#views .check { stroke-width: 3; }
+[data-view=idle] > svg { color: #8d9aa2; }
+#nfcButton { padding: 18px 28px; border-radius: 16px; background: #ffd23f; color: #22282c; font-size: 20px; font-weight: 700; }
+#registrationText { font-size: 22px; font-weight: 600; text-align: center; }
+
+#scannedProduct img { width: 60vw; height: 40vh; max-width: 340px; animation: drop-in .25s ease-out; }
+#scannedProduct:not(:empty) { order: -1; }
+
+/* Customers: photo, otherwise emoji or initial */
+.avatar { display: grid; place-items: center; width: 100%; aspect-ratio: 1; border: 6px solid #fff; border-radius: 50%; overflow: hidden; background: #ffd23f; color: #22282c; font-size: 64px; font-weight: 700; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.customer { width: 104px; }
+.customer:empty { display: none; }
+[data-view=success] .customer { width: min(56vw, 230px); }
+[data-view=success] .avatar { font-size: 130px; }
+[data-view=choose].view { justify-content: safe center !important; overflow-y: auto; touch-action: pan-y; }
+#cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; width: 100%; max-width: 420px; touch-action: pan-y; }
+#cards button { padding: 0; background: none; color: #fff; font-size: 20px; font-weight: 600; touch-action: pan-y; }
+#cards button:active { transform: scale(.94); }
+#cards .avatar { margin-bottom: 6px; }
+#cards p { grid-column: 1 / -1; font-size: 20px; text-align: center; }
+
+#pinDots { display: flex; gap: 18px; }
+#pinDots i { width: 26px; height: 26px; border: 4px solid #fff; border-radius: 50%; }
+#pinDots i.on { background: #ffd23f; }
+#pinPad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; max-width: 360px; flex: 0 1 420px; }
+#pinPad button { min-height: 64px; border-radius: 18px; background: #46525a; color: #fff; font-size: 38px; font-weight: 700; }
+#pinPad button:active { background: #ffd23f; color: #22282c; }
+#pinPad svg { width: 40px; }
+
+#signatureCanvas { flex: 1; min-height: 0; width: 100%; border-radius: 20px; background: #fff; touch-action: none; }
+.row { display: flex; gap: 24px; }
+.round { width: 84px; height: 84px; padding: 22px; border-radius: 50%; background: #46525a; color: #fff; }
+.round.yes { background: #23a14b; }
+.round:disabled { opacity: .35; }
+
+.terminal #cancelButton { position: static; flex: none; align-self: center; width: 76px; height: 76px; margin-bottom: 18px; padding: 20px; }
+#sleep { position: fixed; inset: 0; z-index: 25; display: grid; place-items: center; background: #000; color: #46525a; }
+#sleep svg { width: 90px; }
+
+@media (max-height: 640px) {
+    #amount { flex-basis: 60px; font-size: 40px; }
+    #pinPad button { min-height: 48px; }
+    .customer { width: 64px; }
+}

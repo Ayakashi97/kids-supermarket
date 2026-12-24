@@ -106,11 +106,11 @@ Das System ist jetzt erreichbar:
 ## 3. Erstkonfiguration (Admin-Panel)
 
 1. `http://<pi-ip>/admin` im Browser öffnen — PIN `1234` eingeben
-2. **Admin-PIN ändern**: Einstellungen → Admin-PIN
-3. **Shop-Namen setzen**: Einstellungen → Shop-Name (z. B. *Emmis Kaufladen*)
-4. **Server-URL setzen**: Einstellungen → Basis-URL (z. B. `http://192.168.1.50`) — wichtig für QR-Codes auf Bons
+2. **PIN ändern**: Einstellungen → Eltern-PIN
+3. **Namen setzen**: Einstellungen → Laden → Name (z. B. *Emmis Kaufladen*)
+4. **Server-URL setzen**: Einstellungen → Technik → HTTPS → Adresse des Servers (z. B. `http://192.168.1.50`) — wichtig für QR-Codes auf Bons
 5. **Kundenkarten registrieren**: Karten → `+` → Name eingeben → Smartphone mit NFC-Tag tippen → Speichern
-6. **Dev-Modus deaktivieren**: Einstellungen → Entwickler-Modus → Deaktiviert *(für den echten Spielbetrieb)*
+6. **Simulator ausschalten**: Einstellungen → Technik → Simulator → Aus *(für den echten Spielbetrieb)*
 
 ---
 
@@ -173,7 +173,7 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
    docker compose down && docker compose up -d
    ```
 
-5. Im Admin-Panel prüfen: **Einstellungen → USB Drucker-Gerätepfad** → `/dev/usb/lp0`
+5. Im Admin-Panel prüfen: **Einstellungen → Technik → Bondrucker → Gerätepfad** → `/dev/usb/lp0`
 
 ---
 
@@ -181,7 +181,7 @@ Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 
 Das Terminal-Smartphone kann im Leerlauf als NFC-Scanner für Waren eingesetzt werden — wie ein echter Supermarkt-Scanner.
 
-1. **Aktivieren**: Admin → Einstellungen → *Terminal Hand-Scanner Modus* → `✅ Aktiviert`
+1. **Aktivieren**: Einstellungen → Technik → Terminal-Handy → *Hand-Scanner* → An
 2. **NFC-Tags Produkten zuweisen**: Admin → Produkte → Produkt bearbeiten → Feld *NFC-Tag* → `Scan 🏷️` klicken → Tag an Smartphone halten → Speichern
 3. **Im Spiel**: Im Leerlauf zeigt das Terminal **„Scanner bereit!"**. NFC-Tag an das Handy halten → Kassen-Scanner-Ton + Vibration → Produkt erscheint im Warenkorb auf dem Tablet
 
@@ -195,7 +195,7 @@ Android Chrome erlaubt Web NFC **nur über HTTPS**. Für den iOS-Touchscreen-Mod
 
 ### Option A: Direkt im Admin-Panel (empfohlen)
 
-1. Admin → Einstellungen → Abschnitt **🔐 Web-Protokoll & SSL**
+1. Einstellungen → Technik → **HTTPS**
 2. `.pem` Zertifikat und privaten Schlüssel hochladen
 3. Optional: CA-Kette hochladen
 4. Basis-URL auf `https://` aktualisieren → Speichern
@@ -217,11 +217,14 @@ Alle Werte in der `.env`-Datei (aus `.env.example` kopieren):
 |---|---|---|
 | `HTTP_PORT` | `80` | HTTP-Port des Servers |
 | `HTTPS_PORT` | `443` | HTTPS-Port (nur wenn Zertifikat vorhanden) |
-| `FLASK_SECRET_KEY` | *(zufällig)* | Session-Schlüssel — **für Produktion ändern!** |
+| `FLASK_SECRET_KEY` | öffentlich bekannter Platzhalter | Session-Schlüssel — **unbedingt ändern**, sonst lässt sich die Anmeldung im Eltern-Bereich fälschen |
 | `ADMIN_PIN` | `1234` | Standard-Admin-PIN (überschreibbar im Admin-Panel) |
 | `SHOP_NAME` | `Kinder-Supermarkt` | Shop-Name (überschreibbar im Admin-Panel) |
 | `PRINTER_DEVICE` | `/dev/usb/lp0` | USB-Pfad des Thermodruckers |
-| `DEV_MODE` | `true` | Dev-Simulator anzeigen — **auf `false` setzen!** |
+| `DEV_MODE` | `false` | Simulator anzeigen (gilt nur beim ersten Start) |
+| `FLASK_DEBUG` | `false` | Flask-Debugger, nur auf dem eigenen Rechner |
+| `UPLOAD_FOLDER` | `app/static/images` | Ordner für hochgeladene Fotos |
+| `TZ` | `Europe/Berlin` | Zeitzone für Bons und Statistik |
 | `DATABASE_URL` | `sqlite:///data/supermarket.db` | Datenbank-Pfad (nicht ändern) |
 
 > Alle Einstellungen können nach dem Start auch direkt im **Admin-Panel → Einstellungen** geändert werden — ohne Neustart.

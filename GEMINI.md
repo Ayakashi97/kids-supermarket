@@ -16,7 +16,7 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - **Database**: SQLite via SQLAlchemy (for products, categories, transactions, customer cards, settings)
 - **Orientation**: Terminal locked to **Portrait** (`portrait`); Cashier UI locked to **Landscape** (`landscape`) with kid-friendly **Pagination** (no scrolling)
 - **Printer**: Epson TM-series USB thermal receipt printer (via `python-escpos`) + Printable PDF Exporter
-- **NFC Reader**: Smartphone Web NFC API (`window.NDEFReader` on Android Chrome with `localStorage` activation persistence) OR Touchscreen Card Selector (iOS Safari / Fallback) OR optional PN532 hardware. Also supports **Hand-Scanner Mode** in idle state to scan NFC tags assigned to products into the cart.
+- **NFC Reader**: Smartphone Web NFC API (`window.NDEFReader` on Android Chrome with `localStorage` activation persistence) OR Touchscreen Card Selector (iOS Safari / Fallback) OR any external reader that calls `/api/nfc_tap`. Also supports **Hand-Scanner Mode** in idle state to scan NFC tags assigned to products into the cart.
 - **PWA**: Dual Web App Manifests (`manifest.json` for Cashier App, `manifest-terminal.json` for Terminal App) + Service Worker (`sw.js`) for full-screen "Add to Home Screen" on iOS & Android
 - **Containerization**: Docker + Docker Compose (multi-service)
 - **Configuration**: Dynamic Shop Name (`shop_name`), categories, card photos, receipt layouts, scanner mode, and settings via admin panel (stored in SQLite)
@@ -35,11 +35,15 @@ and an old smartphone (Android/iPhone) acting as the NFC card reader terminal an
 - **USB Thermal Printer**: Connected to Raspberry Pi #1 via USB
 
 ## Key Rules & Conventions
-- **Kid-friendly UI first**: Big buttons, bright colors, large emoji/icons, simple animations
+- **Kid-friendly UI first**: Usable without reading. Cashier and terminal show pictures, prices and icons only (names optional); every icon button has a German `aria-label`
+- **Touch**: Use `press()` from `shared.js` for buttons used by children; it reacts when the finger lands
+- **Payment state lives on the server** (`server_state`), changed only through `set_state()`, sent to all screens as the `state` event. Every NFC reader goes through `handle_tap(uid)`
+- **Admin changes** reach the cashier through `catalog_changed` (sent after every admin POST)
+- **Database changes**: new columns need NULL or a default, see the list in `app/__init__.py`
 - **No small text**: Minimum font size 18px everywhere in the cashier UI
-- **No scrolling for kids on Cashier UI**: Fixed height/width with large `◀ ZURÜCK` / `WEITER ▶` pagination arrows
-- **Orientation Enforcement**: Terminal is locked to Portrait mode; Cashier is locked to Landscape mode. Warning overlays appear if device orientation is incorrect
-- **Dynamic Categories**: Admin can add, edit, toggle, and delete categories with custom emojis and sort orders
+- **No scrolling for kids on Cashier UI**: Fixed height/width with one large arrow for the next page; the belt always shows everything
+- **Orientation Enforcement**: Terminal is locked to Portrait mode; Cashier is locked to Landscape mode.
+- **Dynamic Categories**: Admin can add, edit, hide, sort and delete categories with emoji and color
 - **Dynamic Naming**: The supermarket name (`shop_name`) is dynamically fetched from settings and rendered across Cashier, Terminal, Receipts, Admin, and page titles
 - **Safe Area Spacing**: Top and bottom breathable margins/padding (`env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`) so no UI element is cut off by camera notches or screen edges
 - **Sounds**: Use browser Web Audio API for synthesized feedback sounds (success fanfare, item add beep, error buzz)
@@ -71,44 +75,28 @@ supermarket/
 │   │   ├── admin.py           ← Admin panel routes & category management
 │   │   └── api.py             ← REST API & /api/nfc_tap webhook
 │   ├── services/
+│   │   ├── images.py          ← Photo upload: validate, rotate, shrink, delete
 │   │   ├── printer.py         ← Receipt printing via python-escpos
-│   │   └── socket_events.py   ← Flask-SocketIO event handlers (Web NFC & card lookup)
+│   │   ├── qr_generator.py    ← QR codes as data URLs
+│   │   └── socket_events.py   ← Payment state, NFC taps, live updates
 │   ├── static/
-│   │   ├── manifest.json          ← PWA Manifest for Cashier App (Landscape)
-│   │   ├── manifest-terminal.json ← PWA Manifest for Terminal App (Portrait)
-│   │   ├── sw.js                  ← PWA Service Worker
-│   │   ├── css/
-│   │   │   ├── main.css       ← Cashier UI & Terminal styles
-│   │   │   └── admin.css      ← Mobile-first Admin panel & PIN-Pad styles
+│   │   ├── manifest*.json     ← PWA manifests for cashier, terminal and admin
+│   │   ├── sw.js              ← Service worker (network first)
+│   │   ├── vendor/            ← Socket.IO client, stored locally
+│   │   ├── css/               ← main.css (base, kiosk, cashier), terminal.css, admin.css
 │   │   ├── js/
-│   │   │   ├── cashier.js     ← Cart logic, Pagination system, Web Audio API, WebSocket client
-│   │   │   └── admin.js       ← Admin CRUD logic
-│   │   └── images/
-│   │       ├── favicon.png    ← Favicon icon
-│   │       ├── favicon.ico    ← Favicon icon
-│   │       ├── gen_icons.py   ← Favicon generator script
-│   │       ├── products/      ← Product images
-│   │       └── cards/         ← Customer card photos
+│   │   │   ├── shared.js      ← press(), sounds, kiosk mode, Web NFC, connection
+│   │   │   ├── images.js      ← Emoji pictures and background removal
+│   │   │   ├── cashier.js, terminal.js, admin.js
+│   │   │   └── receipt-builder.js, ssl-settings.js
+│   │   └── images/            ← Icons; products/ and cards/ hold uploads
 │   └── templates/
-│       ├── base.html          ← Base layout with PWA meta tags, Favicons & Service Worker
-│       ├── cashier.html       ← Dynamic cashier view with pagination & landscape lock
-│       ├── terminal.html      ← Glassmorphic Smartphone Web NFC & Touchscreen Terminal UI (Portrait)
-│       ├── receipt.html       ← Thermal receipt & PDF export view
-│       └── admin/
-│           ├── login.html     ← Touchscreen PIN-Pad login
-│           ├── dashboard.html
-│           ├── categories.html← Dynamic category CRUD management
-│           ├── edit_category.html
-│           ├── products.html  ← Product CRUD management
-│           ├── edit_product.html
-│           ├── cards.html     ← NFC card registration & CRUD
-│           ├── edit_card.html
-│           ├── settings.html  ← Receipt layout & shop settings (NFC mode chooser)
-│           └── transactions.html ← Transaction history & deletion
-├── nfc_reader/                ← Optional standalone PN532 daemon for Pi #2 (Legacy)
+│       ├── base.html, cashier.html, terminal.html, receipt.html
+│       ├── _kiosk_extras.html ← "No connection" sign and simulator
+│       └── admin/             ← One page per area, shared form fields in _fields.html
+├── tests/
 └── docs/
     ├── setup.md               ← Complete Raspberry Pi OS & Smartphone setup guide
-    ├── DEV_MODE.md            ← Dev emulation & PDF testing guide
-    ├── CHECKLIST.md           ← Master phase checklist
-    └── PHASE_1.md - PHASE_9.md
+    ├── HTTPS_SETUP.md
+    └── DEV_MODE.md            ← Simulator, local start and tests
 ```
