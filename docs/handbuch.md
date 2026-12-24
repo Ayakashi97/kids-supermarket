@@ -58,7 +58,7 @@ Kinder müssen dafür nicht lesen können:
 3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab vier Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
 4. **Die grüne Taste** startet das Bezahlen.
 
-Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Fächer ohne Produkte zeigt die Kasse nicht.
+Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Er steht auf jeder Seite an derselben Stelle, nach der letzten geht es wieder von vorn los. Fächer ohne Produkte zeigt die Kasse nicht.
 
 - Ist die grüne Taste blass, liegt noch nichts auf dem Band.
 - Nach einem Neuladen liegt der Einkauf noch da.
@@ -387,7 +387,7 @@ Im Eltern-Bereich **Einstellungen → Technik → Scanner** öffnen und die Verb
 
 Das ist nur einmal nötig. Danach verbindet er sich beim Einschalten von selbst. Koppeln kann nur das Tablet, nicht die Kasse im Browser.
 
-**Beispiel: Eyoyo Mini (EY-015P).** Laut [Anleitung des Herstellers](https://m.media-amazon.com/images/I/C1iPRVYduUL.pdf) (französisch, im Karton liegt meist ein mehrsprachiges Heft):
+**Beispiel: Eyoyo EY-015P.** Andere kleine Eyoyo-Modelle gehen meist ähnlich, es gilt das Heft im Karton. Laut [Anleitung des Herstellers](https://m.media-amazon.com/images/I/C1iPRVYduUL.pdf) (französisch):
 
 - **Einschalten:** Scan-Taste 2 Sekunden halten.
 - **Koppeln:** Scan-Taste 8 bis 10 Sekunden halten, bis es piept und blau blinkt. Am Tablet **EY-015P** antippen. Leuchtet er dauerhaft blau, ist er verbunden. „Bluetooth HID“ und „Enter“ sind schon voreingestellt.

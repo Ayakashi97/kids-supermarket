@@ -36,6 +36,7 @@ function renderShelves() {
         return button;
     }));
     if (paged) {
+        while (nav.children.length < perPage) nav.append(el('span')); // the arrow stays where it is on every page
         const more = el('button', { type: 'button', className: 'more' }, arrowIcon());
         more.setAttribute('aria-label', 'Weitere Fächer');
         press(more, () => { playSound('page'); shelfPage++; renderShelves(); });
@@ -60,7 +61,9 @@ function renderProducts() {
     const perPage = paged ? catalog.products_per_page - 1 : catalog.products_per_page;
     if (productPage * perPage >= shelf.products.length) productPage = 0;
     const cells = shelf.products.slice(productPage * perPage, (productPage + 1) * perPage).map(productButton);
+    const emptyPlace = () => el('div', {}, el('span'), el('span', { className: 'edge' }));
     if (paged) {
+        while (cells.length < perPage) cells.push(emptyPlace());
         const more = el('button', { type: 'button' }, el('span', { className: 'goods' }, arrowIcon()), el('span', { className: 'edge' }));
         more.setAttribute('aria-label', 'Weitere Produkte');
         press(more, () => { playSound('page'); productPage++; renderProducts(); });
@@ -70,7 +73,7 @@ function renderProducts() {
     const rows = cells.length <= 3 ? 1 : 2;
     const columns = Math.ceil(cells.length / rows);
     // Empty places keep the shelf boards complete
-    while (cells.length < rows * columns) cells.push(el('div', {}, el('span'), el('span', { className: 'edge' })));
+    while (cells.length < rows * columns) cells.push(emptyPlace());
     main.style.setProperty('--c', shelf.color);
     main.style.setProperty('--rows', rows);
     main.style.setProperty('--columns', columns);

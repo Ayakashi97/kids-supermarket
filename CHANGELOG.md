@@ -45,6 +45,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Die Meldungen zu HTTPS sind ohne Fachbegriffe und nennen den Befehl zum Neustart.
 
 #### Kasse und Terminal
+- Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
 - Nach dem Bezahlen erklingt ein heller Doppelton wie an einem echten Kartenterminal. Bei „Ohne Karte“ überlagern sich die Töne nicht mehr.
 - Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt.

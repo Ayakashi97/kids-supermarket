@@ -41,7 +41,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .cashier .awning { grid-area: awning; }
 
 #shelves { grid-area: shelves; display: flex; flex-direction: column; gap: 12px; padding: 16px 0 16px 16px; min-height: 0; }
-#shelves button { flex: 1; min-height: 0; padding: 12px; border-radius: 18px; background: var(--c); }
+#shelves > * { flex: 1; min-height: 0; padding: 12px; }
+#shelves button { border-radius: 18px; background: var(--c); }
 #shelves button[aria-pressed=true] { margin-right: -16px; border-radius: 18px 0 0 18px; }
 #shelves img { width: 100%; height: 100%; }
 #shelves .more { background: #22282c; color: #fff; }
