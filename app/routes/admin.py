@@ -14,7 +14,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from app.config import Config
 from app.db import db
 from app.models import Product, Card, Transaction, TransactionItem, Category
-from app.services.backup import MAX_UPLOAD, BackupError, before_restore_file, restore_backup, write_backup
+from app.services.backup import MAX_UPLOAD, BackupError, before_restore_file, left_out, restore_backup, write_backup
 from app.services.images import delete_image, save_image
 from app.services.qr_generator import generate_qr_code_base64
 from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, set_state, socketio
@@ -574,6 +574,7 @@ def settings():
         default_layout=DEFAULT_RECEIPT_LAYOUT,
         sample_qr=generate_qr_code_base64(f"{server_url()}/receipt/preview"),
         open_section=request.args.get("open", ""),
+        left_out=left_out(),
         before_restore=datetime.fromtimestamp(before_restore.stat().st_mtime) if before_restore.exists() else None,
     )
 

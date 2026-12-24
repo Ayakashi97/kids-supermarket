@@ -37,7 +37,8 @@ class Config:
     HTTP_PORT = int(os.getenv("HTTP_PORT", 80))
     HTTPS_PORT = int(os.getenv("HTTPS_PORT", 443))
 
-    DATA_FOLDER = data_dir  # never served to browsers
+    # Login key and safety copy; never served to browsers
+    DATA_FOLDER = Path(os.getenv("DATA_FOLDER", data_dir))
     # Photos live in products/ and cards/ below this folder; served under /static/images/
     UPLOAD_FOLDER = Path(os.getenv("UPLOAD_FOLDER", BASE_DIR / "static" / "images"))
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024  # 16 MB max upload size

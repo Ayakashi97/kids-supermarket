@@ -127,7 +127,7 @@
 .columns { grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 12px; }
 .stats strong { display: block; font-size: 28px; }
 .chart { display: flex; align-items: flex-end; gap: 8px; height: 170px; margin-top: 12px; }
-.chart div { flex: 1; max-width: 90px; min-width: 0; text-align: center; font-size: 13px; }
+.chart div { flex: 1; max-width: 90px; min-width: 0; text-align: center; font-size: 13px; white-space: nowrap; }
 .chart i { display: block; min-height: 3px; margin: 4px 0; border-radius: 6px 6px 0 0; background: #4a9fd0; }
 .admin ol, .receipts { padding: 0; list-style: none; }
 .admin ol li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid #e4ebee; }

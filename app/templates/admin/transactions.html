@@ -18,7 +18,7 @@
     {% set highest = daily|map(attribute=1)|max %}
     <div class="chart">
         {% for day, cents in daily %}
-        <div><span>{{ cents|format_cents }}</span><i style="height: {{ (110 * cents / highest)|round if highest else 0 }}px"></i><small>{{ day.strftime('%d.%m.') }}</small></div>
+        <div><span>{{ ('%.2f'|format(cents / 100))|replace('.', ',') }}</span><i style="height: {{ (110 * cents / highest)|round if highest else 0 }}px"></i><small>{{ day.strftime('%d.%m.') }}</small></div>
         {% endfor %}
     </div>
 </section>

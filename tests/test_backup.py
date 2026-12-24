@@ -99,10 +99,10 @@ class TestBackup(Version2Test):
         no_database = io.BytesIO()
         with zipfile.ZipFile(no_database, "w") as archive:
             archive.writestr(backup.DB_NAME, b"hello")
-        damaged = bytearray(good)
-        damaged[2000:2400] = b"x" * 400
+        def damaged(start):
+            return good[:start] + b"x" * 60 + good[start + 60:]
         for name, data in {
-            "nothing": b"", "text": b"hello", "empty zip": empty.getvalue(), "no database": no_database.getvalue(), "damaged": bytes(damaged),
+            "nothing": b"", "text": b"hello", "empty zip": empty.getvalue(), "no database": no_database.getvalue(), **{f"damaged at {start}": damaged(start) for start in range(60, len(good) - 60, len(good) // 25)},
             "half": good[:len(good) // 2], "table missing": self.rebuild(good, "DROP TABLE cards"),
             "trigger": self.rebuild(good, "CREATE TRIGGER t AFTER INSERT ON cards BEGIN DELETE FROM products; END"),
             "column missing in purchases": self.rebuild(good, "ALTER TABLE transaction_items DROP COLUMN quantity"),
@@ -139,13 +139,46 @@ class TestBackup(Version2Test):
 
     def test_foreign_files_and_paths_do_not_get_in(self):
         product = self.add_product("Kuchen")
-        data = self.rebuild(self.download(), f"UPDATE products SET image_path = 'images/../../secret' WHERE id = {product.id}", [
+        before = self.state()
+        evil = self.rebuild(self.download(), f"UPDATE products SET image_path = 'images/../../secret' WHERE id = {product.id}")
+        self.assertIn("beschädigt", self.upload(evil))
+        self.assertEqual(self.state(), before)
+        data = self.rebuild(self.download(), extra=[
             ("images/products/evil.html", "<script>"), ("../outside.png", "x"), ("images/products/../../out.png", "x"), ("images/products/.hidden.png", "x"),
         ])
         self.assertIn("Alles wiederhergestellt", self.upload(data))
-        self.assertIsNone(Product.query.filter_by(name="Kuchen").one().image_path)
+        self.assertEqual(self.state(), before)
         self.assertEqual([f.suffix for f in self.files()], [".webp"])
         self.assertEqual(sorted(p.name for p in self.tmp.iterdir()), ["data", "images"])
+
+    def test_photos_from_version_1_survive_or_are_reported(self):
+        names = ["IMG_0815.HEIC", "foto.1.jfif", "Kuchen-2.JPG", "jpg"]  # as secure_filename() left them
+        for name in [*names, "logo.svg"]:
+            (self.uploads / "products" / name).write_bytes(b"photo " + name.encode())
+            product = self.add_product(f"Ware {name}")
+            product.image_path = f"images/products/{name}"
+        db.session.commit()
+        self.assertIn("Nicht in der Sicherung sind die Fotos von: Ware logo.svg.", self.web.get("/admin/settings").get_data(as_text=True))
+        data = self.download()
+        for file in self.files():
+            file.unlink()
+        self.assertIn("Alles wiederhergestellt", self.upload(data))
+        for name in names:
+            with self.web.get("/static/" + Product.query.filter_by(name=f"Ware {name}").one().image_path) as response:
+                self.assertEqual(response.data, b"photo " + name.encode())
+
+    def test_full_disk_before_the_start(self):
+        self.add_product("Kuchen")
+        data, before = self.download(), self.state()
+        for error in (OSError("full"), sqlite3.OperationalError("database or disk is full")):
+            with patch.object(backup, "write_backup", side_effect=error):
+                self.assertIn("nichts geändert", self.upload(data))
+            self.assertEqual(self.state(), before)
+
+    def test_photo_that_was_already_gone(self):
+        (self.uploads.parent / self.add_product("Kuchen").image_path).unlink()
+        self.assertIn("Alles wiederhergestellt", self.upload(self.download()))
+        self.assertIsNone(Product.query.filter_by(name="Kuchen").one().image_path)
 
     def test_backup_from_an_older_version(self):
         data = self.rebuild(self.download(), "ALTER TABLE categories DROP COLUMN image_path; ALTER TABLE categories DROP COLUMN color; ALTER TABLE products DROP COLUMN sort_order")

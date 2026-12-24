@@ -5,20 +5,25 @@ import shutil
 import sqlite3
 import tempfile
 import zipfile
+import zlib
 from contextlib import contextmanager
 from pathlib import Path
 
 from flask import current_app
 
 from app.db import db
+from app.models import Card, Category, Product
 from app.seed import prepare_database
 
 logger = logging.getLogger(__name__)
 
 DB_NAME = "supermarkt.db"
 PHOTO_KINDS = ("products", "cards", "categories")
-# Only pictures: they are served by the web server, so nothing else may get in
-PHOTO_PATH = re.compile(rf"images/({'|'.join(PHOTO_KINDS)})/[\w-][\w.-]*\.(webp|jpe?g|png|gif)", re.IGNORECASE | re.ASCII)
+# Only pictures: they are served by the web server, so nothing else may get in.
+# Version 1 kept the original file, so there are more types than this version saves, and even names without a type
+PHOTO_PATH = re.compile(
+    rf"images/({'|'.join(PHOTO_KINDS)})/([\w-][\w.-]*\.(webp|jpe?g|jfif|png|gif|bmp|tiff?|avif|hei[cf])|[\w-]+)", re.IGNORECASE | re.ASCII
+)
 TABLES = {"products", "categories", "cards", "transactions", "transaction_items", "settings"}
 # Belong to this server and its parents. Not in the file, and restoring keeps the current values
 DEVICE_SETTINGS = ("admin_pin", "base_url", "ssl_enabled", "ssl_cert_path", "ssl_key_path", "ssl_ca_path", "print_history_json")
@@ -70,6 +75,26 @@ def _marks(values) -> str:
     return ",".join("?" * len(values))
 
 
+def _rows_without_photo(connection, photos: Path) -> list:
+    """(table, id) of all rows whose photo is not in the folder or can't be part of a backup."""
+    rows = []
+    for table in PHOTO_KINDS:
+        if "image_path" in {column[1] for column in connection.execute(f"PRAGMA table_info({table})")}:
+            for row_id, path in connection.execute(f"SELECT id, image_path FROM {table} WHERE image_path IS NOT NULL"):
+                if not PHOTO_PATH.fullmatch(str(path)) or not (photos / Path(path).relative_to("images")).is_file():
+                    rows.append((table, row_id))
+    return rows
+
+
+def left_out() -> list:
+    """Names of everything whose photo can't be part of a backup, for example an SVG from version 1."""
+    folder = Path(current_app.config["UPLOAD_FOLDER"]).parent
+    return [
+        row.name for model in (Product, Category, Card) for row in model.query.filter(model.image_path.isnot(None))
+        if not PHOTO_PATH.fullmatch(row.image_path) and (folder / row.image_path).is_file()
+    ]
+
+
 def write_backup(file):
     """Write the ZIP to a path or an open file."""
     with tempfile.TemporaryDirectory() as tmp:
@@ -77,6 +102,9 @@ def write_backup(file):
         _copy_from_live(copy)
         with _open(copy) as connection:
             connection.execute(f"DELETE FROM settings WHERE key IN ({_marks(DEVICE_SETTINGS)})", DEVICE_SETTINGS)
+            # They fall back to the emoji. So a photo missing on restore always means a damaged file
+            for table, row_id in _rows_without_photo(connection, Path(current_app.config["UPLOAD_FOLDER"])):
+                connection.execute(f"UPDATE {table} SET image_path = NULL WHERE id = ?", (row_id,))
             connection.commit()
             connection.execute("VACUUM")  # deleted values would stay readable in the file
         with zipfile.ZipFile(file, "w") as archive:
@@ -103,7 +131,7 @@ def _unpack(upload, database: Path, photos: Path):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 with archive.open(entry) as source, open(target, "wb") as file:
                     shutil.copyfileobj(source, file)
-    except (zipfile.BadZipFile, NotImplementedError, RuntimeError, EOFError):  # damaged, unknown or encrypted
+    except (zipfile.BadZipFile, zlib.error, NotImplementedError, RuntimeError, EOFError):  # damaged, unknown or encrypted
         raise wrong_file
 
     try:
@@ -111,15 +139,8 @@ def _unpack(upload, database: Path, photos: Path):
             found = connection.execute("SELECT type, name FROM sqlite_master").fetchall()
             if not TABLES <= {name for kind, name in found if kind == "table"} or any(kind in ("trigger", "view") for kind, _ in found):
                 raise wrong_file
-            if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+            if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok" or _rows_without_photo(connection, photos):
                 raise BackupError("Die Sicherung ist beschädigt.")
-            # Rows without their photo fall back to the emoji
-            for table in PHOTO_KINDS:
-                if "image_path" not in {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}:
-                    continue
-                for row_id, path in connection.execute(f"SELECT id, image_path FROM {table} WHERE image_path IS NOT NULL").fetchall():
-                    if not PHOTO_PATH.fullmatch(str(path)) or not (photos / Path(path).relative_to("images")).is_file():
-                        connection.execute(f"UPDATE {table} SET image_path = NULL WHERE id = ?", (row_id,))
             with _live_database() as live:
                 current = live.execute(f"SELECT key, value FROM settings WHERE key IN ({_marks(DEVICE_SETTINGS)})", DEVICE_SETTINGS).fetchall()
             connection.execute(f"DELETE FROM settings WHERE key IN ({_marks(DEVICE_SETTINGS)})", DEVICE_SETTINGS)
@@ -152,7 +173,7 @@ def restore_backup(upload):
             write_backup(unfinished)
             unfinished.replace(safety_copy)
             _copy_from_live(old_db)
-        except OSError as e:
+        except (OSError, sqlite3.Error) as e:
             logger.error("Restore could not start: %s", e)
             raise BackupError("Das hat nicht geklappt, vielleicht ist der Speicher voll. Es wurde nichts geändert.")
         try:

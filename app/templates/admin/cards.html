@@ -9,7 +9,7 @@
         {% for card in cards %}
         <div class="tile person{% if not card.is_active %} off{% endif %}">
             <a href="{{ url_for('admin.edit_card', card_id=card.id) }}">
-                <span class="picture">{% if card.image_path %}<img src="{{ url_for('static', filename=card.image_path) }}" alt="">{% else %}{{ card.name[:1]|upper }}{% endif %}</span>
+                <span class="picture">{% if card.image_path %}<img src="{{ url_for('static', filename=card.image_path) }}" alt="">{% else %}{{ card.name|avatar }}{% endif %}</span>
                 <strong>{{ card.name }}</strong>
                 <span>{% if not card.is_active %}ausgeschaltet{% elif card.last_used_at %}zuletzt {{ (card.last_used_at|to_local).strftime('%d.%m.') }}{% else %}noch nicht benutzt{% endif %}</span>
             </a>

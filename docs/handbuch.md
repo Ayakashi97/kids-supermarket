@@ -189,7 +189,7 @@ Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt s
 | ![Statistik und Liste der Kassenbons](images/eltern-einkaeufe.webp) | ![Kassenbon mit Unterschrift](images/bon.webp) |
 
 - Die Seite zeigt Umsatz, die letzten sieben Spieltage, Beliebtes, Stammkunden und die letzten 50 Bons.
-- Ein Bon öffnet sich beim Antippen. **Drucken / als PDF speichern** geht mit jedem Drucker, den dein Gerät kennt.
+- Ein Bon öffnet sich beim Antippen. **Drucken oder als PDF speichern** geht mit jedem Drucker, den dein Gerät kennt.
 - **Löschen** entfernt einen Bon, **Alle Einkäufe löschen** setzt die Statistik zurück. Beides ist endgültig.
 
 ---
@@ -434,6 +434,26 @@ cp -R app/static/images sicherung/
 docker compose start
 ```
 
+**Zurückspielen.** Das ersetzt den jetzigen Stand und geht auch mit Version 2. Fehlen beim Kopieren der Fotos Rechte, `sudo` davorsetzen:
+
+```bash
+docker compose stop
+```
+
+```bash
+docker cp sicherung/data/. supermarket_web:/app_root/app/data
+```
+
+```bash
+cp -R sicherung/images/. app/static/images/
+```
+
+```bash
+docker compose start
+```
+
+Dieser Ordner enthält auch private Schlüssel, also nicht weitergeben. Unter **Sicherung wiederherstellen** lässt er sich nicht hochladen.
+
 ---
 
 ## Aktualisieren
@@ -473,7 +493,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | `HTTP_PORT` | `80` | Port nach außen |
 | `HTTPS_PORT` | `443` | Port nach außen. Die Weiterleitung von HTTP auf HTTPS geht nur mit `443` |
 | `TZ` | `Europe/Berlin` | Zeitzone für Bons und Statistik |
-| `DATABASE_URL`, `UPLOAD_FOLDER` | im Projekt | Speicherorte, nur für [Tests ohne Docker](DEV_MODE.md#lokal-starten) ändern |
+| `DATABASE_URL`, `UPLOAD_FOLDER`, `DATA_FOLDER` | im Projekt | Speicherorte, nur für [Tests ohne Docker](DEV_MODE.md#lokal-starten) ändern |
 | `FLASK_DEBUG` | `false` | nur zum Programmieren, nie beim Spielen |
 
 `SHOP_NAME`, `ADMIN_PIN`, `PRINTER_DEVICE` und `DEV_MODE` gelten nur beim allerersten Start. Danach zählt der Eltern-Bereich.

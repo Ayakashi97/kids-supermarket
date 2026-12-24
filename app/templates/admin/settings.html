@@ -119,6 +119,7 @@
     <summary>Sicherung</summary>
     <p class="note">Produkte, Fotos, Karten, Einkäufe und Einstellungen in einer Datei. Eltern-PIN und HTTPS sind nicht dabei.</p>
     <a class="button wide" href="{{ url_for('admin.backup') }}" download>Sicherung herunterladen</a>
+    {% if left_out %}<p class="flash danger">Nicht in der Sicherung sind die Fotos von: {{ left_out|join(', ') }}. Bitte dort neu als JPEG oder PNG hochladen.</p>{% endif %}
     <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.restore') }}" data-confirm="Alles durch die Sicherung ersetzen? Produkte, Karten und Einkäufe von jetzt sind dann weg.">
         <div class="field"><label for="backup_file">Sicherung wiederherstellen</label><input type="file" id="backup_file" name="backup" accept=".zip,application/zip" required>
             <small>Ersetzt alles, was jetzt da ist. Vorher wird der jetzige Stand automatisch gesichert.</small></div>
@@ -140,6 +141,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.3"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.3"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.4"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.4"></script>
 {% endblock %}

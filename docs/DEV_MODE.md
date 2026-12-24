@@ -30,7 +30,7 @@ python3 -m venv .venv
 ```
 
 ```bash
-DATABASE_URL="sqlite:///$PWD/app/data/test.db" UPLOAD_FOLDER="$PWD/app/data/test-uploads" HTTP_PORT=5050 DEV_MODE=true .venv/bin/python -m app.run
+DATABASE_URL="sqlite:///$PWD/app/data/test.db" UPLOAD_FOLDER="$PWD/app/data/test-uploads" DATA_FOLDER="$PWD/app/data/test-data" HTTP_PORT=5050 DEV_MODE=true .venv/bin/python -m app.run
 ```
 
 Kasse: <http://localhost:5050>, Terminal: <http://localhost:5050/terminal>, Eltern: <http://localhost:5050/admin>.

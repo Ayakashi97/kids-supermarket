@@ -6,7 +6,7 @@
 {% block admin_content %}
 <h1>{{ 'Karte bearbeiten' if card.id else 'Neue Karte' }}</h1>
 <form method="post" enctype="multipart/form-data" class="card">
-    {{ f.photo(card.image_path and url_for('static', filename=card.image_path), (form.name or '?')[:1]|upper, false) }}
+    {{ f.photo(card.image_path and url_for('static', filename=card.image_path), form.name|avatar, false) }}
     <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" maxlength="100" required></div>
     {{ f.nfc(form.nfc_uid, 'card', 'NFC-Karte', 'Auf „Einlesen“ tippen und die Karte an das Terminal-Handy halten. Ohne Karte lässt sich der Name am Terminal antippen.') }}
     <div class="field"><label for="pin">Geheimzahl</label><input id="pin" name="pin" value="{{ form.pin }}" inputmode="numeric" pattern="\d{4}" maxlength="4" placeholder="4 Ziffern">

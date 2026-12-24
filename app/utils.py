@@ -1,5 +1,6 @@
 """Shared utility functions for Kinder-Supermarkt."""
 import logging
+import re
 from datetime import datetime, timezone
 
 from flask import has_request_context, request
@@ -25,6 +26,12 @@ def server_url() -> str:
 def image_url(image_path: str):
     """Public URL of an uploaded photo, or None."""
     return f"/static/{image_path}" if image_path else None
+
+
+def avatar(name: str) -> str:
+    """What a customer without a photo looks like: the emoji of the name, otherwise the initial. Same as in terminal.js."""
+    emoji = re.search("[\u2600-\u27bf\U0001f300-\U0001faff]", name or "")
+    return emoji[0] if emoji else (name or "?")[0].upper()
 
 
 def to_local(dt: datetime) -> datetime:

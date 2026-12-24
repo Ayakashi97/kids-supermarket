@@ -9,7 +9,7 @@ from app.services.socket_events import socketio, register_socket_events
 from app.routes.cashier import cashier_bp
 from app.routes.admin import admin_bp
 from app.routes.api import api_bp
-from app.utils import to_local
+from app.utils import avatar, to_local
 
 logging.basicConfig(
     level=logging.INFO,
@@ -23,7 +23,7 @@ def create_app(config_class=Config):
     app.config.from_object(config_class)
 
     # Ensure required directories exist
-    data_dir = os.path.join(app.root_path, "data")
+    data_dir = app.config["DATA_FOLDER"]
     os.makedirs(data_dir, exist_ok=True)
     if app.config["SECRET_KEY"] in ("", PUBLIC_SECRET_KEY):
         app.config["SECRET_KEY"] = load_secret_key(Path(data_dir))
@@ -42,6 +42,7 @@ def create_app(config_class=Config):
     socketio.init_app(app, cors_allowed_origins="*")
 
     app.add_template_filter(to_local)
+    app.add_template_filter(avatar)
 
     # Register blueprints
     app.register_blueprint(cashier_bp)
