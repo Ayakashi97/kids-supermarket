@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}{{ text }}{% endblock %}
+{% block body_class %}kiosk error-page{% endblock %}
+{% block body_attrs %} style="--shop: {{ shop_color }}"{% endblock %}
+
+{% block content %}
+<header class="awning"></header>
+<main>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9M4 9v11h16V9M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5"/></svg>
+    <h1>{{ text }}</h1>
+    <a href="{{ back_url }}">{{ back_text }}</a>
+</main>
+{% endblock %}

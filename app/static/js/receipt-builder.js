@@ -31,14 +31,14 @@ document.addEventListener("DOMContentLoaded", () => {
     // The same defaults apply in receipt.html and printer.py
     const ALIGN = ['align', 'Ausrichtung', { left: 'Links', center: 'Mitte', right: 'Rechts' }, 'center'];
     const BLOCK_TYPES = {
-        shop_name: { label: "Ladenname", icon: "🏷️", options: [['symbol', 'Zeichen links und rechts (nur PDF)', 'text', '🛒'], ALIGN] },
-        text: { label: "Text", icon: "📝", options: [['content', 'Text', 'text', 'Vielen Dank!'], ALIGN] },
-        separator: { label: "Linie", icon: "➖", options: [['style', 'Stil', { dashed: 'Gestrichelt', solid: 'Durchgezogen', blank: 'Nur Abstand' }, 'dashed']] },
-        meta: { label: "Nummer und Datum", icon: "🕒", options: [['show_tx_id', 'Bon-Nummer', 'check', true], ['show_datetime', 'Datum und Uhrzeit', 'check', true]] },
-        customer: { label: "Kunde", icon: "💳", options: [] },
-        items: { label: "Einkauf und Summe", icon: "🛒", options: [['label', 'Wort vor der Summe', 'text', 'SUMME']] },
-        signature: { label: "Unterschrift", icon: "🖋️", options: [['title', 'Überschrift', 'text', 'UNTERSCHRIFT KUNDE']] },
-        qrcode: { label: "QR-Code", icon: "📱", options: [['caption', 'Text darunter', 'text', 'Scannen für digitalen Bon']] }
+        shop_name: { label: "Ladenname", options: [['symbol', 'Zeichen links und rechts (nur PDF)', 'text', '🛒'], ALIGN] },
+        text: { label: "Text", options: [['content', 'Text', 'text', 'Vielen Dank!'], ALIGN] },
+        separator: { label: "Linie", options: [['style', 'Stil', { dashed: 'Gestrichelt', solid: 'Durchgezogen', blank: 'Nur Abstand' }, 'dashed']] },
+        meta: { label: "Nummer und Datum", options: [['show_tx_id', 'Bon-Nummer', 'check', true], ['show_datetime', 'Datum und Uhrzeit', 'check', true]] },
+        customer: { label: "Kunde", options: [] },
+        items: { label: "Einkauf und Summe", options: [['label', 'Wort vor der Summe', 'text', 'SUMME']] },
+        signature: { label: "Unterschrift", options: [['title', 'Überschrift', 'text', 'UNTERSCHRIFT KUNDE']] },
+        qrcode: { label: "QR-Code", options: [['caption', 'Text darunter', 'text', 'Scannen für digitalen Bon']] }
     };
     const valueOf = (block, [key, , , fallback]) => (block[key] === undefined ? fallback : block[key]);
     const option = (block, key) => valueOf(block, BLOCK_TYPES[block.type].options.find(([name]) => name === key));
@@ -74,7 +74,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="builder-block-header">
                     <span class="drag-handle" title="Ziehen zum Sortieren">⠿</span>
                     <div class="block-title-group">
-                        <span>${meta.icon}</span>
                         <span>${meta.label}${block.type === "text" ? `: ${esc(option(block, "content"))}` : ""}</span>
                     </div>
                     <div class="block-actions">

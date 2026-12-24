@@ -1,5 +1,5 @@
 /* Admin area for parents, made for the phone first */
-.admin { min-height: 100vh; background: #eef3f5; font-size: 17px; line-height: 1.45; }
+.admin { --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2355636c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); min-height: 100vh; background: #eef3f5; accent-color: #1d8a40; font-size: 17px; line-height: 1.45; }
 .admin h1 { margin: 28px 0 12px; font-size: 26px; line-height: 1.2; }
 .admin h2 { font-size: 19px; }
 .admin a { color: #1b6fa8; }
@@ -30,7 +30,12 @@
 .card { padding: 18px; border-radius: 18px; background: #fff; }
 .admin form.card, .admin details.card form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
 .admin details.card { margin-bottom: 10px; padding: 0 18px; }
-.admin details.card > summary { padding: 16px 0; font-weight: 700; cursor: pointer; }
+/* Same arrow for sections and select fields */
+.admin summary { display: flex; align-items: center; gap: 8px; font-weight: 700; list-style: none; cursor: pointer; }
+.admin summary::-webkit-details-marker { display: none; }
+.admin summary::after { content: ""; flex: none; width: 24px; height: 24px; margin-left: auto; background: var(--chevron); transition: transform .15s; }
+.admin [open] > summary::after { transform: rotate(180deg); }
+.admin details.card > summary { padding: 16px 0; }
 .admin details.card[open] { padding-bottom: 18px; }
 .flash { margin: 16px 0 0; padding: 13px 16px; border-radius: 13px; background: #d6f0de; font-weight: 600; }
 .flash.danger { background: #fbdcda; }
@@ -73,6 +78,7 @@
 .admin input:not([type]), .admin input[type=number], .admin input[type=password], .admin input[type=text], .admin select {
     width: 100%; min-height: 50px; padding: 0 14px; border: 2px solid #c3ced4; border-radius: 12px; background: #fff; font-size: 17px;
 }
+.admin select { appearance: none; padding-right: 46px; background: var(--chevron) right 12px center / 24px no-repeat #fff; }
 .inline { display: flex; gap: 8px; }
 .admin fieldset { min-width: 0; padding: 0; border: 0; }
 .admin legend { margin-bottom: 8px; padding: 0; }
@@ -114,7 +120,6 @@
 .photo-message { font-weight: 600; }
 .photo-message:empty { display: none; }
 
-.admin details:not(.card) > summary { font-weight: 700; cursor: pointer; }
 .emoji output { font-size: 28px; vertical-align: middle; }
 .emoji[open] > input { width: 90px; margin: 10px 0; font-size: 26px; text-align: center; }
 .emoji div { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 4px; }

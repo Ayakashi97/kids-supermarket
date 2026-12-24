@@ -27,6 +27,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .simulator form { display: flex; gap: 6px; }
 .simulator input { min-width: 0; width: 100%; padding: 8px; border: 0; border-radius: 9px; background: #fff; }
 
+.error-page { display: grid; grid-template-rows: 40px 1fr; background: #22282c; color: #fff; touch-action: auto; }
+.error-page main { display: grid; place-content: center; justify-items: center; gap: 24px; padding: 24px; text-align: center; }
+.error-page svg { width: 140px; color: #8d9aa2; }
+.error-page h1 { font-size: 24px; }
+.error-page a { padding: 16px 28px; border-radius: 16px; background: #23a14b; color: #fff; font-size: 20px; font-weight: 700; text-decoration: none; }
+
 /* --- Cashier --- */
 .cashier {
     display: grid;

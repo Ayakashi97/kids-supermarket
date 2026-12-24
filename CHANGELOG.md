@@ -17,7 +17,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
 - **Mehr Einstellungen**: Währung, Produkte auf einmal, Töne, wie lange der Bildschirm anbleibt und wie lange der grüne Haken bleibt. Fächer dürfen ein Foto und jede Farbe haben, auch die Markise.
 - **Sicherung**: Produkte, Fotos, Karten, Einkäufe und Einstellungen als eine ZIP-Datei herunterladen und wiederherstellen. Vorher wird der jetzige Stand gesichert.
-- **Einheitliches Aussehen**: Bon-Seite, Datei-Knöpfe und Kundenkarten passen jetzt zum Rest.
+- **Einheitliches Aussehen**: Bon-Seite, Knöpfe, Regler, Pfeile und Kundenkarten passen zum Rest. Fehler zeigen eine verständliche Seite auf Deutsch.
 - **Kassenbon**: Jeder Block lässt sich mehrfach einfügen und hat eigene Optionen.
 - **[Handbuch](docs/handbuch.md)** mit Bildern. Ein Test stellt sicher, dass jede Einstellung dort erklärt ist.
 - **Kundenkarten ohne NFC**: für alle, die am Terminal nur antippen.

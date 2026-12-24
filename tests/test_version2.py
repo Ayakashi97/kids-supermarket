@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -68,6 +69,25 @@ class TestAdmin(Version2Test):
                 method = "POST" if "POST" in rule.methods else "GET"
                 response = anonymous.open(url, method=method)
                 self.assertEqual((response.status_code, response.headers.get("Location")), (302, "/admin/login"), url)
+
+    def test_errors_are_friendly_for_people_and_plain_for_programs(self):
+        for url, link in (("/nix", 'href="/"'), ("/admin/nix", 'href="/admin"')):
+            response = self.web.get(url)
+            page = response.get_data(as_text=True)
+            self.assertEqual(response.status_code, 404)
+            self.assertIn("Diese Seite gibt es nicht.", page)
+            self.assertIn(link, page)
+        self.assertNotIn("<svg", self.web.get("/api/nix").get_data(as_text=True))
+        self.assertNotIn("<svg", self.web.get("/static/nix.png").get_data(as_text=True))
+        too_big = self.web.post("/admin/products/new", data=self.product_form(photo=(io.BytesIO(b"x" * 17 * 1024 * 1024), "x.png")))
+        self.assertEqual(too_big.status_code, 413)
+        self.assertIn("Die Datei ist zu groß.", too_big.get_data(as_text=True))
+        self.app.config["PROPAGATE_EXCEPTIONS"] = False
+        with patch("app.routes.cashier.build_catalog", side_effect=RuntimeError("secret detail")):
+            response = self.web.get("/")
+        self.assertEqual(response.status_code, 500)
+        self.assertIn("Das hat nicht geklappt.", response.get_data(as_text=True))
+        self.assertNotIn("secret detail", response.get_data(as_text=True))
 
     def test_all_pages_render(self):
         product, category, card = Product.query.first(), Category.query.first(), Card(nfc_uid="A1", name="Lena", is_active=True)
