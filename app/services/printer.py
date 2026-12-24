@@ -2,7 +2,11 @@ import json
 import logging
 import os
 import re
+import time
 from datetime import datetime, timedelta, timezone
+
+import gevent
+
 from app.settings import get_receipt_layout, get_setting
 from app.utils import format_cents, server_url, to_local
 
@@ -10,6 +14,7 @@ logger = logging.getLogger(__name__)
 
 # Characters per line (font A) and the space the item price needs at least
 COLUMNS = {"58mm": 32, "80mm": 48}
+PRINTER_TIMEOUT = 5  # seconds
 
 
 def _load_print_history() -> list:
@@ -66,6 +71,22 @@ def item_line(name: str, quantity: int, price: str, columns: int) -> str:
     return f"{name[:space]:<{space}}{right}"
 
 
+def send_to_printer(device_path: str, data: bytes):
+    """Write without blocking: a printer without paper takes nothing, and waiting for it would freeze the whole server."""
+    deadline = time.monotonic() + PRINTER_TIMEOUT
+    device = os.open(device_path, os.O_WRONLY | os.O_NONBLOCK)
+    try:
+        while data:
+            try:
+                data = data[os.write(device, data):]
+            except BlockingIOError:
+                if time.monotonic() > deadline:
+                    raise TimeoutError("Der Drucker nimmt nichts an. Papier und Strom prüfen.")
+                gevent.sleep(0.05)  # everybody else goes on
+    finally:
+        os.close(device)
+
+
 def print_receipt(transaction_data: dict, check_enabled: bool = True) -> tuple:
     """
     Prints a thermal receipt via python-escpos USB/File device if enabled and connected.
@@ -93,9 +114,9 @@ def print_receipt(transaction_data: dict, check_enabled: bool = True) -> tuple:
     columns = COLUMNS[get_setting("paper_width")]
 
     try:
-        from escpos.printer import File
+        from escpos.printer import Dummy
 
-        printer = File(device_path)
+        printer = Dummy()
 
         def write(text: str, align: str = "left", bold: bool = False, big: bool = False):
             # Big letters take twice the space; long texts stay small instead of breaking
@@ -144,7 +165,7 @@ def print_receipt(transaction_data: dict, check_enabled: bool = True) -> tuple:
 
         printer.text("\n\n\n")
         printer.cut()
-        printer.close()
+        send_to_printer(device_path, printer.output)
 
         # Track timestamp in DB for rate limiting (survives restarts)
         now = datetime.now(timezone.utc)

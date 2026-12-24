@@ -56,6 +56,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 - „Gespeichert“ und Fehlermeldungen in den Einstellungen lagen außerhalb des sichtbaren Bereichs.
 - Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
+- Ein Bondrucker ohne Papier legte den ganzen Server lahm. Jetzt gibt er nach 5 Sekunden auf, und alle anderen spielen weiter.
 - Nach einem Fehler beim Bondruck ließ sich der Druck-Knopf nicht noch einmal drücken.
 - Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
 

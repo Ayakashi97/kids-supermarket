@@ -677,7 +677,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |
 | Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS. Sonst die Zeit in den Einstellungen des Geräts erhöhen. |
 | QR-Code öffnet nichts | **Adresse des Servers** eintragen. `localhost` geht nur auf dem Server selbst. |
-| Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Grenze pro Stunde erreicht? |
+| Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Papier drin? Grenze pro Stunde erreicht? |
 | Druck-Knopf wird rot | Der Bon kam nicht aus dem Drucker, siehe die Zeile darüber. Unter **Einkäufe** gibt es ihn als PDF. |
 | „Fast alles ist weg“ oder „Hintergrund nicht erkannt“ beim Foto | Regler verschieben, sonst auf buntem Papier neu fotografieren. |
 | „Die Datei ist zu groß“ | Fotos dürfen 16 MB haben, Sicherungen 500 MB. |

@@ -17,7 +17,10 @@ function showMessage(text, category = 'success') {
 
 // --- Settings that save themselves ---
 let leaving = false; // on purpose, so no question about unsaved changes
-async function saveSetting(name, value) {
+let lastSave = Promise.resolve();
+// One after the other, otherwise quick taps could overtake each other and the wrong one stays
+const saveSetting = (name, value) => (lastSave = lastSave.then(() => sendSetting(name, value)));
+async function sendSetting(name, value) {
     try {
         // keepalive: a tap on a link right after typing must not cancel it
         const answer = await fetch('/admin/settings', { method: 'POST', body: new URLSearchParams({ [name]: value }), keepalive: true });

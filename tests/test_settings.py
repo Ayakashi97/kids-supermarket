@@ -2,6 +2,7 @@
 import datetime
 import io
 import json
+import os
 import re
 import shutil
 import unittest
@@ -9,9 +10,11 @@ from html import unescape
 from pathlib import Path
 from unittest.mock import patch
 
+import gevent
+
 from app.db import db
 from app.models import Category
-from app.services.printer import COLUMNS, print_receipt
+from app.services.printer import COLUMNS, print_receipt, send_to_printer
 from app.services.socket_events import socketio
 from app.settings import CHOICES, DEFAULT_RECEIPT_LAYOUT, DEFAULTS, TEXTS, get_setting
 from tests.test_version2 import Version2Test, photo
@@ -152,12 +155,25 @@ class TestEffects(Version2Test):
         self.assertFalse(self.web.post(f"/api/print_receipt/{success['transaction_id']}").json["success"])
         self.assertEqual(device.stat().st_size, 0)
 
+    def test_printer_without_paper_does_not_freeze_the_shop(self):
+        device = self.tmp / "stuck"
+        os.mkfifo(device)
+        reader = os.open(device, os.O_RDONLY | os.O_NONBLOCK)  # is there, but takes nothing
+        self.addCleanup(os.close, reader)
+        others = []
+        busy = gevent.spawn(lambda: [others.append(gevent.sleep(0.05)) for _ in range(100)])
+        with patch("app.services.printer.PRINTER_TIMEOUT", 0.5):
+            with self.assertRaises(TimeoutError):
+                send_to_printer(str(device), b"x" * 1_000_000)
+        busy.kill()
+        self.assertGreater(len(others), 3, "everybody else has to go on meanwhile")
+
     def test_server_address_and_paper_width_on_the_receipt(self):
         self.web.post("/admin/settings", data={"base_url": "http://laden.test/", "paper_width": "80mm"})
         with patch("app.routes.cashier.generate_qr_code_base64", return_value="") as qr:
             self.assertIn("width: 80mm", self.web.get("/receipt/preview").get_data(as_text=True))
         qr.assert_called_once_with("http://laden.test/receipt/preview")
-        with patch("escpos.printer.File.qr") as qr:
+        with patch("escpos.printer.Dummy.qr") as qr:
             self.print_test()
         self.assertEqual(qr.call_args.args[0], "http://laden.test/receipt/7")
 
