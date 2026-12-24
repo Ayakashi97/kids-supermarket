@@ -17,6 +17,8 @@
         {% for color in options %}
         <label style="--c: {{ color }}"><input type="radio" name="{{ name }}" value="{{ color }}" aria-label="Farbe {{ loop.index }}"{% if color == value %} checked{% endif %}><span></span></label>
         {% endfor %}
+        {% set own = value not in options %}
+        <label class="own{% if own %} set{% endif %}" style="--c: {{ value if own else '#ffffff' }}"><input type="radio" name="{{ name }}" value="{{ value }}" aria-label="Eigene Farbe"{% if own %} checked{% endif %}><span></span><input type="color" value="{{ value }}" aria-label="Eigene Farbe wählen"></label>
     </div>
 </fieldset>
 {% endmacro %}

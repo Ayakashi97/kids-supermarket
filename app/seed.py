@@ -2,26 +2,9 @@ import json
 import logging
 from app.db import db
 from app.models import Product, Card, Category, Setting
+from app.settings import DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE
 
 logger = logging.getLogger(__name__)
-
-DEFAULT_RECEIPT_LAYOUT = [
-    {"id": "shop_name", "type": "shop_name", "enabled": True, "align": "center", "size": "large"},
-    {"id": "header_text", "type": "text", "enabled": True, "align": "center", "content": "Vielen Dank für deinen Einkauf!"},
-    {"id": "sep_1", "type": "separator", "enabled": True, "style": "dashed"},
-    {"id": "meta_info", "type": "meta", "enabled": True, "show_tx_id": True, "show_datetime": True},
-    {"id": "card_info", "type": "customer", "enabled": True, "show_card_name": True},
-    {"id": "sep_2", "type": "separator", "enabled": True, "style": "dashed"},
-    {"id": "items_table", "type": "items", "enabled": True},
-    {"id": "sep_3", "type": "separator", "enabled": True, "style": "solid"},
-    {"id": "signature", "type": "signature", "enabled": True, "title": "UNTERSCHRIFT KUNDE"},
-    {"id": "footer_text", "type": "text", "enabled": True, "align": "center", "content": "Bis zum nächsten Mal!"},
-    {"id": "qr_code", "type": "qrcode", "enabled": True, "content": "tx_id"}
-]
-
-# Offered as shelf and shop colors in the admin
-PALETTE = ["#e2574c", "#e8a33d", "#4a9fd0", "#4fae6a", "#d873a0", "#8f7cc3", "#3aa6a0", "#8a6f5a"]
-SHOP_COLOR = "#d8322f"
 
 DEFAULT_CATEGORIES = [
     {"name": "Obst & Gemüse", "emoji": "🍎", "sort_order": 1},
@@ -118,17 +101,9 @@ def upgrade_data():
 
 
 def seed_settings_from_env():
-    """Bootstrap DB settings from environment/config on first run only."""
-    from app.config import Config
-    defaults = {
-        "shop_name": Config.SHOP_NAME,
-        "admin_pin": Config.ADMIN_PIN,
-        "printer_device": Config.PRINTER_DEVICE,
-        "dev_mode": "true" if Config.DEV_MODE else "false",
-    }
-    for key, val in defaults.items():
-        if Setting.query.get(key) is None:
+    """Take over .env values on the first start only; afterwards the admin area is in charge."""
+    for key in ("shop_name", "admin_pin", "printer_device", "dev_mode"):
+        if db.session.get(Setting, key) is None:
             logger.info("Seeding setting %s from bootstrap env", key)
-            setting = Setting(key=key, value=str(val))
-            db.session.add(setting)
+            db.session.add(Setting(key=key, value=DEFAULTS[key]))
     db.session.commit()

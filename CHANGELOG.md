@@ -13,6 +13,9 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Fotos ohne Hintergrund**: Der Hintergrund wird beim Hochladen im Browser entfernt, mit Vorschau und Regler. Fotos werden geprüft, gedreht und verkleinert.
 - **Neuer Eltern-Bereich** fürs Handy: Fächer und Produkte auf einer Seite, Farben, Sortieren, Fotos entfernen, Preise und Namen am Regal ein- und ausblenden.
 - **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
+- **Mehr Einstellungen**: Währung, Produkte auf einmal, Töne, wie lange der Bildschirm anbleibt und wie lange der grüne Haken bleibt. Fächer dürfen ein Foto und jede Farbe haben, auch die Markise.
+- **Kassenbon**: Jeder Block lässt sich mehrfach einfügen und hat eigene Optionen.
+- **[Handbuch](docs/handbuch.md)** mit Bildern. Ein Test stellt sicher, dass jede Einstellung dort erklärt ist.
 - **Kundenkarten ohne NFC**: für alle, die am Terminal nur antippen.
 - **Fremde Lesegeräte** können über `/api/nfc_tap` wirklich bezahlen und erfahren das Ergebnis.
 - **Ohne Internet**: Socket.IO liegt jetzt im Projekt, Schriften und QR-Codes brauchen keine fremden Server mehr.
@@ -34,6 +37,10 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Ungültige Preise führten zu einem Serverfehler.
 - „Alle Einkäufe löschen“ ließ die Artikel in der Datenbank zurück.
 - Produkte ausgeblendeter Fächer blieben sichtbar.
+- Der Drucker beachtete die Papierbreite, die große Schrift und mehrere Optionen der Bon-Blöcke nicht. Emojis wurden als Fragezeichen gedruckt.
+- Farbe des Ladens und Simulator änderten sich auf offenen Bildschirmen erst nach einem Neuladen.
+- Nach dem Hochladen eines Zertifikats blieb HTTPS aus, obwohl „aktiviert“ gemeldet wurde. Die Zertifikatskette wurde nie benutzt.
+- Ein anderer `HTTP_PORT` in der `.env` machte den Server unter Docker unerreichbar.
 
 ## [1.1.1] — unveröffentlicht
 

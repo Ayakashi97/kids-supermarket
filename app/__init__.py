@@ -9,6 +9,7 @@ from app.services.socket_events import socketio, register_socket_events
 from app.routes.cashier import cashier_bp
 from app.routes.admin import admin_bp
 from app.routes.api import api_bp
+from app.settings import get_setting
 from app.utils import to_local
 
 logging.basicConfig(
@@ -25,7 +26,7 @@ def create_app(config_class=Config):
     # Ensure required directories exist
     data_dir = os.path.join(app.root_path, "data")
     os.makedirs(data_dir, exist_ok=True)
-    for kind in ("products", "cards"):
+    for kind in ("products", "cards", "categories"):
         os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], kind), exist_ok=True)
 
     # Also parse database file path from URI if sqlite
@@ -61,6 +62,7 @@ def create_app(config_class=Config):
             ("products", "category_id", "INTEGER REFERENCES categories(id)"),
             ("products", "sort_order", "INTEGER NOT NULL DEFAULT 0"),
             ("categories", "color", "VARCHAR(7)"),
+            ("categories", "image_path", "VARCHAR(255)"),
         ):
             if column not in {c["name"] for c in db.inspect(db.engine).get_columns(table)}:
                 db.session.execute(db.text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
@@ -73,8 +75,7 @@ def create_app(config_class=Config):
 
         # Update app.config['DEV_MODE'] based on DB setting
         try:
-            from app.utils import get_setting
-            db_dev_mode = get_setting("dev_mode", "true" if Config.DEV_MODE else "false")
+            db_dev_mode = get_setting("dev_mode")
             app.config['DEV_MODE'] = db_dev_mode.lower() in ("true", "1", "yes")
             logger.info("Runtime DEV_MODE set to %s from database", app.config['DEV_MODE'])
         except Exception as e:

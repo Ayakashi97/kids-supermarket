@@ -6,7 +6,6 @@ let nfcActive = false;
 let viewTimer = null;
 let sleepTimer = null;
 
-const SUCCESS_SECONDS = 5;
 const PAYING = ['waiting_for_payment', 'waiting_for_pin', 'waiting_for_signature'];
 
 // --- What to show ---
@@ -40,6 +39,7 @@ function showBriefly(view, seconds) {
 socket.on('state', (next) => {
     const modeChanged = next.mode !== state.mode;
     state = next;
+    applySettings(state);
     stayAwake(); // nobody touches the phone when paying by NFC
     $('amount').textContent = state.total_formatted;
     $('registrationText').textContent = state.registration_target === 'product'
@@ -123,7 +123,7 @@ press($('signatureDone'), () => { playSound('add'); socket.emit('submit_signatur
 socket.on('payment_success', (data) => {
     playSound('success');
     renderCustomer($('successCard'), data.card_name ? { name: data.card_name, image_url: data.card_image_url } : null);
-    showBriefly('success', SUCCESS_SECONDS);
+    showBriefly('success', state.success_seconds);
 });
 socket.on('payment_error', () => { playSound('error'); showBriefly('error', 1.8); });
 socket.on('card_captured', () => { playSound('success'); showBriefly('captured', 2); });

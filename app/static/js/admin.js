@@ -4,6 +4,17 @@ document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => { if (!confirm(form.dataset.confirm)) event.preventDefault(); });
 });
 
+// --- Own color next to the offered ones ---
+document.querySelectorAll('.colors .own').forEach((own) => {
+    const [radio, picker] = own.querySelectorAll('input');
+    picker.addEventListener('input', () => {
+        radio.value = picker.value;
+        radio.checked = true;
+        own.style.setProperty('--c', picker.value);
+        own.classList.add('set');
+    });
+});
+
 // --- Emoji picker ---
 document.querySelectorAll('.emoji').forEach((picker) => {
     const input = picker.querySelector('input');

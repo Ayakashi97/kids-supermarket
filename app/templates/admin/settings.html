@@ -10,8 +10,13 @@
     <input type="hidden" name="section" value="shop">
     <div class="field"><label for="shop_name">Name</label><input id="shop_name" name="shop_name" value="{{ settings.shop_name }}" maxlength="60" required></div>
     {{ f.colors('shop_color', 'Farbe der Markise', settings.shop_color, colors) }}
+    <div class="field"><label for="currency">Währung</label><input id="currency" name="currency" value="{{ settings.currency }}" maxlength="8" placeholder="€, Taler, Muscheln …">
+        <small>Steht am Terminal und auf dem Bon hinter dem Preis.</small></div>
     {{ f.choice('show_prices', 'Preise am Regal', settings.show_prices, on_off) }}
     {{ f.choice('show_names', 'Namen am Regal', settings.show_names, on_off, 'Für Kinder, die schon lesen.') }}
+    {{ f.choice('products_per_page', 'Produkte auf einmal', settings.products_per_page, [('4', 'bis 4'), ('6', 'bis 6'), ('8', 'bis 8')], 'Weniger Produkte werden größer. Gibt es mehr im Fach, erscheint ein Pfeil.') }}
+    {{ f.choice('sound', 'Töne', settings.sound, [('normal', 'Normal'), ('quiet', 'Leise'), ('off', 'Aus')], 'An Kasse und Terminal.') }}
+    {{ f.choice('awake_minutes', 'Bildschirm bleibt an', settings.awake_minutes, [('10', '10 min'), ('30', '30 min'), ('60', '1 Stunde'), ('0', 'immer')], 'So lange nach der letzten Berührung oder Zahlung. Danach gilt die Einstellung des Geräts. Geht nur über HTTPS.') }}
     <div class="actions"><button class="button">Speichern</button></div>
 </form>
 
@@ -20,6 +25,7 @@
     <input type="hidden" name="section" value="pay">
     {{ f.choice('nfc_mode', 'So wird bezahlt', settings.nfc_mode, [('direct', 'Ohne Karte'), ('touchscreen_simulation', 'Karte antippen'), ('web_nfc', 'Karte ans Handy halten')], 'Karten halten geht mit Android und HTTPS. Andere Handys zeigen dann von selbst die Karten zum Antippen.') }}
     {{ f.choice('pin_mode', 'Danach', settings.pin_mode, [('disabled', 'Sofort fertig'), ('any_4_digits', 'Irgendeine Geheimzahl'), ('exact_match', 'Eigene Geheimzahl'), ('signature', 'Unterschrift')], 'Gilt nur beim Bezahlen mit Karte.') }}
+    {{ f.choice('success_seconds', 'Grüner Haken bleibt', settings.success_seconds, [('3', '3 s'), ('6', '6 s'), ('10', '10 s'), ('20', '20 s')], 'Antippen schließt ihn früher.') }}
     <div class="actions"><button class="button">Speichern</button></div>
 </form>
 
@@ -36,7 +42,7 @@
     <form method="post">
         <input type="hidden" name="section" value="terminal">
         {{ f.choice('scanner_mode', 'Hand-Scanner', settings.scanner_mode, [('enabled', 'An'), ('disabled', 'Aus')], 'Produkte mit NFC-Tag ans Handy halten, dann liegen sie auf dem Kassenband.') }}
-        {{ f.choice('screen_timeout', 'Bildschirm dunkel nach', settings.screen_timeout, [('15', '15 s'), ('30', '30 s'), ('60', '1 min'), ('120', '2 min'), ('300', '5 min'), ('0', 'nie')]) }}
+        {{ f.choice('screen_timeout', 'Im Leerlauf dunkel nach', settings.screen_timeout, [('15', '15 s'), ('30', '30 s'), ('60', '1 min'), ('120', '2 min'), ('300', '5 min'), ('0', 'nie')]) }}
         <div class="actions"><button class="button">Speichern</button></div>
     </form>
 </details>
@@ -66,13 +72,12 @@
             <div>
                 <div id="receiptBlocksContainer"></div>
                 <div class="photo-buttons">
-                    <button type="button" class="button plain" data-add-block="text">+ Text</button>
-                    <button type="button" class="button plain" data-add-block="separator">+ Linie</button>
-                    <button type="button" class="button plain" data-add-block="signature">+ Unterschrift</button>
-                    <button type="button" class="button plain" data-add-block="qrcode">+ QR-Code</button>
+                    {% for type, label in [('text', 'Text'), ('separator', 'Linie'), ('shop_name', 'Ladenname'), ('meta', 'Nummer und Datum'), ('customer', 'Kunde'), ('signature', 'Unterschrift'), ('qrcode', 'QR-Code')] %}
+                    <button type="button" class="button plain" data-add-block="{{ type }}">+ {{ label }}</button>
+                    {% endfor %}
                 </div>
             </div>
-            <div class="paper" id="receiptLivePreview" data-shop="{{ settings.shop_name }}" data-qr="{{ sample_qr }}"></div>
+            <div class="paper" id="receiptLivePreview" data-shop="{{ settings.shop_name }}" data-qr="{{ sample_qr }}" data-currency="{{ settings.currency }}" data-default="{{ default_layout|tojson|forceescape }}"></div>
         </div>
         <div class="actions">
             <button type="button" class="button plain" id="btnResetReceiptLayout">Zurücksetzen</button>
@@ -123,6 +128,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.0.0"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.0.0"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.0"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.0"></script>
 {% endblock %}

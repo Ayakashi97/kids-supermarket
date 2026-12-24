@@ -1,9 +1,7 @@
-const PRODUCTS_PER_PAGE = 8;
 const MIN_SHELF_BUTTON = 92; // 80px button + 12px gap
-const SUCCESS_SECONDS = 6;
 
 const socket = connect();
-setupKiosk('landscape');
+const stayAwake = setupKiosk('landscape');
 
 let catalog = JSON.parse($('catalog').textContent);
 let products = new Map(); // id -> product
@@ -58,8 +56,8 @@ function renderProducts() {
     const shelf = catalog.shelves.find((s) => s.id === shelfId);
     if (!shelf) { main.replaceChildren(); return; }
 
-    const paged = shelf.products.length > PRODUCTS_PER_PAGE;
-    const perPage = paged ? PRODUCTS_PER_PAGE - 1 : PRODUCTS_PER_PAGE;
+    const paged = shelf.products.length > catalog.products_per_page;
+    const perPage = paged ? catalog.products_per_page - 1 : catalog.products_per_page;
     if (productPage * perPage >= shelf.products.length) productPage = 0;
     const cells = shelf.products.slice(productPage * perPage, (productPage + 1) * perPage).map(productButton);
     if (paged) {
@@ -85,7 +83,7 @@ function productButton(product) {
         el('span', { className: 'edge' },
             catalog.show_names ? el('span', { className: 'name', textContent: product.name }) : null,
             catalog.show_prices ? el('b', { textContent: formatPrice(product.price_cents) }) : null));
-    button.setAttribute('aria-label', `${product.name}, ${formatPrice(product.price_cents)} Euro`);
+    button.setAttribute('aria-label', `${product.name}, ${formatPrice(product.price_cents)} ${catalog.currency}`);
     press(button, () => { playSound('add'); changeQuantity(product.id, 1); });
     return button;
 }
@@ -156,7 +154,6 @@ function layoutBelt() {
 function applyCatalog(next, savedBelt) {
     catalog = next;
     products = new Map(catalog.shelves.flatMap((shelf) => shelf.products).map((product) => [product.id, product]));
-    document.body.style.setProperty('--shop', catalog.shop_color);
     if (!catalog.shelves.some((shelf) => shelf.id === shelfId)) shelfId = catalog.shelves.length ? catalog.shelves[0].id : null;
     renderShelves();
     renderProducts();
@@ -201,6 +198,8 @@ function showPayment(view) {
 
 socket.on('state', (next) => {
     state = next;
+    applySettings(state);
+    stayAwake();
     // Success and error stay visible for a moment, then the current state takes over
     if (!['success', 'error'].includes($('payment').dataset.view)) showPayment(VIEWS[state.mode]);
 });
@@ -226,7 +225,7 @@ socket.on('payment_success', (data) => {
     $('printButton').className = '';
     playSound('success');
     showPayment('success');
-    viewTimer = setTimeout(() => showPayment(VIEWS[state.mode]), SUCCESS_SECONDS * 1000);
+    viewTimer = setTimeout(() => showPayment(VIEWS[state.mode]), state.success_seconds * 1000);
 });
 
 press($('payButton'), () => {

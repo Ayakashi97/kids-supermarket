@@ -44,17 +44,18 @@ const SOUNDS = {
     error: ['sawtooth', 0.25, 0.15, 0.18, [220, 180]],
     scanner: ['square', 0.18, 0, 0.09, [1900]],
 };
+let volume = 1;
 function playSound(name) {
     const ctx = unlockAudio();
-    if (!ctx) return;
-    const [type, volume, gap, length, notes] = SOUNDS[name];
+    if (!ctx || !volume) return;
+    const [type, loudness, gap, length, notes] = SOUNDS[name];
     notes.forEach((frequency, i) => {
         const start = ctx.currentTime + i * gap;
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = type;
         osc.frequency.value = frequency;
-        gain.gain.setValueAtTime(volume, start);
+        gain.gain.setValueAtTime(loudness * volume, start);
         gain.gain.exponentialRampToValueAtTime(0.001, start + length);
         osc.connect(gain).connect(ctx.destination);
         osc.start(start);
@@ -63,6 +64,7 @@ function playSound(name) {
 }
 
 // --- Fullscreen behaviour of cashier and terminal. Returns a function that keeps the screen on ---
+let awakeMinutes = 10;
 function setupKiosk(orientation) {
     // No going back by accident
     history.pushState(null, '', location.href);
@@ -73,12 +75,12 @@ function setupKiosk(orientation) {
     }, { passive: false });
     document.addEventListener('contextmenu', (event) => event.preventDefault());
 
-    // Screen stays on until 10 minutes after the last touch or payment
+    // Screen stays on until some time after the last touch or payment
     let wakeLock = null;
     let timer = null;
     const stayAwake = async () => {
         clearTimeout(timer);
-        timer = setTimeout(() => { if (wakeLock) wakeLock.release(); }, 10 * 60 * 1000);
+        if (awakeMinutes) timer = setTimeout(() => { if (wakeLock) wakeLock.release(); }, awakeMinutes * 60 * 1000);
         if (wakeLock || !navigator.wakeLock) return;
         try {
             wakeLock = await navigator.wakeLock.request('screen');
@@ -95,6 +97,15 @@ function setupKiosk(orientation) {
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
     wake();
     return stayAwake;
+}
+
+// Settings that cashier and terminal share. They come with every state, so changes apply without a reload
+function applySettings(state) {
+    volume = { off: 0, quiet: 0.3, normal: 1 }[state.sound];
+    awakeMinutes = state.awake_minutes;
+    document.body.style.setProperty('--shop', state.shop_color);
+    // The simulator is part of the page
+    if (state.mode === 'idle' && state.simulator !== !!document.querySelector('.simulator')) location.reload();
 }
 
 // Connects to the server and shows the "no connection" sign while it is unreachable

@@ -8,20 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!jsonInput || !blocksContainer || !livePreview) return;
 
-    // Default Receipt Layout Structure
-    const DEFAULT_LAYOUT = [
-        { id: "shop_name", type: "shop_name", name: "Shop-Name & Logo", enabled: true, align: "center", size: "large" },
-        { id: "header_text", type: "text", name: "Kopftext / Begrüßung", enabled: true, align: "center", content: "Vielen Dank für deinen Einkauf!" },
-        { id: "sep_1", type: "separator", name: "Trennlinie", enabled: true, style: "dashed" },
-        { id: "meta_info", type: "meta", name: "Bon-Meta (Datum & ID)", enabled: true, show_tx_id: true, show_datetime: true },
-        { id: "card_info", type: "customer", name: "Kundenname", enabled: true, show_card_name: true },
-        { id: "sep_2", type: "separator", name: "Trennlinie", enabled: true, style: "dashed" },
-        { id: "items_table", type: "items", name: "Artikel-Liste & Gesamtsumme", enabled: true },
-        { id: "sep_3", type: "separator", name: "Trennlinie (Strich)", enabled: true, style: "solid" },
-        { id: "signature", type: "signature", name: "Kunden-Unterschrift", enabled: true, title: "UNTERSCHRIFT KUNDE" },
-        { id: "footer_text", type: "text", name: "Fußtext / Verabschiedung", enabled: true, align: "center", content: "Bis zum nächsten Mal!" },
-        { id: "qr_code", type: "qrcode", name: "QR-Code (Bon-ID)", enabled: true, content: "tx_id" }
-    ];
+    const DEFAULT_LAYOUT = JSON.parse(livePreview.dataset.default);
 
     // Texts are typed by the user and end up in innerHTML
     const esc = (text) => String(text || "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
@@ -40,17 +27,21 @@ document.addEventListener("DOMContentLoaded", () => {
         layoutBlocks = JSON.parse(JSON.stringify(DEFAULT_LAYOUT));
     }
 
-    // Helper block labels and icons
+    // options: [key, label, kind, default]; kind is 'text', 'check' or the choices of a list.
+    // The same defaults apply in receipt.html and printer.py
+    const ALIGN = ['align', 'Ausrichtung', { left: 'Links', center: 'Mitte', right: 'Rechts' }, 'center'];
     const BLOCK_TYPES = {
-        shop_name: { label: "Shop-Name & Logo", icon: "🏷️" },
-        text: { label: "Freitext / Hinweis", icon: "📝" },
-        separator: { label: "Trennlinie / Abstand", icon: "➖" },
-        meta: { label: "Bon-Meta (Datum & ID)", icon: "🕒" },
-        customer: { label: "Kundenname", icon: "💳" },
-        items: { label: "Artikel-Tabelle & Summe", icon: "🛒" },
-        signature: { label: "Kunden-Unterschrift", icon: "🖋️" },
-        qrcode: { label: "QR-Code / Barcode", icon: "📱" }
+        shop_name: { label: "Ladenname", icon: "🏷️", options: [['symbol', 'Zeichen links und rechts (nur PDF)', 'text', '🛒'], ALIGN] },
+        text: { label: "Text", icon: "📝", options: [['content', 'Text', 'text', 'Vielen Dank!'], ALIGN] },
+        separator: { label: "Linie", icon: "➖", options: [['style', 'Stil', { dashed: 'Gestrichelt', solid: 'Durchgezogen', blank: 'Nur Abstand' }, 'dashed']] },
+        meta: { label: "Nummer und Datum", icon: "🕒", options: [['show_tx_id', 'Bon-Nummer', 'check', true], ['show_datetime', 'Datum und Uhrzeit', 'check', true]] },
+        customer: { label: "Kunde", icon: "💳", options: [] },
+        items: { label: "Einkauf und Summe", icon: "🛒", options: [['label', 'Wort vor der Summe', 'text', 'SUMME']] },
+        signature: { label: "Unterschrift", icon: "🖋️", options: [['title', 'Überschrift', 'text', 'UNTERSCHRIFT KUNDE']] },
+        qrcode: { label: "QR-Code", icon: "📱", options: [['caption', 'Text darunter', 'text', 'Scannen für digitalen Bon']] }
     };
+    const valueOf = (block, [key, , , fallback]) => (block[key] === undefined ? fallback : block[key]);
+    const option = (block, key) => valueOf(block, BLOCK_TYPES[block.type].options.find(([name]) => name === key));
 
     let draggedIndex = null;
 
@@ -64,7 +55,8 @@ document.addEventListener("DOMContentLoaded", () => {
         blocksContainer.innerHTML = "";
 
         layoutBlocks.forEach((block, index) => {
-            const meta = BLOCK_TYPES[block.type] || { label: block.type, icon: "📦" };
+            const meta = BLOCK_TYPES[block.type];
+            if (!meta) return;
             const card = document.createElement("div");
             card.className = "builder-block-card";
             card.draggable = true;
@@ -83,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="drag-handle" title="Ziehen zum Sortieren">⠿</span>
                     <div class="block-title-group">
                         <span>${meta.icon}</span>
-                        <span>${esc(block.name || meta.label)}</span>
+                        <span>${meta.label}${block.type === "text" ? `: ${esc(option(block, "content"))}` : ""}</span>
                     </div>
                     <div class="block-actions">
                         <button type="button" class="btn-toggle" title="${block.enabled ? 'Deaktivieren' : 'Aktivieren'}">
@@ -102,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 </div>
                 <div class="block-options-panel" id="options_panel_${index}" style="display: none;">
-                    ${renderBlockOptionsHTML(block, index)}
+                    ${renderBlockOptionsHTML(block)}
                 </div>
             `;
 
@@ -177,71 +169,28 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    function renderBlockOptionsHTML(block, index) {
-        if (block.type === "text") {
-            return `
-                <label>Text-Inhalt:</label>
-                <input type="text" class="opt-content" value="${esc(block.content)}">
-                <label>Ausrichtung:</label>
-                <select class="opt-align">
-                    <option value="left" ${block.align === 'left' ? 'selected' : ''}>Links</option>
-                    <option value="center" ${block.align === 'center' || !block.align ? 'selected' : ''}>Zentriert</option>
-                    <option value="right" ${block.align === 'right' ? 'selected' : ''}>Rechts</option>
-                </select>
-            `;
-        }
-        if (block.type === "separator") {
-            return `
-                <label>Stil:</label>
-                <select class="opt-style">
-                    <option value="dashed" ${block.style === 'dashed' ? 'selected' : ''}>Gestrichelt (---)</option>
-                    <option value="solid" ${block.style === 'solid' ? 'selected' : ''}>Durchgezogen (───)</option>
-                    <option value="blank" ${block.style === 'blank' ? 'selected' : ''}>Leerzeile / Abstand</option>
-                </select>
-            `;
-        }
-        if (block.type === "signature") {
-            return `
-                <label>Titel:</label>
-                <input type="text" class="opt-title" value="${esc(block.title || 'UNTERSCHRIFT KUNDE')}">
-            `;
-        }
-        return `<em>Keine weiteren Einstellungen für diesen Baustein.</em>`;
+    function renderBlockOptionsHTML(block) {
+        const { options } = BLOCK_TYPES[block.type];
+        if (!options.length) return `<em>Hier gibt es nichts einzustellen.</em>`;
+        return options.map((entry) => {
+            const [key, label, kind] = entry;
+            const value = valueOf(block, entry);
+            if (kind === 'check') return `<label class="check"><input type="checkbox" data-option="${key}" ${value ? 'checked' : ''}> ${label}</label>`;
+            const field = kind === 'text'
+                ? `<input type="text" data-option="${key}" value="${esc(value)}">`
+                : `<select data-option="${key}">${Object.entries(kind).map(([id, name]) => `<option value="${id}" ${id === value ? 'selected' : ''}>${name}</option>`).join('')}</select>`;
+            return `<label>${label}${field}</label>`;
+        }).join('');
     }
 
     function bindOptionsInputs(card, block) {
-        const contentInput = card.querySelector(".opt-content");
-        if (contentInput) {
-            contentInput.addEventListener("input", (e) => {
-                block.content = e.target.value;
+        card.querySelectorAll('[data-option]').forEach((input) => {
+            input.addEventListener('input', () => {
+                block[input.dataset.option] = input.type === 'checkbox' ? input.checked : input.value;
                 jsonInput.value = JSON.stringify(layoutBlocks);
                 renderLivePreview();
             });
-        }
-        const alignSelect = card.querySelector(".opt-align");
-        if (alignSelect) {
-            alignSelect.addEventListener("change", (e) => {
-                block.align = e.target.value;
-                jsonInput.value = JSON.stringify(layoutBlocks);
-                renderLivePreview();
-            });
-        }
-        const styleSelect = card.querySelector(".opt-style");
-        if (styleSelect) {
-            styleSelect.addEventListener("change", (e) => {
-                block.style = e.target.value;
-                jsonInput.value = JSON.stringify(layoutBlocks);
-                renderLivePreview();
-            });
-        }
-        const titleInput = card.querySelector(".opt-title");
-        if (titleInput) {
-            titleInput.addEventListener("input", (e) => {
-                block.title = e.target.value;
-                jsonInput.value = JSON.stringify(layoutBlocks);
-                renderLivePreview();
-            });
-        }
+        });
     }
 
     // Render Real-time Receipt Live Preview
@@ -249,20 +198,22 @@ document.addEventListener("DOMContentLoaded", () => {
         livePreview.innerHTML = "";
 
         const shopNameSetting = livePreview.dataset.shop;
+        const currency = esc(livePreview.dataset.currency);
+        const previewRow = (left, right) => `<div class="preview-row"><span>${left}</span><span>${right}</span></div>`;
 
         layoutBlocks.forEach(block => {
-            if (!block.enabled) return;
+            if (!block.enabled || !BLOCK_TYPES[block.type]) return;
 
             const div = document.createElement("div");
 
             if (block.type === "shop_name") {
                 div.className = "preview-header-title";
-                div.style.textAlign = block.align || "center";
-                div.textContent = `🛒 ${shopNameSetting} 🛒`;
+                div.style.textAlign = option(block, "align");
+                div.textContent = `${option(block, "symbol")} ${shopNameSetting} ${option(block, "symbol")}`.trim();
             } else if (block.type === "text") {
                 div.className = "preview-text";
-                div.style.textAlign = block.align || "center";
-                div.textContent = block.content || "";
+                div.style.textAlign = option(block, "align");
+                div.textContent = option(block, "content");
             } else if (block.type === "separator") {
                 if (block.style === "solid") {
                     div.className = "preview-sep-solid";
@@ -272,38 +223,25 @@ document.addEventListener("DOMContentLoaded", () => {
                     div.className = "preview-sep";
                 }
             } else if (block.type === "meta") {
-                div.className = "preview-text";
-                div.style.textAlign = "center";
-                div.style.fontSize = "0.85rem";
-                div.innerHTML = `Bon #1042 &bull; 20.07.2026 19:45`;
+                if (option(block, "show_tx_id")) div.innerHTML += previewRow("Bon-Nr:", "#1042");
+                if (option(block, "show_datetime")) div.innerHTML += previewRow("Datum:", "20.07.2026") + previewRow("Zeit:", "19:45 Uhr");
             } else if (block.type === "customer") {
-                div.className = "preview-text";
-                div.style.textAlign = "center";
-                div.innerHTML = `<strong>Kunde: Lena 👧</strong> 💳`;
+                div.innerHTML = previewRow("Kunde:", "Lena 💳");
             } else if (block.type === "items") {
-                div.innerHTML = `
-                    <table class="preview-table">
-                        <tr><td>2x Apfel</td><td style="text-align:right">1,00 €</td></tr>
-                        <tr><td>1x Schokolade</td><td style="text-align:right">0,90 €</td></tr>
-                    </table>
-                    <div class="preview-sep-solid"></div>
-                    <div style="display:flex; justify-content:space-between; font-weight:bold; font-size:1.1rem; margin-top:0.4rem;">
-                        <span>GESAMTSUMME:</span>
-                        <span>1,90 €</span>
-                    </div>
-                `;
+                div.innerHTML = previewRow("2x Apfel", `1,00 ${currency}`) + previewRow("1x Schokolade", `0,90 ${currency}`)
+                    + `<div class="preview-sep"></div><strong>${previewRow(`${esc(option(block, "label") || "SUMME")}:`, `1,90 ${currency}`)}</strong>`;
             } else if (block.type === "signature") {
                 div.style.textAlign = "center";
                 div.style.margin = "0.8rem 0";
                 div.innerHTML = `
-                    <div style="font-size:0.8rem; font-weight:bold;">${esc(block.title || 'UNTERSCHRIFT KUNDE')}</div>
-                    <div style="border-bottom: 2px italic #333; height: 35px; margin: 0.3rem auto; width: 80%; display: flex; align-items: flex-end; justify-content: center; font-style: italic; color: #1e293b;">
-                        ✍️ Lena Signature
+                    <div style="font-size:0.8rem; font-weight:bold;">${esc(option(block, 'title'))}</div>
+                    <div style="height: 35px; margin: 0.3rem auto; width: 80%; display: flex; align-items: flex-end; justify-content: center; font-style: italic; color: #1e293b;">
+                        Lena
                     </div>
                 `;
             } else if (block.type === "qrcode") {
                 div.className = "preview-qr";
-                div.innerHTML = `<img src="${livePreview.dataset.qr}" alt="QR-Code"><div>Scannen für digitalen Bon</div>`;
+                div.innerHTML = `<img src="${livePreview.dataset.qr}" alt="QR-Code"><div>${esc(option(block, "caption"))}</div>`;
             }
 
             livePreview.appendChild(div);
@@ -311,15 +249,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function addReceiptBlockType(type) {
-        if (type === "text") {
-            layoutBlocks.push({ id: "text_" + Date.now(), type: "text", name: "Freitext", enabled: true, align: "center", content: "Vielen Dank!" });
-        } else if (type === "separator") {
-            layoutBlocks.push({ id: "sep_" + Date.now(), type: "separator", name: "Trennlinie", enabled: true, style: "dashed" });
-        } else if (type === "qrcode") {
-            layoutBlocks.push({ id: "qr_" + Date.now(), type: "qrcode", name: "QR-Code", enabled: true, content: "tx_id" });
-        } else if (type === "signature") {
-            layoutBlocks.push({ id: "sig_" + Date.now(), type: "signature", name: "Unterschrift", enabled: true, title: "UNTERSCHRIFT KUNDE" });
-        }
+        const options = BLOCK_TYPES[type].options.map(([key, , , fallback]) => [key, fallback]);
+        layoutBlocks.push({ id: `${type}_${Date.now()}`, type, enabled: true, ...Object.fromEntries(options) });
         saveAndRender();
     }
     document.querySelectorAll("[data-add-block]").forEach((button) => {

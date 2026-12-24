@@ -8,7 +8,7 @@
 <form method="post" enctype="multipart/form-data" class="card">
     {{ f.photo(product.image_path and url_for('static', filename=product.image_path), form.emoji, true) }}
     <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" maxlength="100" required></div>
-    <div class="field"><label for="price">Preis in Euro</label><input id="price" name="price" value="{{ form.price }}" inputmode="decimal" placeholder="1,50" required></div>
+    <div class="field"><label for="price">Preis{% if currency %} in {{ currency }}{% endif %}</label><input id="price" name="price" value="{{ form.price }}" inputmode="decimal" placeholder="1,50" required></div>
     <div class="field"><label for="category_id">Fach</label>
         <select id="category_id" name="category_id">
             {% for category in categories %}<option value="{{ category.id }}"{% if category.id == form.category_id %} selected{% endif %}>{{ category.emoji }} {{ category.name }}{% if not category.is_active %} (ausgeblendet){% endif %}</option>{% endfor %}

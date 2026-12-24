@@ -26,7 +26,7 @@ class HTTPRedirectHandler(BaseHTTPRequestHandler):
         try:
             from app.utils import get_setting
             with app.app_context():
-                ssl_enabled = get_setting("ssl_enabled", "false") == "true"
+                ssl_enabled = get_setting("ssl_enabled") == "true"
         except Exception:
             ssl_enabled = True
 

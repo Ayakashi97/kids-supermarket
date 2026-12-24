@@ -2,24 +2,24 @@
 import logging
 from datetime import datetime, timezone
 
+from flask import has_request_context, request
+
+from app.settings import get_setting
+
 logger = logging.getLogger(__name__)
 
 
-def get_setting(key: str, default_val: str) -> str:
-    """Fetch a setting value from DB, with fallback to default."""
-    try:
-        from app.models import Setting
-        setting = Setting.query.get(key)
-        if setting and setting.value is not None:
-            return setting.value
-    except Exception as e:
-        logger.debug("Could not read setting %s from DB: %s", key, e)
-    return default_val
-
-
 def format_cents(cents: int) -> str:
-    """Format integer cents as German currency string, e.g. 150 -> '1,50 €'."""
-    return f"{cents / 100:.2f}".replace(".", ",") + " €"
+    """Integer cents as German price with the currency from the settings, e.g. 150 -> '1,50 €'."""
+    return f"{cents / 100:.2f} {get_setting('currency')}".replace(".", ",", 1).strip()
+
+
+def server_url() -> str:
+    """Address for links and QR codes: from the settings, otherwise the one this request came in on."""
+    base_url = get_setting("base_url").rstrip("/")
+    if base_url:
+        return base_url
+    return request.host_url.rstrip("/") if has_request_context() else "http://supermarket.local"
 
 
 def image_url(image_path: str):

@@ -16,7 +16,7 @@
 {% for category, products in shelves %}
 <section class="shelf{% if not category.is_active %} off{% endif %}" id="c{{ category.id }}" style="--c: {{ category.color }}">
     <header>
-        <h2><span aria-hidden="true">{{ category.emoji }}</span> {{ category.name }}</h2>
+        <h2>{% if category.image_path %}<img src="{{ url_for('static', filename=category.image_path) }}" alt="">{% else %}<span aria-hidden="true">{{ category.emoji }}</span>{% endif %} {{ category.name }}</h2>
         {% if not category.is_active %}<em>ausgeblendet</em>{% endif %}
         {% if sorting %}
         {{ arrow(url_for('admin.move_category', cat_id=category.id, direction='up'), 'up', category.name ~ ' nach oben') }}

@@ -6,7 +6,7 @@ from pathlib import Path
 from flask import current_app
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-from app.models import Card, Product
+from app.models import Card, Category, Product
 
 logger = logging.getLogger(__name__)
 
@@ -42,7 +42,7 @@ def delete_image(image_path: str):
     """Delete a photo file after its row was changed. Files from version 1 may be shared by several rows."""
     if not image_path:
         return
-    if Product.query.filter_by(image_path=image_path).first() or Card.query.filter_by(image_path=image_path).first():
+    if any(model.query.filter_by(image_path=image_path).first() for model in (Product, Card, Category)):
         return
     try:
         _file(image_path).unlink(missing_ok=True)

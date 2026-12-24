@@ -5,9 +5,10 @@
 
 {% block admin_content %}
 <h1>{{ 'Fach bearbeiten' if category.id else 'Neues Fach' }}</h1>
-<form method="post" class="card">
+<form method="post" enctype="multipart/form-data" class="card">
+    {{ f.photo(category.image_path and url_for('static', filename=category.image_path), form.emoji, true) }}
     <div class="field"><label for="name">Name</label><input id="name" name="name" value="{{ form.name }}" maxlength="50" required></div>
-    {{ f.emoji(form.emoji, emojis, 'Bild:') }}
+    {{ f.emoji(form.emoji, emojis, 'Bild ohne Foto:') }}
     {{ f.colors('color', 'Farbe', form.color, palette) }}
     {{ f.active('An der Kasse zeigen', form.is_active) }}
     {{ f.save(url_for('admin.products')) }}

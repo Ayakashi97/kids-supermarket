@@ -10,12 +10,12 @@ from sqlalchemy import func
 
 from app.config import Config
 from app.db import db
-from app.models import Product, Card, Transaction, TransactionItem, Setting, Category
-from app.seed import DEFAULT_RECEIPT_LAYOUT, PALETTE, SHOP_COLOR
+from app.models import Product, Card, Transaction, TransactionItem, Category
 from app.services.images import delete_image, save_image
 from app.services.qr_generator import generate_qr_code_base64
 from app.services.socket_events import broadcast_state, find_card_by_uid, find_product_by_nfc_uid, socketio
-from app.utils import format_cents, get_setting
+from app.settings import CHOICES, DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE, SHOP_COLOR, TEXTS, get_setting, is_color, set_setting
+from app.utils import format_cents, server_url
 
 logger = logging.getLogger(__name__)
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
@@ -39,7 +39,7 @@ def require_login():
 
 @admin_bp.context_processor
 def shop_look():
-    return {"shop_name": get_setting("shop_name", Config.SHOP_NAME), "shop_color": get_setting("shop_color", SHOP_COLOR)}
+    return {key: get_setting(key) for key in ("shop_name", "shop_color", "currency")}
 
 
 @admin_bp.after_request
@@ -49,15 +49,6 @@ def notify_screens(response):
         socketio.emit("catalog_changed")
         broadcast_state()
     return response
-
-
-def set_setting(key: str, val: str):
-    setting = db.session.get(Setting, key)
-    if not setting:
-        db.session.add(Setting(key=key, value=val))
-    else:
-        setting.value = val
-    db.session.commit()
 
 
 def parse_price(text: str):
@@ -101,7 +92,7 @@ def move(rows: list, row, direction: str):
 
 @admin_bp.route("/login", methods=["GET", "POST"])
 def login():
-    current_pin = get_setting("admin_pin", Config.ADMIN_PIN)
+    current_pin = get_setting("admin_pin")
     if request.method == "POST":
         if request.form.get("pin", "") == current_pin:
             session["admin_logged_in"] = True
@@ -235,6 +226,7 @@ def edit_category(cat_id=None):
         count = Category.query.count()
         category = Category(name="", emoji="📦", is_active=True, sort_order=count, color=PALETTE[count % len(PALETTE)])
     form = {"name": category.name, "emoji": category.emoji or "📦", "color": category.color or PALETTE[0], "is_active": category.is_active}
+    error = old_photo = None
 
     if request.method == "POST":
         form = {
@@ -245,20 +237,27 @@ def edit_category(cat_id=None):
         }
         same_name = Category.query.filter_by(name=form["name"]).first()
         if not form["name"]:
-            flash("Bitte einen Namen eingeben.", "danger")
+            error = "Bitte einen Namen eingeben."
         elif same_name and same_name is not category:
-            flash(f"Das Fach „{form['name']}“ gibt es schon.", "danger")
-        elif form["color"] not in PALETTE:
-            flash("Bitte eine Farbe auswählen.", "danger")
+            error = f"Das Fach „{form['name']}“ gibt es schon."
+        elif not is_color(form["color"]):
+            error = "Bitte eine Farbe auswählen."
         else:
+            try:
+                old_photo = apply_photo(category, "categories")
+            except ValueError as e:
+                error = str(e)
+        if not error:
             if cat_id and form["name"] != category.name:
                 Product.query.filter_by(category=category.name).update({"category": form["name"]})
             for key, value in form.items():
                 setattr(category, key, value)
             db.session.add(category)
             db.session.commit()
+            delete_image(old_photo)
             flash(f"Fach „{category.name}“ gespeichert", "success")
             return redirect(url_for("admin.products", _anchor=f"c{category.id}"))
+        flash(error, "danger")
 
     product_count = len(products_of(category)) if cat_id else 0
     return render_template("admin/edit_category.html", category=category, form=form, palette=PALETTE, emojis=EMOJIS, product_count=product_count)
@@ -276,8 +275,10 @@ def delete_category(cat_id):
     if products_of(category):
         flash(f"In „{category.name}“ liegen noch Produkte. Bitte zuerst verschieben oder löschen.", "danger")
         return redirect(url_for("admin.edit_category", cat_id=cat_id))
+    photo = category.image_path
     db.session.delete(category)
     db.session.commit()
+    delete_image(photo)
     flash(f"Fach „{category.name}“ gelöscht", "success")
     return redirect(url_for("admin.products"))
 
@@ -329,7 +330,7 @@ def edit_card(card_id=None):
         db.session.rollback()
         flash(error, "danger")
 
-    return render_template("admin/edit_card.html", card=card, form=form, pin_mode=get_setting("pin_mode", "disabled"))
+    return render_template("admin/edit_card.html", card=card, form=form, pin_mode=get_setting("pin_mode"))
 
 
 @admin_bp.route("/cards/delete/<int:card_id>", methods=["POST"])
@@ -432,42 +433,6 @@ def get_cert_details(cert_path):
         return {"error": str(e)}
 
 
-ON_OFF = ("true", "false")
-CHOICES = {
-    "show_names": ON_OFF,
-    "show_prices": ON_OFF,
-    "nfc_mode": ("web_nfc", "touchscreen_simulation", "direct"),
-    "pin_mode": ("disabled", "any_4_digits", "exact_match", "signature"),
-    "scanner_mode": ("enabled", "disabled"),
-    "screen_timeout": ("15", "30", "60", "120", "300", "0"),
-    "printer_enabled": ON_OFF,
-    "print_mode": ("ask_cashier", "always", "never"),
-    "paper_width": ("58mm", "80mm"),
-    "dev_mode": ON_OFF,
-    "shop_color": [SHOP_COLOR, *PALETTE],
-}
-
-
-def is_layout(text: str) -> bool:
-    try:
-        layout = json.loads(text)
-    except ValueError:
-        return False
-    return isinstance(layout, list) and all(isinstance(block, dict) for block in layout)
-
-
-# key: (is valid?, message if not)
-TEXTS = {
-    "shop_name": (lambda v: 0 < len(v) <= 60, "Bitte einen Namen für den Laden eingeben."),
-    # The login pad only has digits and takes up to 8
-    "admin_pin": (lambda v: re.fullmatch(r"\d{4,8}", v), "Die Eltern-PIN braucht 4 bis 8 Ziffern."),
-    "max_prints_per_hour": (lambda v: v.isdecimal() and 1 <= int(v) <= 500, "Bitte 1 bis 500 Bons pro Stunde angeben."),
-    "printer_device": (lambda v: v.startswith("/"), "Der Drucker-Pfad muss mit / beginnen."),
-    "receipt_layout_json": (is_layout, "Das Bon-Layout ist ungültig."),
-    "base_url": (lambda v: True, ""),
-}
-
-
 @admin_bp.route("/settings", methods=["GET", "POST"])
 def settings():
     if request.method == "POST":
@@ -482,7 +447,7 @@ def settings():
                     set_setting(key, value)
                 else:
                     flash(message, "danger")
-        current_app.config["DEV_MODE"] = get_setting("dev_mode", "false") == "true"
+        current_app.config["DEV_MODE"] = get_setting("dev_mode") == "true"
 
         cert_file = request.files.get("ssl_cert_file")
         key_file = request.files.get("ssl_key_file")
@@ -507,6 +472,8 @@ def settings():
                 from cryptography.hazmat.primitives import serialization
 
                 cert_obj = x509.load_pem_x509_certificate(cert_data, default_backend())
+                if ca_data:
+                    x509.load_pem_x509_certificates(ca_data)
                 key_obj = serialization.load_pem_private_key(key_data, password=None, backend=default_backend())
 
                 cert_pub = cert_obj.public_key().public_bytes(
@@ -531,28 +498,21 @@ def settings():
             key_path = os.path.join(ssl_dir, "key.pem")
 
             with open(cert_path, "wb") as f:
-                f.write(cert_data)
+                f.write(cert_data + (b"\n" + ca_data if ca_data else b""))  # the server sends the whole chain
             with open(key_path, "wb") as f:
                 f.write(key_data)
 
             set_setting("ssl_cert_path", cert_path)
             set_setting("ssl_key_path", key_path)
 
-            if ca_data:
-                ca_path = os.path.join(ssl_dir, "ca.pem")
-                with open(ca_path, "wb") as f:
-                    f.write(ca_data)
-                set_setting("ssl_ca_path", ca_path)
+            flash("Zertifikate erfolgreich hochgeladen und validiert! 🔐", "success")
 
-            if cert_uploaded:
-                flash("Zertifikate erfolgreich hochgeladen und validiert! 🔐", "success")
-                flash("HTTPS wurde erfolgreich aktiviert. Bitte den Container neu starten, damit die Änderungen wirksam werden!", "popup")
-
-        if "ssl_enabled" in request.form:
-            ssl_enabled = request.form.get("ssl_enabled", "false")
+        if cert_uploaded or "ssl_enabled" in request.form:
+            # Uploading a certificate means wanting HTTPS, even if the switch still says HTTP
+            ssl_enabled = "true" if cert_uploaded else request.form["ssl_enabled"]
             if ssl_enabled == "true":
-                cert_path_setting = get_setting("ssl_cert_path", "")
-                key_path_setting = get_setting("ssl_key_path", "")
+                cert_path_setting = get_setting("ssl_cert_path")
+                key_path_setting = get_setting("ssl_key_path")
                 if not cert_path_setting or not key_path_setting or not os.path.exists(cert_path_setting) or not os.path.exists(key_path_setting):
                     flash("HTTPS kann nicht aktiviert werden, da noch keine gültigen Zertifikatsdateien hochgeladen wurden!", "danger")
                     ssl_enabled = "false"
@@ -561,8 +521,7 @@ def settings():
                         import ssl
                         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
                         ctx.load_cert_chain(certfile=cert_path_setting, keyfile=key_path_setting)
-                        if not cert_uploaded:
-                            flash("HTTPS wurde erfolgreich aktiviert. Bitte den Container neu starten, damit die Änderungen wirksam werden!", "popup")
+                        flash("HTTPS wurde erfolgreich aktiviert. Bitte den Container neu starten, damit die Änderungen wirksam werden!", "popup")
                     except Exception as ssl_err:
                         flash(f"Fehler beim Laden des Zertifikat-Paares ({ssl_err})! HTTPS bleibt deaktiviert.", "danger")
                         ssl_enabled = "false"
@@ -570,13 +529,13 @@ def settings():
             set_setting("ssl_enabled", ssl_enabled)
 
         # Auto-fill base_url if empty and cert exists
-        ssl_cert_path = get_setting("ssl_cert_path", "")
+        ssl_cert_path = get_setting("ssl_cert_path")
         cert_info = get_cert_details(ssl_cert_path) if ssl_cert_path else None
-        current_base_url = get_setting("base_url", "")
+        current_base_url = get_setting("base_url")
 
         if cert_info and ("base_url" in request.form or "ssl_enabled" in request.form or cert_uploaded):
             if not current_base_url and cert_info.get("common_name"):
-                scheme = "https" if get_setting("ssl_enabled", "false") == "true" else "http"
+                scheme = "https" if get_setting("ssl_enabled") == "true" else "http"
                 auto_url = f"{scheme}://{cert_info['common_name']}"
                 set_setting("base_url", auto_url)
 
@@ -587,21 +546,14 @@ def settings():
         section = request.form.get("section", "")
         return redirect(url_for("admin.settings", open=section, _anchor=section))
 
-    ssl_cert_path = get_setting("ssl_cert_path", "")
-    base_url = get_setting("base_url", "")
-    defaults = {
-        "shop_name": Config.SHOP_NAME, "shop_color": SHOP_COLOR, "show_names": "false", "show_prices": "true",
-        "admin_pin": Config.ADMIN_PIN, "nfc_mode": "web_nfc", "pin_mode": "disabled", "scanner_mode": "disabled",
-        "screen_timeout": "30", "printer_enabled": "false", "print_mode": "ask_cashier", "max_prints_per_hour": "20",
-        "printer_device": Config.PRINTER_DEVICE, "paper_width": "58mm", "base_url": "", "ssl_enabled": "false",
-        "receipt_layout_json": json.dumps(DEFAULT_RECEIPT_LAYOUT), "dev_mode": "false",
-    }
+    ssl_cert_path = get_setting("ssl_cert_path")
     return render_template(
         "admin/settings.html",
-        settings={key: get_setting(key, default) for key, default in defaults.items()},
+        settings={key: get_setting(key) for key in DEFAULTS},
         colors=[SHOP_COLOR, *PALETTE],
         cert_info=get_cert_details(ssl_cert_path) if ssl_cert_path else None,
-        sample_qr=generate_qr_code_base64(f"{base_url or request.host_url.rstrip('/')}/receipt/1042"),
+        default_layout=DEFAULT_RECEIPT_LAYOUT,
+        sample_qr=generate_qr_code_base64(f"{server_url()}/receipt/preview"),
         open_section=request.args.get("open", ""),
     )
 
@@ -617,10 +569,9 @@ def delete_cert():
         set_setting("ssl_enabled", "false")
         set_setting("ssl_cert_path", "")
         set_setting("ssl_key_path", "")
-        set_setting("ssl_ca_path", "")
 
         # Revert base_url from https:// to http://
-        base_url = get_setting("base_url", "")
+        base_url = get_setting("base_url")
         if base_url:
             if base_url.startswith("https://"):
                 base_url = "http://" + base_url[8:]

@@ -14,6 +14,9 @@ services:
     # devices:
     #   - "/dev/usb/lp0:/dev/usb/lp0"
     environment:
+      # HTTP_PORT and HTTPS_PORT from .env only change the ports outside of the container
+      HTTP_PORT: 80
+      HTTPS_PORT: 443
       # Receipts and statistics use local time
       TZ: ${TZ:-Europe/Berlin}
     env_file:

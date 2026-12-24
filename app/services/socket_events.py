@@ -6,12 +6,13 @@ phone waking up mid-payment always shows the right thing.
 """
 import logging
 from datetime import datetime, timezone
-from flask import request
+from flask import current_app, request
 from flask_socketio import SocketIO, emit
 from app.db import db
 from app.models import Card, Product, Transaction, TransactionItem
 from app.services.printer import print_receipt
-from app.utils import format_cents, get_setting, image_url
+from app.settings import get_setting
+from app.utils import format_cents, image_url
 
 logger = logging.getLogger(__name__)
 socketio = SocketIO()
@@ -76,9 +77,14 @@ def current_state() -> dict:
     mode = server_state["mode"]
     state = {
         "mode": mode,
-        "nfc_mode": get_setting("nfc_mode", "web_nfc"),
-        "scanner_mode": get_setting("scanner_mode", "disabled"),
-        "screen_timeout": get_setting("screen_timeout", "30"),
+        "nfc_mode": get_setting("nfc_mode"),
+        "scanner_mode": get_setting("scanner_mode"),
+        "screen_timeout": get_setting("screen_timeout"),
+        "success_seconds": int(get_setting("success_seconds")),
+        "sound": get_setting("sound"),
+        "awake_minutes": int(get_setting("awake_minutes")),
+        "shop_color": get_setting("shop_color"),
+        "simulator": current_app.config["DEV_MODE"],
         "registration_target": server_state["registration_target"],
         "total_formatted": format_cents(cart_total(server_state["pending_cart"])),
     }
@@ -149,10 +155,10 @@ def process_completed_payment(card, cart: list, signature_data: str = None):
         "card_name": card.name if card else None,
         "card_image_url": image_url(card.image_path) if card else None,
         "signature_data": signature_data,
-        "can_print": get_setting("printer_enabled", "false") == "true"
-                     and get_setting("print_mode", "ask_cashier") == "ask_cashier",
+        "can_print": get_setting("printer_enabled") == "true"
+                     and get_setting("print_mode") == "ask_cashier",
     })
-    if get_setting("print_mode", "ask_cashier") == "always":
+    if get_setting("print_mode") == "always":
         print_receipt(transaction.to_dict())
 
 
@@ -169,7 +175,7 @@ def pay_with_card(card: Card) -> str:
         return _reject("Karte ist ausgeschaltet")
 
     cart = server_state["pending_cart"]
-    pin_mode = get_setting("pin_mode", "disabled")
+    pin_mode = get_setting("pin_mode")
     if pin_mode == "signature":
         set_state("waiting_for_signature", pending_cart=cart, pending_card_id=card.id)
         return "needs_signature"
@@ -196,7 +202,7 @@ def handle_tap(uid: str) -> str:
     if mode == "waiting_for_payment":
         return pay_with_card(find_card_by_uid(uid))
 
-    if mode == "idle" and get_setting("scanner_mode", "disabled") == "enabled":
+    if mode == "idle" and get_setting("scanner_mode") == "enabled":
         product = find_product_by_nfc_uid(uid)
         if product:
             socketio.emit("product_scanned", product.to_dict())
@@ -239,7 +245,7 @@ def register_socket_events(socket_io: SocketIO):
         if not cart:
             emit("payment_error", {"message": "Das Band ist leer!"})
             return
-        if get_setting("nfc_mode", "web_nfc") == "direct":
+        if get_setting("nfc_mode") == "direct":
             process_completed_payment(None, cart)
             return
         set_state("waiting_for_payment", pending_cart=cart)
@@ -272,7 +278,7 @@ def register_socket_events(socket_io: SocketIO):
         if len(pin) != 4 or not pin.isdigit():
             socketio.emit("pin_error", {"message": "Bitte 4 Zahlen eingeben!"})
             return
-        if get_setting("pin_mode", "disabled") == "exact_match" and pin != (card.pin or "1234"):
+        if get_setting("pin_mode") == "exact_match" and pin != (card.pin or "1234"):
             socketio.emit("pin_error", {"message": "Falsche Geheimzahl!"})
             return
         process_completed_payment(card, server_state["pending_cart"])
