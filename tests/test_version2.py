@@ -29,7 +29,7 @@ class Version2Test(unittest.TestCase):
 
     def start_app(self, uri):
         config = type("TestConfig", (Config,), {
-            "TESTING": True, "SQLALCHEMY_DATABASE_URI": uri, "UPLOAD_FOLDER": self.uploads,
+            "TESTING": True, "SECRET_KEY": "test", "SQLALCHEMY_DATABASE_URI": uri, "UPLOAD_FOLDER": self.uploads,
         })
         self.app = create_app(config)
         self.context = self.app.app_context()

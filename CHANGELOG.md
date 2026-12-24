@@ -12,7 +12,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Neue Kasse**: Regalböden mit Preisschildern, farbige Fächer und ein Kassenband, auf dem immer alles zu sehen ist. Bedienbar ohne Lesen.
 - **Fotos ohne Hintergrund**: Der Hintergrund wird beim Hochladen im Browser entfernt, mit Vorschau und Regler. Fotos werden geprüft, gedreht und verkleinert.
 - **Neuer Eltern-Bereich** fürs Handy: Fächer und Produkte auf einer Seite, Farben, Sortieren, Fotos entfernen, Preise und Namen am Regal ein- und ausblenden.
-- **Ruhigere Bestätigung**: runder grüner Haken statt eines ganzen grünen Bildschirms.
+- **Ruhigere Meldungen**: runder grüner Haken und Karte mit rotem Kreuz statt ganzer grüner und roter Bildschirme.
+- **Sicherere Anmeldung**: Die App erzeugt ihren Schlüssel selbst, der alte Platzhalter war öffentlich. Nach fünf falschen PINs ist eine Minute Pause.
 - **Änderungen sofort sichtbar**: Kasse und Terminal übernehmen Änderungen der Eltern ohne Neuladen.
 - **Mehr Einstellungen**: Währung, Produkte auf einmal, Töne, wie lange der Bildschirm anbleibt und wie lange der grüne Haken bleibt. Fächer dürfen ein Foto und jede Farbe haben, auch die Markise.
 - **Kassenbon**: Jeder Block lässt sich mehrfach einfügen und hat eigene Optionen.
@@ -26,6 +27,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Die Datenbank wird beim ersten Start automatisch ergänzt. Version 1 kann sie danach weiter benutzen.
 - Der Modus „Hardware“ hatte nie eine Funktion und wird zu „Karte ans Handy halten“.
 - `DEV_MODE` ist ohne Angabe aus. Der Flask-Debugger hängt jetzt an `FLASK_DEBUG`.
+- Die Paketversionen sind festgelegt, damit ein Neubau nichts Ungetestetes holt.
 - Übersicht und Einkäufe sind eine Seite. Löschen geht nur noch über Formulare statt über Links.
 
 ### 🐛 Behoben

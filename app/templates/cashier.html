@@ -38,7 +38,7 @@
         </svg>
     </div>
     <div class="view" data-view="error" aria-label="Das hat nicht geklappt">
-        <svg class="shake" viewBox="0 0 120 90"><g class="card"><rect x="26" y="20" width="68" height="48" rx="6"/><path d="M26 34h68M50 44l20 16M70 44l-20 16"/></g></svg>
+        <svg class="shake" viewBox="0 0 120 90"><g class="card"><rect x="26" y="20" width="68" height="48" rx="6"/><path d="M26 34h68"/><path class="cross" d="M50 42l20 16M70 42l-20 16"/></g></svg>
     </div>
     <div class="view" data-view="success" aria-label="Bezahlt">
         <img id="customerPhoto" alt="" hidden>
@@ -57,5 +57,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/cashier.js') }}?v=2.1.1"></script>
+<script src="{{ url_for('static', filename='js/cashier.js') }}?v=2.1.2"></script>
 {% endblock %}

@@ -48,7 +48,7 @@ Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblä
 
 | Warten auf die Karte | Bezahlt | Das hat nicht geklappt |
 |---|---|---|
-| ![Karte bewegt sich zum Handy](images/kasse-karte.webp) | ![Grüner Haken mit Unterschrift](images/kasse-bezahlt.webp) | ![Karte mit Kreuz auf rotem Grund](images/kasse-fehler.webp) |
+| ![Karte bewegt sich zum Handy](images/kasse-karte.webp) | ![Grüner Haken mit Unterschrift](images/kasse-bezahlt.webp) | ![Karte mit rotem Kreuz](images/kasse-fehler.webp) |
 | Das rote Kreuz bricht ab, die Ware bleibt auf dem Band. | Schließt von selbst oder beim Antippen. Das Band ist dann leer. | Zum Beispiel eine unbekannte Karte. Danach geht es von allein weiter. |
 
 ---
@@ -98,7 +98,9 @@ Bei „Karte ans Handy halten“ zeigen Handys ohne NFC, auch iPhones, von selbs
 
 Es gibt vier Seiten: **Produkte**, **Karten**, **Einkäufe** und **Einstellungen**. Was du speicherst, sehen Kasse und Terminal sofort. **Abmelden** steht ganz unten in den Einstellungen.
 
-> Die PIN hält Kinder ab, keine Angreifer: Falsche Versuche werden nicht begrenzt. Der Server gehört nur ins eigene WLAN, nicht ins Internet.
+Nach fünf falschen PINs ist die Anmeldung für alle eine Minute gesperrt.
+
+> Der Server gehört nur ins eigene WLAN, nicht ins Internet.
 
 ---
 
@@ -390,7 +392,7 @@ Zwei Dinge gehören zusammen:
 
 | Was | Wo |
 |---|---|
-| Datenbank und Zertifikate | Docker-Volume `db_data`, im Container `/app_root/app/data` |
+| Datenbank, Zertifikate und Anmelde-Schlüssel | Docker-Volume `db_data`, im Container `/app_root/app/data` |
 | Fotos | Ordner `app/static/images` im Projekt |
 
 **Sichern**, im Projektordner:
@@ -411,7 +413,7 @@ cp -R app/static/images sicherung/
 docker compose start
 ```
 
-Für jede weitere Sicherung einen neuen Namen nehmen, zum Beispiel `sicherung-2`. Die Sicherung enthält auch den privaten Schlüssel, also nicht weitergeben.
+Für jede weitere Sicherung einen neuen Namen nehmen, zum Beispiel `sicherung-2`. Die Sicherung enthält auch private Schlüssel, also nicht weitergeben.
 
 **Wiederherstellen.** Das ersetzt den aktuellen Stand. Fehlen beim Kopieren der Fotos Rechte, `sudo` davorsetzen:
 
@@ -468,7 +470,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 
 | Wert | Voreingestellt | Bedeutung |
 |---|---|---|
-| `FLASK_SECRET_KEY` | bekannter Platzhalter | schützt die Anmeldung. **Bitte ändern**, zum Beispiel auf die Ausgabe von `openssl rand -hex 32` |
+| `FLASK_SECRET_KEY` | wird beim ersten Start erzeugt | schützt die Anmeldung. Du musst nichts eintragen |
 | `HTTP_PORT` | `80` | Port nach außen |
 | `HTTPS_PORT` | `443` | Port nach außen. Die Weiterleitung von HTTP auf HTTPS geht nur mit `443` |
 | `TZ` | `Europe/Berlin` | Zeitzone für Bons und Statistik |
@@ -477,7 +479,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 
 `SHOP_NAME`, `ADMIN_PIN`, `PRINTER_DEVICE` und `DEV_MODE` gelten nur beim allerersten Start. Danach zählt der Eltern-Bereich.
 
-**Fest eingebaut** sind technische Grenzen: 99 Stück je Produkt, 16 MB je Foto, 800 Pixel Bildgröße, 50 Bons in der Liste.
+**Fest eingebaut** sind technische Grenzen: fünf PIN-Versuche, 99 Stück je Produkt, 16 MB je Foto, 800 Pixel Bildgröße, 50 Bons in der Liste.
 
 ---
 
@@ -488,7 +490,8 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | Kasse oder Terminal zeigt ein Verbindungssymbol | Server oder WLAN ist weg. Die Seite verbindet sich von selbst wieder. |
 | Terminal zeigt Karten zum Antippen statt „halten“ | Adresse muss mit `https://` beginnen, Handy muss Android mit Chrome und eingeschaltetem NFC sein. **NFC einschalten** antippen. |
 | „NFC einschalten“ kommt immer wieder | In den Chrome-Einstellungen der Seite NFC erlauben. |
-| Rotes Bild beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
+| „Zu oft falsch“ beim Anmelden | Eine Minute warten. Ein Neustart hebt die Sperre auch auf. |
+| Karte mit rotem Kreuz beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
 | „Noch keine Karten“ am Terminal | Im Eltern-Bereich unter **Karten** eine anlegen. |
 | Fach fehlt an der Kasse | Es ist leer, alle Produkte sind ausgeblendet oder „An der Kasse zeigen“ ist aus. |
 | Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |

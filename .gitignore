@@ -18,6 +18,7 @@ tests/__pycache__/
 *.db
 *.sqlite3
 app/data/*.db
+app/data/secret_key
 
 # Environment variables
 .env

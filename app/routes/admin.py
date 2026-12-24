@@ -2,6 +2,7 @@ import json
 import logging
 import os
 import re
+import time
 from datetime import date, datetime, timezone
 from decimal import Decimal, InvalidOperation
 
@@ -29,6 +30,11 @@ EMOJIS = (
 ).split()
 
 RECENT_PURCHASES = 50
+
+MAX_WRONG_PINS = 5
+LOCK_SECONDS = 60
+# Counted for all devices together: behind Docker they can share one address
+wrong_pins = {"count": 0, "locked_until": 0.0}
 
 
 @admin_bp.before_request
@@ -94,10 +100,19 @@ def move(rows: list, row, direction: str):
 def login():
     current_pin = get_setting("admin_pin")
     if request.method == "POST":
-        if request.form.get("pin", "") == current_pin:
+        if time.monotonic() < wrong_pins["locked_until"]:
+            flash("Zu oft falsch. Bitte eine Minute warten.", "danger")
+        elif request.form.get("pin", "") == current_pin:
+            wrong_pins["count"] = 0
             session["admin_logged_in"] = True
             return redirect(url_for("admin.products"))
-        flash("Falsche PIN", "danger")
+        else:
+            wrong_pins["count"] += 1
+            if wrong_pins["count"] >= MAX_WRONG_PINS:
+                wrong_pins.update(count=0, locked_until=time.monotonic() + LOCK_SECONDS)
+                flash("Zu oft falsch. Bitte eine Minute warten.", "danger")
+            else:
+                flash("Falsche PIN", "danger")
     return render_template("admin/login.html", show_default_pin=current_pin == "1234")
 
 

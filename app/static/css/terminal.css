@@ -9,8 +9,8 @@
 #views[data-view=pin] [data-view=pin], #views[data-view=signature] [data-view=signature], #views[data-view=success] [data-view=success],
 #views[data-view=error] [data-view=error] { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
 #views .view > svg { width: min(60vw, 280px); }
-#views .hold, #views .shake { width: min(92vw, 460px); }
-#views[data-view=error] { background: #d8322f; }
+#views .hold { width: min(92vw, 460px); }
+#views .view > .shake { width: min(80vw, 330px); }
 #views .view > .check { width: 120px; padding: 26px; border-radius: 50%; background: #23a14b; stroke-width: 3; }
 [data-view=idle] > svg { color: #8d9aa2; }
 #nfcButton { padding: 18px 28px; border-radius: 16px; background: #ffd23f; color: #22282c; font-size: 20px; font-weight: 700; }

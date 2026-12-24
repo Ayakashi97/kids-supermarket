@@ -8,7 +8,7 @@
 {% block icon %}{{ url_for('static', filename='images/icon-terminal-192.png') }}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}?v=2.1.1">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}?v=2.1.2">
 {% endblock %}
 
 {% block content %}
@@ -65,7 +65,7 @@
     </section>
 
     <section class="view" data-view="error" aria-label="Das hat nicht geklappt">
-        <svg class="shake" viewBox="0 0 120 90"><g class="card"><rect x="26" y="20" width="68" height="48" rx="6"/><path d="M26 34h68M50 44l20 16M70 44l-20 16"/></g></svg>
+        <svg class="shake" viewBox="0 0 120 90"><g class="card"><rect x="26" y="20" width="68" height="48" rx="6"/><path d="M26 34h68"/><path class="cross" d="M50 42l20 16M70 42l-20 16"/></g></svg>
     </section>
 </main>
 
@@ -75,5 +75,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/terminal.js') }}?v=2.1.1"></script>
+<script src="{{ url_for('static', filename='js/terminal.js') }}?v=2.1.2"></script>
 {% endblock %}

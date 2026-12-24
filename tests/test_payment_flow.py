@@ -12,6 +12,7 @@ from app.services.socket_events import socketio, server_state
 class TestConfig(Config):
     # Must be set before create_app(): it creates/migrates tables on startup and tearDown drops them
     TESTING = True
+    SECRET_KEY = "test"
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
 
 

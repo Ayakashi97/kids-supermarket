@@ -87,7 +87,7 @@ cd kids-supermarket
 # Version 2, solange sie noch nicht in main liegt
 git switch version-2
 
-# .env anlegen (muss da sein) und darin FLASK_SECRET_KEY ändern
+# .env anlegen (muss da sein, ändern musst du nichts)
 cp .env.example .env
 
 # Starten
@@ -223,7 +223,7 @@ Alle Werte in der `.env`-Datei (aus `.env.example` kopieren):
 |---|---|---|
 | `HTTP_PORT` | `80` | HTTP-Port des Servers |
 | `HTTPS_PORT` | `443` | HTTPS-Port (nur wenn Zertifikat vorhanden) |
-| `FLASK_SECRET_KEY` | öffentlich bekannter Platzhalter | Session-Schlüssel — **unbedingt ändern**, sonst lässt sich die Anmeldung im Eltern-Bereich fälschen |
+| `FLASK_SECRET_KEY` | wird beim ersten Start erzeugt | Schlüssel für die Anmeldung im Eltern-Bereich, liegt in `app/data/secret_key` |
 | `ADMIN_PIN` | `1234` | Standard-Admin-PIN (überschreibbar im Admin-Panel) |
 | `SHOP_NAME` | `Kinder-Supermarkt` | Shop-Name (überschreibbar im Admin-Panel) |
 | `PRINTER_DEVICE` | `/dev/usb/lp0` | USB-Pfad des Thermodruckers |

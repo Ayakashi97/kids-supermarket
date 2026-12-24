@@ -88,7 +88,7 @@ git clone https://github.com/Ayakashi97/kids-supermarket.git
 cd kids-supermarket
 git switch version-2   # solange Version 2 noch nicht in main liegt
 
-# 2. Umgebungsdatei erstellen und FLASK_SECRET_KEY darin ändern
+# 2. Umgebungsdatei erstellen
 cp .env.example .env
 
 # 3. Docker Container starten

@@ -2,7 +2,7 @@ import os
 import logging
 from pathlib import Path
 from flask import Flask
-from app.config import Config
+from app.config import PUBLIC_SECRET_KEY, Config, load_secret_key
 from app.db import db
 from app.seed import seed_default_products, seed_settings_from_env, upgrade_data
 from app.services.socket_events import socketio, register_socket_events
@@ -26,6 +26,8 @@ def create_app(config_class=Config):
     # Ensure required directories exist
     data_dir = os.path.join(app.root_path, "data")
     os.makedirs(data_dir, exist_ok=True)
+    if app.config["SECRET_KEY"] in ("", PUBLIC_SECRET_KEY):
+        app.config["SECRET_KEY"] = load_secret_key(Path(data_dir))
     for kind in ("products", "cards", "categories"):
         os.makedirs(os.path.join(app.config["UPLOAD_FOLDER"], kind), exist_ok=True)
 
