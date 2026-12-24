@@ -411,7 +411,7 @@ cp -R app/static/images sicherung/
 docker compose start
 ```
 
-Für jede weitere Sicherung einen neuen Ordnernamen nehmen. Die Sicherung enthält auch den privaten Schlüssel, also nicht weitergeben.
+Für jede weitere Sicherung einen neuen Namen nehmen, zum Beispiel `sicherung-2`. Die Sicherung enthält auch den privaten Schlüssel, also nicht weitergeben.
 
 **Wiederherstellen.** Das ersetzt den aktuellen Stand. Fehlen beim Kopieren der Fotos Rechte, `sudo` davorsetzen:
 
@@ -442,6 +442,14 @@ Vorher [sichern](#sichern-und-wiederherstellen), dann:
 ```bash
 git pull
 ```
+
+> **Version 2 liegt noch nicht in `main`.** Bis dahin statt `git pull` diesen Befehl nehmen, danach reicht wieder `git pull`:
+>
+> ```bash
+> git fetch && git switch version-2
+> ```
+
+Meldet Git Änderungen an `docker-compose.yml`, zum Beispiel wegen des Druckers: vorher `git stash`, danach `git stash pop`.
 
 ```bash
 docker compose up -d --build

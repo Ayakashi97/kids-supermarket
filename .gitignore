@@ -48,3 +48,6 @@ app/static/images/categories/*
 
 # Uploads of the local test instance
 app/data/test-uploads/
+
+# Backups as described in docs/handbuch.md: database and private key
+sicherung*/

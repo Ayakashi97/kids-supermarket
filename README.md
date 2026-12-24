@@ -86,6 +86,7 @@ Testet Karten, PIN und Terminal ohne NFC. Einschalten unter *Einstellungen → T
 # 1. Repository klonen
 git clone https://github.com/Ayakashi97/kids-supermarket.git
 cd kids-supermarket
+git switch version-2   # solange Version 2 noch nicht in main liegt
 
 # 2. Umgebungsdatei erstellen und FLASK_SECRET_KEY darin ändern
 cp .env.example .env

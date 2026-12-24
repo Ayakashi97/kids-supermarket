@@ -84,6 +84,9 @@ Nach dem Neustart wieder per SSH anmelden:
 git clone https://github.com/Ayakashi97/kids-supermarket.git
 cd kids-supermarket
 
+# Version 2, solange sie noch nicht in main liegt
+git switch version-2
+
 # .env anlegen (muss da sein) und darin FLASK_SECRET_KEY ändern
 cp .env.example .env
 

@@ -7,6 +7,7 @@ import shutil
 import unittest
 from html import unescape
 from pathlib import Path
+from unittest.mock import patch
 
 from app.db import db
 from app.models import Category
@@ -109,6 +110,31 @@ class TestEffects(Version2Test):
                     self.assertEqual(len(line), columns, (width, currency, line))
                 self.assertIn("125,50", text)
                 self.assertIn("Kunde:  Lena\n", text)
+
+    def test_print_mode_and_limit(self):
+        device = self.tmp / "printer"
+        product = self.web.get("/api/catalog").json["shelves"][0]["products"][0]
+        for mode, prints, can_print in (("always", True, False), ("ask_cashier", False, True), ("never", False, False)):
+            device.write_bytes(b"")
+            self.web.post("/admin/settings", data={"printer_enabled": "true", "printer_device": str(device), "print_mode": mode, "nfc_mode": "direct"})
+            till = socketio.test_client(self.app)
+            till.emit("start_payment", {"cart": [{"id": product["id"], "quantity": 1}]})
+            success = next(e["args"][0] for e in till.get_received() if e["name"] == "payment_success")
+            self.assertEqual((device.stat().st_size > 0, success["can_print"]), (prints, can_print), mode)
+        # One receipt was printed above
+        self.web.post("/admin/settings", data={"max_prints_per_hour": "1"})
+        device.write_bytes(b"")
+        self.assertFalse(self.web.post(f"/api/print_receipt/{success['transaction_id']}").json["success"])
+        self.assertEqual(device.stat().st_size, 0)
+
+    def test_server_address_and_paper_width_on_the_receipt(self):
+        self.web.post("/admin/settings", data={"base_url": "http://laden.test/", "paper_width": "80mm"})
+        with patch("app.routes.cashier.generate_qr_code_base64", return_value="") as qr:
+            self.assertIn("width: 80mm", self.web.get("/receipt/preview").get_data(as_text=True))
+        qr.assert_called_once_with("http://laden.test/receipt/preview")
+        with patch("escpos.printer.File.qr") as qr:
+            self.print_test()
+        self.assertEqual(qr.call_args.args[0], "http://laden.test/receipt/7")
 
     def test_certificate_upload_turns_https_on_and_delete_off(self):
         from cryptography import x509
