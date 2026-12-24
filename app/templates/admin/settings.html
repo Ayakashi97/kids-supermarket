@@ -4,10 +4,21 @@
 {% block admin_title %}Einstellungen{% endblock %}
 {% set on_off = [('true', 'An'), ('false', 'Aus')] %}
 
+{% macro open_terminal() %}
+<div class="scan-test">
+    {% if terminal_qr %}{{ terminal_qr }}{% endif %}
+    <div>
+        <strong>Terminal öffnen</strong>
+        {% if terminal_qr %}<p>Zum Bezahlen mit Karte braucht es ein zweites Gerät. Diesen Code mit dem Handy scannen und die Seite offen lassen.</p>
+        <a href="{{ terminal_url }}" target="_blank">{{ terminal_url }}</a>
+        {% else %}<p>Zum Bezahlen mit Karte braucht es ein zweites Gerät. Öffne diese Seite mit der WLAN-Adresse des Servers statt mit „localhost“, dann steht hier ein Code fürs Handy.</p>{% endif %}
+    </div>
+</div>
+{% endmacro %}
+
 {% block admin_content %}
 <h1>Laden</h1>
-<form method="post" class="card" id="shop">
-    <input type="hidden" name="section" value="shop">
+<form data-autosave class="card" id="shop">
     <div class="field"><label for="shop_name">Name</label><input id="shop_name" name="shop_name" value="{{ settings.shop_name }}" maxlength="60" required></div>
     {{ f.colors('shop_color', 'Farbe der Markise', settings.shop_color, colors) }}
     <div class="field"><label for="currency">Währung</label><input id="currency" name="currency" value="{{ settings.currency }}" maxlength="8" placeholder="€, Taler, Muscheln …">
@@ -17,16 +28,16 @@
     {{ f.choice('products_per_page', 'Produkte auf einmal', settings.products_per_page, [('4', 'bis 4'), ('6', 'bis 6'), ('8', 'bis 8')], 'Weniger Produkte werden größer. Gibt es mehr im Fach, erscheint ein Pfeil.') }}
     {{ f.choice('sound', 'Töne', settings.sound, [('normal', 'Normal'), ('quiet', 'Leise'), ('off', 'Aus')], 'An Kasse und Terminal.') }}
     {{ f.choice('awake_minutes', 'Bildschirm bleibt an', settings.awake_minutes, [('10', '10 min'), ('30', '30 min'), ('60', '1 Stunde'), ('0', 'immer')], 'So lange nach der letzten Berührung oder Zahlung. Danach gilt die Einstellung des Geräts. Geht nur über HTTPS.') }}
-    <div class="actions"><button class="button">Speichern</button></div>
 </form>
 
 <h1>Bezahlen</h1>
-<form method="post" class="card" id="pay">
-    <input type="hidden" name="section" value="pay">
+<form data-autosave class="card" id="pay">
     {{ f.choice('nfc_mode', 'So wird bezahlt', settings.nfc_mode, [('direct', 'Ohne Karte'), ('touchscreen_simulation', 'Karte antippen'), ('web_nfc', 'Karte ans Handy halten')], 'Karten halten geht mit Android und HTTPS. Andere Handys zeigen dann von selbst die Karten zum Antippen.') }}
-    {{ f.choice('pin_mode', 'Danach', settings.pin_mode, [('disabled', 'Sofort fertig'), ('any_4_digits', 'Irgendeine Geheimzahl'), ('exact_match', 'Eigene Geheimzahl'), ('signature', 'Unterschrift')], 'Gilt nur beim Bezahlen mit Karte.') }}
+    <div class="setup" data-for="touchscreen_simulation web_nfc">
+        {{ open_terminal() }}
+        {{ f.choice('pin_mode', 'Danach', settings.pin_mode, [('disabled', 'Sofort fertig'), ('any_4_digits', 'Irgendeine Geheimzahl'), ('exact_match', 'Eigene Geheimzahl'), ('signature', 'Unterschrift')], 'Was nach der Karte kommt.') }}
+    </div>
     {{ f.choice('success_seconds', 'Grüner Haken bleibt', settings.success_seconds, [('3', '3 s'), ('6', '6 s'), ('10', '10 s'), ('20', '20 s')], 'Antippen schließt ihn früher.') }}
-    <div class="actions"><button class="button">Speichern</button></div>
 </form>
 
 <h1>Eltern-PIN</h1>
@@ -39,24 +50,23 @@
 <h1>Technik</h1>
 <details class="card" id="scanner"{% if open_section == 'scanner' %} open{% endif %}>
     <summary>Scanner</summary>
-    <form method="post">
-        <input type="hidden" name="section" value="scanner">
+    <form data-autosave>
         {{ f.choice('barcode_scanner', 'Scanner an der Kasse', settings.barcode_scanner, [('off', 'Aus'), ('cable', 'Kabel'), ('dongle', 'Funk-Stecker'), ('bluetooth', 'Bluetooth')], 'Ware scannen, dann liegt sie auf dem Kassenband.') }}
-        <div class="scanner-setup" data-for="cable dongle bluetooth">
+        <div class="setup" data-for="cable dongle bluetooth">
             <ol data-for="cable">
                 <li>Kabel ins Kassen-Tablet stecken. Passt es nicht, hilft ein USB-C-Adapter (OTG).</li>
-                <li>Unten testen, dann speichern.</li>
+                <li>Unten testen. Wird das Feld grün, ist alles fertig.</li>
             </ol>
             <ol data-for="dongle">
                 <li>Scanner laden und einschalten.</li>
                 <li>Den kleinen Funk-Stecker ins Kassen-Tablet stecken. Passt er nicht, hilft ein USB-C-Adapter (OTG).</li>
-                <li>Unten testen, dann speichern.</li>
+                <li>Unten testen. Wird das Feld grün, ist alles fertig.</li>
             </ol>
             <ol data-for="bluetooth">
                 <li>Scanner laden und einschalten.</li>
                 <li>Im Heft des Scanners den Code für „Bluetooth HID“ oder „Bluetooth-Tastatur“ suchen und scannen. Meist blinkt er dann blau.</li>
                 <li>Am Kassen-Tablet die Bluetooth-Einstellungen öffnen, den Scanner antippen und koppeln. Das ist nur einmal nötig.</li>
-                <li>Unten testen, dann speichern.</li>
+                <li>Unten testen. Wird das Feld grün, ist alles fertig.</li>
             </ol>
             <div class="scan-test">
                 {% if test_product %}{{ test_code }}{% endif %}
@@ -85,23 +95,20 @@
             <a class="button plain" href="{{ url_for('admin.labels') }}">Aufkleber drucken</a>
         </div>
         {{ f.choice('scanner_mode', 'NFC am Terminal-Handy', settings.scanner_mode, [('enabled', 'An'), ('disabled', 'Aus')], 'Produkte mit NFC-Tag ans Terminal-Handy halten. Geht mit Android und HTTPS.') }}
-        <div class="actions"><button class="button">Speichern</button></div>
     </form>
 </details>
 
 <details class="card" id="terminal"{% if open_section == 'terminal' %} open{% endif %}>
     <summary>Terminal-Handy</summary>
-    <form method="post">
-        <input type="hidden" name="section" value="terminal">
+    <form data-autosave>
+        {{ open_terminal() }}
         {{ f.choice('screen_timeout', 'Im Leerlauf dunkel nach', settings.screen_timeout, [('15', '15 s'), ('30', '30 s'), ('60', '1 min'), ('120', '2 min'), ('300', '5 min'), ('0', 'nie')]) }}
-        <div class="actions"><button class="button">Speichern</button></div>
     </form>
 </details>
 
 <details class="card" id="printer"{% if open_section == 'printer' %} open{% endif %}>
     <summary>Bondrucker</summary>
-    <form method="post">
-        <input type="hidden" name="section" value="printer">
+    <form data-autosave>
         {{ f.choice('printer_enabled', 'USB-Drucker', settings.printer_enabled, on_off, 'Ohne Drucker gibt es jeden Bon unter „Einkäufe“ als PDF.') }}
         {{ f.choice('print_mode', 'Nach dem Bezahlen', settings.print_mode, [('ask_cashier', 'Druck-Knopf zeigen'), ('always', 'Immer drucken'), ('never', 'Nur PDF')]) }}
         {{ f.choice('paper_width', 'Papierbreite', settings.paper_width, [('58mm', '58 mm'), ('80mm', '80 mm')]) }}
@@ -109,8 +116,7 @@
         <div class="field"><label for="printer_device">Gerätepfad</label><input id="printer_device" name="printer_device" value="{{ settings.printer_device }}" required>
             <small>Der Container sieht den Drucker erst, wenn in <code>docker-compose.yml</code> unter <code>web</code> steht:</small>
             <pre>devices:
-  - "{{ settings.printer_device }}:{{ settings.printer_device }}"</pre></div>
-        <div class="actions"><button class="button">Speichern</button></div>
+  - "<span data-show="printer_device">{{ settings.printer_device }}</span>:<span data-show="printer_device">{{ settings.printer_device }}</span>"</pre></div>
     </form>
 </details>
 
@@ -169,6 +175,7 @@
 <details class="card" id="backup"{% if open_section == 'backup' %} open{% endif %}>
     <summary>Sicherung</summary>
     <p class="note">Produkte, Fotos, Karten, Einkäufe und Einstellungen in einer Datei. Eltern-PIN und HTTPS sind nicht dabei.</p>
+    {% if last_backup %}<p class="note">Zuletzt gesichert am {{ last_backup.strftime('%d.%m.%Y') }}.</p>{% endif %}
     <a class="button wide" href="{{ url_for('admin.backup') }}" download>Sicherung herunterladen</a>
     {% if left_out %}<p class="flash danger">Nicht in der Sicherung sind die Fotos von: {{ left_out|join(', ') }}. Bitte dort neu als JPEG oder PNG hochladen.</p>{% endif %}
     <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.restore') }}" data-confirm="Alles durch die Sicherung ersetzen? Produkte, Karten und Einkäufe von jetzt sind dann weg.">
@@ -181,10 +188,8 @@
 
 <details class="card" id="developer"{% if open_section == 'developer' %} open{% endif %}>
     <summary>Simulator</summary>
-    <form method="post">
-        <input type="hidden" name="section" value="developer">
+    <form data-autosave>
         {{ f.choice('dev_mode', 'Simulator an Kasse und Terminal', settings.dev_mode, on_off, 'Testet Karten ohne NFC. Beim Spielen ausschalten.') }}
-        <div class="actions"><button class="button">Speichern</button></div>
     </form>
 </details>
 
@@ -192,6 +197,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.6"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.6"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.7"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.7"></script>
 {% endblock %}

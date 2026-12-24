@@ -13,6 +13,8 @@
     {% else %}<a class="button plain" href="{{ url_for('admin.products', sort=1) }}">Sortieren</a>{% endif %}
 </div>
 
+{% if backup_reminder and not sorting %}<p class="card reminder">{{ backup_reminder }} <a href="{{ url_for('admin.settings', open='backup', _anchor='backup') }}">Jetzt sichern</a></p>{% endif %}
+
 {% for category, products in shelves %}
 <section class="shelf{% if not category.is_active %} off{% endif %}" id="c{{ category.id }}" style="--c: {{ category.color }}">
     <header>

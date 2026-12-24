@@ -15,12 +15,20 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - **Echte Packungen**: Ihr Strichcode lässt sich an der Kasse einlesen und einem Produkt zuordnen.
 - **Einstellbar**: Pause bei gleicher Ware und was bei unbekannten Codes passiert.
 
+- **Terminal per QR-Code öffnen**: Der Code erscheint, sobald eine Bezahlart mit Karte gewählt ist.
+- **Erinnerung an die Sicherung**, wenn die letzte älter als 30 Tage ist.
+
 ### 🔄 Geändert
 
+- Voreingestellt ist „Ohne Karte“, damit eine neue Kasse ohne zweites Gerät funktioniert. Wer die Bezahlart nie gewählt hat, stellt sie nach der Aktualisierung einmal ein.
+- Einstellungen speichern sich selbst. Vor dem Verlust ungespeicherter Eingaben fragt die App nach.
+- Meldungen erscheinen immer sichtbar unter der Kopfzeile, die zu HTTPS sind einfacher formuliert.
+- Bei „Karte antippen“ zeigt die Kasse eine tippende Hand, und das Terminal zeigt mit einem Pfeil, dass es mehr Karten gibt.
 - „Hand-Scanner“ heißt jetzt „NFC am Terminal-Handy“ und steht bei „Scanner“. Die Einstellung bleibt erhalten, die Datenbank ändert sich nicht.
 
 ### 🐛 Behoben
 
+- Nach einem Fehler beim Bondruck ließ sich der Druck-Knopf nicht noch einmal drücken.
 - Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
 
 ## [2.0.0] — unveröffentlicht

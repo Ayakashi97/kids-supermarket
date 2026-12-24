@@ -114,7 +114,7 @@ Das System ist jetzt erreichbar:
 1. `http://<pi-ip>/admin` im Browser öffnen — PIN `1234` eingeben
 2. **PIN ändern**: Einstellungen → Eltern-PIN
 3. **Namen setzen**: Einstellungen → Laden → Name (z. B. *Emmis Kaufladen*)
-4. **Bezahlart wählen**: Einstellungen → Bezahlen. „Karte antippen“ geht mit jedem Handy, „Ohne Karte“ sogar ohne Terminal
+4. **Bezahlart wählen**: Einstellungen → Bezahlen. Voreingestellt ist „Ohne Karte“, dafür braucht es kein Terminal. „Karte antippen“ geht mit jedem Handy, der Code zum Öffnen steht direkt darunter
 5. **Server-URL setzen**: Einstellungen → Technik → HTTPS → Adresse des Servers (z. B. `http://192.168.1.50`) — wichtig für QR-Codes auf Bons
 6. **Kundenkarten anlegen**: Karten → `+` → Name eingeben → Speichern. Für echte NFC-Karten auf *Einlesen* tippen und die Karte an das Terminal-Handy halten
 7. **Simulator ausschalten**: Einstellungen → Technik → Simulator → Aus *(für den echten Spielbetrieb)*
@@ -147,14 +147,15 @@ Das System ist jetzt erreichbar:
 4. Chrome-Menü `⋮` → *Zum Startbildschirm hinzufügen*
 5. **Terminal** vom Startbildschirm öffnen — Vollbild, kein Browser-Chrome
 
-Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
+Dazu in den Einstellungen unter *Bezahlen* „Karte ans Handy halten“ wählen. Karten bezahlen: NFC-Sticker/Karte von hinten an das Smartphone halten.
 
 ### iPhone (ohne NFC — Touchscreen-Modus)
 
 1. iPhone mit WLAN verbinden
 2. **Safari** öffnen → `http://<pi-ip>/terminal` aufrufen *(HTTP reicht für iOS)*
 3. Teilen-Button 📤 → *Zum Home-Bildschirm*
-4. **Terminal** öffnen — Kinder tippen auf ihr Kartenbild
+4. In den Einstellungen unter *Bezahlen* „Karte antippen“ wählen
+5. **Terminal** öffnen — Kinder tippen auf ihr Kartenbild
 
 ---
 
@@ -190,7 +191,7 @@ Ein Barcode-Scanner mit Tastatur-Modus („HID“) wird mit dem **Tablet** verbu
 
 1. Im Admin-Panel **Einstellungen → Technik → Scanner** öffnen und *Kabel*, *Funk-Stecker* oder *Bluetooth* wählen
 2. Den angezeigten Schritten folgen, bei Bluetooth einmal am Tablet koppeln
-3. Direkt dort testen → *Speichern*
+3. Direkt dort testen
 4. **Produkte → Aufkleber zum Scannen drucken**, oder echte Packungen im Produkt unter *Scannen* einlesen
 
 Alles Weitere, auch das Scannen mit NFC am Terminal-Handy: [Handbuch](handbuch.md#scanner)

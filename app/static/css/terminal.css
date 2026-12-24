@@ -2,7 +2,7 @@
 .terminal .awning { flex: 0 0 40px; }
 #amount { flex: 0 0 84px; margin: 16px 16px 0; font-size: 56px; }
 
-#views { flex: 1; min-height: 0; display: grid; }
+#views { position: relative; flex: 1; min-height: 0; display: grid; }
 #views .view { display: none; min-height: 0; padding: 20px; }
 #views[data-view=idle] [data-view=idle], #views[data-view=scanner] [data-view=scanner], #views[data-view=registration] [data-view=registration],
 #views[data-view=captured] [data-view=captured], #views[data-view=hold] [data-view=hold], #views[data-view=choose] [data-view=choose],
@@ -32,6 +32,11 @@
 #cards button:active { transform: scale(.94); }
 #cards .avatar { margin-bottom: 6px; }
 #cards p { grid-column: 1 / -1; font-size: 20px; text-align: center; }
+
+/* More cards than fit: same arrow as at the cashier */
+#moreCards { position: absolute; right: 0; bottom: 0; left: 0; height: 96px; padding-top: 32px; background: linear-gradient(transparent, #22282c 45%); color: #fff; }
+#moreCards svg { width: 48px; stroke-width: 3; margin: auto; }
+#views:not([data-view=choose]) #moreCards { display: none; }
 
 #pinDots { display: flex; gap: 18px; }
 #pinDots i { width: 26px; height: 26px; border: 4px solid #fff; border-radius: 50%; }

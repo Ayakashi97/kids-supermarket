@@ -40,7 +40,7 @@ DEFAULTS = {
     "sound": "normal",
     "awake_minutes": "10",
     # Payment
-    "nfc_mode": "web_nfc",
+    "nfc_mode": "direct",
     "pin_mode": "disabled",
     "success_seconds": "6",
     # Parents
@@ -71,7 +71,7 @@ DEFAULTS = {
 }
 
 # Written by the app itself, not by the parents
-INTERNAL_DEFAULTS = {"ssl_cert_path": "", "ssl_key_path": "", "print_history_json": "[]"}
+INTERNAL_DEFAULTS = {"ssl_cert_path": "", "ssl_key_path": "", "print_history_json": "[]", "last_backup": ""}
 
 ON_OFF = ("true", "false")
 CHOICES = {

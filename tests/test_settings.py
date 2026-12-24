@@ -64,6 +64,25 @@ class TestEverySetting(Version2Test):
             self.assertEqual(get_setting(key), before, key)
 
 
+    def test_fields_that_save_themselves_get_an_answer(self):
+        save = lambda **data: self.web.post("/admin/settings", data=data)
+        self.assertEqual(save(sound="off").status_code, 204)
+        refused = save(currency="123456789")
+        self.assertEqual((refused.status_code, refused.get_data(as_text=True)), (400, "Die Währung darf höchstens 8 Zeichen haben."))
+        self.assertRegex(self.page(), r'<div id="messages" role="status">\s*</div>', "nothing may turn up later")
+        self.assertIn("Gespeichert", self.web.post("/admin/settings", data={"section": "pin", "admin_pin": "4711"}, follow_redirects=True).get_data(as_text=True))
+        # Every other setting needs a button, otherwise a change would be lost
+        page = self.web.get("/admin/settings").get_data(as_text=True)
+        for form in re.findall(r"<form.*?</form>", page, re.S):
+            self.assertNotEqual("data-autosave" in form.split(">")[0], "<button class=\"button" in form, form[:80])
+
+    def test_code_for_the_terminal(self):
+        self.assertIn("statt mit „localhost“", self.page())
+        self.web.post("/admin/settings", data={"base_url": "http://192.168.1.50"})
+        self.assertIn("http://192.168.1.50/terminal</a>", self.page())
+        self.assertNotIn("localhost", self.page())
+
+
 class TestEffects(Version2Test):
     def test_screens_get_changes_without_reload(self):
         screen = socketio.test_client(self.app)

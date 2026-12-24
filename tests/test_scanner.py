@@ -59,7 +59,7 @@ class TestScanner(Version2Test):
 
     def test_goods_never_disturb_a_payment(self):
         db.session.add(Card(nfc_uid=MILK, name="Lena", is_active=True))
-        db.session.commit()
+        self.setting("nfc_mode", "web_nfc")
         self.cashier.emit("start_payment", {"cart": [{"id": self.product.id, "quantity": 1}]})
         self.cashier.get_received()
         self.assertEqual(self.scan(MILK), {"result": "ignored"})
@@ -108,4 +108,4 @@ class TestStickers(Version2Test):
         self.web.post("/admin/settings", data={"label_text": "price"})
         page = self.web.get("/admin/labels").get_data(as_text=True)
         self.assertIn('data-code="barcode" data-size="large" data-text="price"', page)
-        self.assertNotIn("Gespeichert", page)
+        self.assertNotIn('class="flash', page)

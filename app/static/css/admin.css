@@ -12,6 +12,11 @@
 .top .bar { display: flex; justify-content: space-between; gap: 12px; max-width: 900px; margin: auto; padding: 10px 16px 0; }
 .top .bar strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .top .bar a { white-space: nowrap; }
+/* Right below the bar that is always visible, wherever the page is scrolled to */
+#messages { position: absolute; top: 100%; left: 0; right: 0; max-width: 900px; margin: auto; padding: 0 16px; pointer-events: none; }
+#messages .flash { display: flex; align-items: flex-start; gap: 12px; margin-top: 10px; box-shadow: 0 4px 18px rgba(34, 40, 44, .25); pointer-events: auto; }
+#messages span { flex: 1; min-width: 0; }
+#messages button { flex: none; width: 32px; height: 32px; margin: -4px -6px -4px 0; background: none; font-size: 26px; line-height: 1; }
 .top nav { display: flex; justify-content: space-between; max-width: 900px; margin: auto; padding: 0 8px; }
 .top nav a { flex: 1; padding: 12px 4px 10px; border-bottom: 4px solid transparent; color: #22282c; font-size: 16px; font-weight: 600; text-align: center; text-decoration: none; }
 .top nav a[aria-current] { border-color: var(--shop); }
@@ -188,12 +193,14 @@
 #backup .button.wide { margin-top: 14px; }
 #backup form .button.wide { margin-top: 0; }
 
-/* Scanner setup */
-.scanner-setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
-.scanner-setup ol, .scanner-setup ul { display: grid; gap: 8px; padding-left: 24px; list-style: disc; }
-.scanner-setup ol { list-style: decimal; }
-.admin .scanner-setup li { display: list-item; padding: 0; border: 0; }
-.scanner-setup [open] ul { margin-top: 10px; }
+/* Setup help that depends on a choice */
+.setup { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.setup ol, .setup ul { display: grid; gap: 8px; padding-left: 24px; list-style: disc; }
+.setup ol { list-style: decimal; }
+.admin .setup li { display: list-item; padding: 0; border: 0; }
+.setup [open] ul { margin-top: 10px; }
+.reminder { margin-top: 18px; }
+.scan-test a { overflow-wrap: anywhere; }
 .scan-test { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 14px; border-radius: 14px; background: #eef3f5; }
 .scan-test > div { flex: 1 1 200px; min-width: 0; }
 .scan-test svg { width: 118px; height: 118px; border-radius: 10px; background: #fff; }

@@ -28,6 +28,7 @@ function show(view) {
     $('amount').hidden = !paying;
     $('cancelButton').hidden = !paying;
     if (view === 'signature') resetSignature();
+    if (view === 'choose') updateMoreCards();
     wakeUp();
 }
 
@@ -68,6 +69,14 @@ function renderCards() {
     }));
     if (!state.cards.length) $('cards').append(el('p', { textContent: 'Noch keine Karten. Im Eltern-Bereich anlegen.' }));
 }
+
+const cardList = $('cards').parentElement;
+function updateMoreCards() {
+    $('moreCards').hidden = cardList.scrollTop + cardList.clientHeight > cardList.scrollHeight - 30;
+}
+cardList.addEventListener('scroll', updateMoreCards);
+addEventListener('resize', updateMoreCards);
+press($('moreCards'), () => { playSound('page'); cardList.scrollBy({ top: cardList.clientHeight * 0.7, behavior: 'smooth' }); });
 
 // --- PIN ---
 let pin = '';

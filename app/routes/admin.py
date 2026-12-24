@@ -33,6 +33,7 @@ EMOJIS = (
 ).split()
 
 RECENT_PURCHASES = 50
+REMIND_BACKUP_DAYS = 30
 
 MAX_WRONG_PINS = 5
 LOCK_SECONDS = 60
@@ -139,10 +140,23 @@ def products_of(category: Category) -> list:
     return Product.query.filter_by(category=category.name).order_by(Product.sort_order, Product.id).all()
 
 
+def last_backup():
+    return date.fromisoformat(get_setting("last_backup")) if get_setting("last_backup") else None
+
+
+def backup_reminder() -> str:
+    """Empty unless the last backup is too old. A shop without one counts from its first purchase."""
+    first_purchase = db.session.query(func.min(Transaction.created_at)).scalar()
+    since = last_backup() or (first_purchase and first_purchase.date())
+    if not since or (date.today() - since).days < REMIND_BACKUP_DAYS:
+        return ""
+    return f"Letzte Sicherung vor {(date.today() - since).days} Tagen." if last_backup() else "Der Laden wurde noch nie gesichert."
+
+
 @admin_bp.route("/products")
 def products():
     shelves = [(category, products_of(category)) for category in ordered_categories()]
-    return render_template("admin/products.html", shelves=shelves, sorting=request.args.get("sort") == "1")
+    return render_template("admin/products.html", shelves=shelves, sorting=request.args.get("sort") == "1", backup_reminder=backup_reminder())
 
 
 @admin_bp.route("/labels")
@@ -472,14 +486,21 @@ def settings():
         for key, allowed in CHOICES.items():
             if request.form.get(key) in allowed:
                 set_setting(key, request.form[key])
+        errors = []
         for key, (is_valid, message) in TEXTS.items():
             if key in request.form:
                 value = request.form[key].strip()
                 if is_valid(value):
                     set_setting(key, value)
                 else:
-                    flash(message, "danger")
+                    errors.append(message)
         current_app.config["DEV_MODE"] = get_setting("dev_mode") == "true"
+        # Fields that save themselves (data-autosave) stay on the page and only need the answer
+        if "section" not in request.form:
+            return (errors[0], 400) if errors else ("", 204)
+        for message in errors:
+            flash(message, "danger")
+        https_page = url_for("admin.settings", open="https", _anchor="https")
 
         cert_file = request.files.get("ssl_cert_file")
         key_file = request.files.get("ssl_key_file")
@@ -490,8 +511,8 @@ def settings():
 
         if cert_uploaded or key_uploaded:
             if not (cert_uploaded and key_uploaded):
-                flash("Sowohl Zertifikat als auch privater Schlüssel müssen hochgeladen werden!", "danger")
-                return redirect(url_for("admin.settings"))
+                flash("Bitte Zertifikat und privaten Schlüssel zusammen hochladen.", "danger")
+                return redirect(https_page)
 
             cert_data = cert_file.read()
             key_data = key_file.read()
@@ -517,11 +538,12 @@ def settings():
                     format=serialization.PublicFormat.SubjectPublicKeyInfo
                 )
                 if cert_pub != key_pub:
-                    flash("Validierungsfehler: Der private Schlüssel gehört nicht zu diesem Zertifikat! (Schlüssel-Paar stimmt nicht überein)", "danger")
-                    return redirect(url_for("admin.settings"))
+                    flash("Der private Schlüssel gehört nicht zu diesem Zertifikat.", "danger")
+                    return redirect(https_page)
             except Exception as e:
-                flash(f"Validierungsfehler: Das Zertifikat oder der Schlüssel ist ungültig! Details: {e}", "danger")
-                return redirect(url_for("admin.settings"))
+                logger.warning("Uploaded certificate refused: %s", e)
+                flash("Das ist kein gültiges Zertifikat mit Schlüssel. Der Schlüssel darf kein Passwort haben.", "danger")
+                return redirect(https_page)
 
             # Save
             ssl_dir = os.path.join(current_app.root_path, "data", "ssl")
@@ -537,7 +559,7 @@ def settings():
             set_setting("ssl_cert_path", cert_path)
             set_setting("ssl_key_path", key_path)
 
-            flash("Zertifikate erfolgreich hochgeladen und validiert! 🔐", "success")
+            flash("Zertifikat gespeichert", "success")
 
         if cert_uploaded or "ssl_enabled" in request.form:
             # Uploading a certificate means wanting HTTPS, even if the switch still says HTTP
@@ -546,16 +568,17 @@ def settings():
                 cert_path_setting = get_setting("ssl_cert_path")
                 key_path_setting = get_setting("ssl_key_path")
                 if not cert_path_setting or not key_path_setting or not os.path.exists(cert_path_setting) or not os.path.exists(key_path_setting):
-                    flash("HTTPS kann nicht aktiviert werden, da noch keine gültigen Zertifikatsdateien hochgeladen wurden!", "danger")
+                    flash("Für HTTPS bitte zuerst Zertifikat und Schlüssel hochladen.", "danger")
                     ssl_enabled = "false"
                 else:
                     try:
                         import ssl
                         ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
                         ctx.load_cert_chain(certfile=cert_path_setting, keyfile=key_path_setting)
-                        flash("HTTPS wurde erfolgreich aktiviert. Bitte den Container neu starten, damit die Änderungen wirksam werden!", "popup")
+                        flash("HTTPS ist eingeschaltet. Es gilt, sobald der Server mit diesem Befehl neu gestartet ist:", "popup")
                     except Exception as ssl_err:
-                        flash(f"Fehler beim Laden des Zertifikat-Paares ({ssl_err})! HTTPS bleibt deaktiviert.", "danger")
+                        logger.warning("Certificate can't be loaded: %s", ssl_err)
+                        flash("Zertifikat und Schlüssel passen nicht zusammen. HTTPS bleibt aus.", "danger")
                         ssl_enabled = "false"
 
             set_setting("ssl_enabled", ssl_enabled)
@@ -571,15 +594,15 @@ def settings():
                 auto_url = f"{scheme}://{cert_info['common_name']}"
                 set_setting("base_url", auto_url)
 
-        # Only if nothing else was reported. The stickers page saves in the background and sends no section
-        if request.form.get("section") and not session.get("_flashes"):
+        if not session.get("_flashes"):  # nothing else was reported
             flash("Gespeichert", "success")
 
-        section = request.form.get("section", "")
+        section = request.form["section"]
         return redirect(url_for("admin.settings", open=section, _anchor=section))
 
     ssl_cert_path = get_setting("ssl_cert_path")
     before_restore = before_restore_file()
+    terminal_url = f"{server_url()}/terminal"
     test_product = Product.query.filter_by(is_active=True).order_by(Product.id).first()
     return render_template(
         "admin/settings.html",
@@ -591,7 +614,11 @@ def settings():
         open_section=request.args.get("open", ""),
         test_product=test_product,
         test_code=qr_svg(product_code(test_product.id)) if test_product else "",
+        terminal_url=terminal_url,
+        # Useless on another device
+        terminal_qr="" if re.match(r"https?://(localhost|127\.0\.0\.1)\b", terminal_url) else qr_svg(terminal_url),
         left_out=left_out(),
+        last_backup=last_backup(),
         before_restore=datetime.fromtimestamp(before_restore.stat().st_mtime) if before_restore.exists() else None,
     )
 
@@ -600,6 +627,7 @@ def settings():
 def backup():
     file = tempfile.TemporaryFile()
     write_backup(file)
+    set_setting("last_backup", date.today().isoformat())
     file.seek(0)
     return send_file(file, "application/zip", as_attachment=True, download_name=f"kinder-supermarkt-{date.today()}.zip")
 
@@ -647,10 +675,11 @@ def delete_cert():
                 base_url = "http://" + base_url
             set_setting("base_url", base_url)
 
-        flash("Zertifikate gelöscht & auf HTTP (unverschlüsselt) zurückgesetzt! 🔓", "success")
-        flash("Das SSL-Zertifikat wurde gelöscht und das System wurde auf HTTP zurückgesetzt. Bitte den Container neu starten, damit der Server auf Port 80 umschaltet!", "popup")
+        flash("Zertifikat gelöscht", "success")
+        flash("Ohne HTTPS geht es weiter, sobald der Server mit diesem Befehl neu gestartet ist:", "popup")
     except Exception as e:
-        flash(f"Fehler beim Löschen des Zertifikats: {e}", "danger")
+        logger.error("Could not delete the certificate: %s", e)
+        flash("Das Zertifikat ließ sich nicht löschen.", "danger")
 
     # Redirect explicitly to http:// scheme so browser leaves https://
     host = request.host.split(":")[0]

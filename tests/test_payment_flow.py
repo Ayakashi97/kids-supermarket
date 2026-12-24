@@ -4,7 +4,7 @@ import unittest
 from datetime import datetime
 from app import create_app
 from app.db import db
-from app.models import Product, Card, Transaction, TransactionItem
+from app.models import Product, Card, Setting, Transaction, TransactionItem
 from app.config import Config
 from app.services.socket_events import socketio, server_state
 
@@ -30,6 +30,7 @@ class TestPaymentFlow(unittest.TestCase):
         self.card = Card(nfc_uid="TEST_CARD_123", name="Test Kinder-Kunde", is_active=True)
         db.session.add(self.product)
         db.session.add(self.card)
+        db.session.merge(Setting(key="nfc_mode", value="web_nfc"))
         db.session.commit()
 
     def tearDown(self):
@@ -84,8 +85,7 @@ class TestPaymentFlow(unittest.TestCase):
         self.assertIn("payment_error", event_names)
 
     def test_direct_payment_without_card(self):
-        from app.models import Setting
-        db.session.add(Setting(key="nfc_mode", value="direct"))
+        db.session.merge(Setting(key="nfc_mode", value="direct"))
         db.session.commit()
 
         client = socketio.test_client(self.app)

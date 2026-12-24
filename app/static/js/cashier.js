@@ -201,6 +201,7 @@ socket.on('state', (next) => {
     applySettings(state);
     stayAwake();
     // Success and error stay visible for a moment, then the current state takes over
+    $('payment').dataset.pay = state.nfc_mode;
     if (!['success', 'error'].includes($('payment').dataset.view)) showPayment(VIEWS[state.mode]);
 });
 
@@ -245,6 +246,7 @@ press($('printButton'), () => {
 });
 socket.on('print_result', ({ success, message }) => {
     $('printButton').className = success ? 'done' : 'failed';
+    $('printButton').disabled = success; // otherwise try again
     $('printButton').title = message;
     playSound(success ? 'page' : 'error');
 });

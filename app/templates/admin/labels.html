@@ -5,7 +5,7 @@
 
 {% block admin_content %}
 <h1>Aufkleber</h1>
-<form class="card" id="labelOptions">
+<form class="card" id="labelOptions" data-autosave>
     {{ f.choice('label_code', 'Code', settings.label_code, [('qr', 'QR-Code'), ('barcode', 'Strichcode')], 'QR-Codes sind kleiner und lassen sich in jeder Richtung scannen. Einfache Scanner lesen nur Strichcodes.') }}
     {{ f.choice('label_size', 'Größe', settings.label_size, [('small', 'Klein'), ('medium', 'Mittel'), ('large', 'Groß')]) }}
     {{ f.choice('label_text', 'Unter dem Bild', settings.label_text, [('none', 'Nichts'), ('name', 'Name'), ('price', 'Name und Preis')]) }}

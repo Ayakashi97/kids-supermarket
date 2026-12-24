@@ -1,5 +1,94 @@
 // Forms in the admin area
 
+// --- Messages below the top bar: good news leaves by itself, everything else stays until it is closed ---
+function setupMessage(message) {
+    if (message.classList.contains('success')) { setTimeout(() => message.remove(), 3000); return; }
+    const close = el('button', { type: 'button', textContent: '×' });
+    close.setAttribute('aria-label', 'Schließen');
+    close.addEventListener('click', () => message.remove());
+    message.append(close);
+}
+function showMessage(text, category = 'success') {
+    const message = el('p', { className: `flash ${category}` }, el('span', { textContent: text }));
+    $('messages').replaceChildren(message);
+    setupMessage(message);
+}
+[...$('messages').children].forEach(setupMessage);
+
+// --- Settings that save themselves ---
+let leaving = false; // on purpose, so no question about unsaved changes
+async function saveSetting(name, value) {
+    try {
+        // keepalive: a tap on a link right after typing must not cancel it
+        const answer = await fetch('/admin/settings', { method: 'POST', body: new URLSearchParams({ [name]: value }), keepalive: true });
+        if (answer.redirected) { leaving = true; location.href = answer.url; return false; } // logged out meanwhile
+        if (answer.ok) { showMessage('Gespeichert'); return true; }
+        showMessage(answer.status === 400 ? await answer.text() : 'Das hat nicht geklappt. Bitte nochmal versuchen.', 'danger');
+    } catch (error) {
+        showMessage('Keine Verbindung. Das ist nicht gespeichert.', 'danger');
+    }
+    return false;
+}
+document.querySelectorAll('form[data-autosave]').forEach((form) => {
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('change', async ({ target }) => {
+        const field = target.type === 'color' ? target.closest('label').querySelector('[type=radio]') : target;
+        const { name, value } = field;
+        const saved = await saveSetting(name, value.trim());
+        if (field.type === 'radio') {
+            // The choice always shows what is really saved
+            form.querySelectorAll(`[name=${name}]`).forEach((radio) => {
+                if (saved) radio.defaultChecked = radio === field; else radio.checked = radio.defaultChecked;
+            });
+            showDependent(form);
+        }
+        if (!saved) return;
+        document.querySelectorAll(`[data-show=${name}]`).forEach((node) => { node.textContent = value.trim(); });
+        if (name === 'shop_color') document.body.style.setProperty('--shop', value);
+        const receipt = $('receiptLivePreview');
+        if (receipt && ['shop_name', 'currency'].includes(name)) {
+            receipt.dataset[name === 'shop_name' ? 'shop' : 'currency'] = value.trim();
+            receipt.dispatchEvent(new Event('refresh'));
+        }
+    });
+});
+
+// Parts that only matter for some choices: data-for lists the values
+function showDependent(form) {
+    const chosen = [...form.querySelectorAll('input:checked')].map((input) => input.value);
+    form.querySelectorAll('[data-for]').forEach((part) => { part.hidden = !part.dataset.for.split(' ').some((value) => chosen.includes(value)); });
+}
+document.querySelectorAll('form[data-autosave]').forEach((form) => {
+    form.addEventListener('change', () => showDependent(form));
+    showDependent(form);
+});
+
+// --- Ask before typed changes get lost ---
+// Compared by content, because photos, emojis, scanned codes and the receipt change without an input event
+const content = (form) => JSON.stringify([...new FormData(form)].map(([key, value]) => [key, value.name ?? value]));
+const watched = new Map([...document.querySelectorAll('main form[method=post]:not([data-confirm])')].map((form) => [form, content(form)]));
+const mayLeave = (sent) => {
+    const unsaved = !leaving && [...watched].some(([form, before]) => form !== sent && content(form) !== before);
+    if (unsaved && !confirm('Du hast etwas geändert und noch nicht gespeichert. Trotzdem weiter?')) return false;
+    leaving = true;
+    return true;
+};
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || link.target || link.hasAttribute('download') || event.defaultPrevented) return;
+    if (link.closest('.actions')) leaving = true; // "Abbrechen"
+    if (!mayLeave()) event.preventDefault();
+});
+document.addEventListener('submit', (event) => {
+    if (event.defaultPrevented) return;
+    if (event.target.dataset.confirm) leaving = true; // was already asked
+    if (!mayLeave(event.target)) event.preventDefault();
+});
+addEventListener('beforeunload', (event) => {
+    if (!leaving && [...watched].some(([form, before]) => content(form) !== before)) event.preventDefault();
+});
+addEventListener('pageshow', () => { leaving = false; }); // back from the next page
+
 document.querySelectorAll('form[data-confirm]').forEach((form) => {
     form.addEventListener('submit', (event) => { if (!confirm(form.dataset.confirm)) event.preventDefault(); });
 });
@@ -154,15 +243,8 @@ document.querySelectorAll('.nfc').forEach((field) => {
     socket.on('payment_success', interrupted);
 });
 
-// --- Setting up the scanner: steps for the chosen connection and a live test ---
+// --- Live test of the scanner ---
 if ($('scanTest')) {
-    const showSteps = () => {
-        const chosen = document.querySelector('[name=barcode_scanner]:checked').value;
-        document.querySelectorAll('#scanner [data-for]').forEach((part) => { part.hidden = !part.dataset.for.split(' ').includes(chosen); });
-    };
-    document.querySelectorAll('[name=barcode_scanner]').forEach((radio) => radio.addEventListener('change', showSteps));
-    showSteps();
-
     const socket = connect();
     socket.on('code_read', ({ code, product }) => {
         $('scanTest').classList.add('ok');
@@ -176,7 +258,6 @@ if ($('labels')) {
     const sheet = $('labels');
     $('labelOptions').addEventListener('change', ({ target }) => {
         sheet.dataset[target.name.replace('label_', '')] = target.value;
-        fetch('/admin/settings', { method: 'POST', body: new URLSearchParams({ [target.name]: target.value }), redirect: 'manual' });
     });
     // Copies are only visible on paper
     const setCount = (sticker, count) => {

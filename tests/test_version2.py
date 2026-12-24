@@ -223,7 +223,7 @@ class TestPayment(Version2Test):
         super().setUp()
         self.card = Card(nfc_uid="04:11:22", name="Lena", pin="4711", is_active=True)
         db.session.add(self.card)
-        db.session.commit()
+        self.setting("nfc_mode", "web_nfc")
         self.cashier = socketio.test_client(self.app)
         self.cart = {"cart": [{"id": Product.query.first().id, "quantity": 2, "price_cents": 1}]}
 

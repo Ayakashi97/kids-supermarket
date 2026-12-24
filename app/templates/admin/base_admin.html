@@ -8,31 +8,30 @@
 {% block icon %}{{ url_for('static', filename='images/icon-admin-192.png') }}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=2.1.6">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}?v=2.1.7">
 {% endblock %}
 
 {% block content %}
 <header class="top">
     <div class="awning"></div>
-    <div class="bar"><strong>{{ shop_name }}</strong><a href="/" target="_blank">Kasse öffnen</a></div>
+    <div class="bar"><strong data-show="shop_name">{{ shop_name }}</strong><a href="/" target="_blank">Kasse öffnen</a></div>
     <nav aria-label="Eltern-Bereich">
         {% for endpoint, label, page in [('products', 'Produkte', 'products'), ('cards', 'Karten', 'cards'), ('transactions', 'Einkäufe', 'transactions'), ('settings', 'Einstellungen', 'settings')] %}
         <a href="{{ url_for('admin.' ~ endpoint) }}"{% if active_page == page %} aria-current="page"{% endif %}>{{ label }}</a>
         {% endfor %}
     </nav>
+    <div id="messages" role="status">
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="flash {{ category }}"><span>{{ message }}{% if category == 'popup' %}<code>docker compose restart</code>{% endif %}</span></p>
+        {% endfor %}
+    </div>
 </header>
 <main class="page">
-    {% for category, message in get_flashed_messages(with_categories=true) %}
-    <p class="flash {{ category }}" role="status">
-        {{ message }}
-        {% if category == 'popup' %}<code>docker compose down && docker compose up -d</code>{% endif %}
-    </p>
-    {% endfor %}
     {% block admin_content %}{% endblock %}
 </main>
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/admin.js') }}?v=2.1.6"></script>
+<script src="{{ url_for('static', filename='js/admin.js') }}?v=2.1.7"></script>
 {% block admin_scripts %}{% endblock %}
 {% endblock %}

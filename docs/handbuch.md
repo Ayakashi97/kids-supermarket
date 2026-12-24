@@ -21,7 +21,7 @@ Alles, was du zum Einrichten, Spielen und Anpassen brauchst. Die Bilder zeigen d
 
 Alle Geräte müssen im selben WLAN sein. Internet braucht das Spiel nicht.
 
-Nur die Kasse ist Pflicht. Ohne Terminal stellst du die Bezahlart auf [„Ohne Karte“](#bezahlarten).
+Nur die Kasse ist Pflicht. Das Terminal brauchst du erst, wenn mit [Karte](#bezahlarten) bezahlt werden soll.
 
 ### Der schnellste Weg zum ersten Einkauf
 
@@ -29,7 +29,8 @@ Nur die Kasse ist Pflicht. Ohne Terminal stellst du die Bezahlart auf [„Ohne K
 2. Auf dem Tablet `http://<adresse>/` öffnen. Es sind schon zwölf Produkte da.
 3. Im Eltern-Bereich `http://<adresse>/admin` anmelden, PIN `1234`.
 4. Unter **Einstellungen → Eltern-PIN** eine eigene PIN vergeben.
-5. Unter **Einstellungen → Bezahlen** eine Bezahlart wählen. „Karte antippen“ geht mit jedem Handy.
+5. Losspielen: Ware antippen, grüne Taste, bezahlt.
+6. Sollen Kinder mit Karte bezahlen? Unter **Einstellungen → Bezahlen** „Karte antippen“ wählen und den angezeigten Code mit einem Handy scannen. Es ist dann das Terminal.
 
 ### Als App im Vollbild
 
@@ -86,19 +87,23 @@ Danach erscheint der grüne Haken mit dem Bild des Kunden:
 
 <img src="images/terminal-bezahlt.webp" alt="Grüner Haken mit Kundenbild" width="220">
 
+Passen nicht alle Kundenkarten auf den Bildschirm, zeigt ein Pfeil nach unten, dass es weitergeht.
+
 Im Leerlauf wird das Terminal dunkel und zeigt einen Mond. Antippen oder eine neue Zahlung weckt es.
 
 ---
 
 ## Bezahlarten
 
-Einstellen unter **Einstellungen → Bezahlen**. Wirkt sofort, ohne Neuladen.
+Einstellen unter **Einstellungen → Bezahlen**. Wirkt sofort, ohne Neuladen. Voreingestellt ist „Ohne Karte“.
 
 | So wird bezahlt | Was passiert | Was du brauchst |
 |---|---|---|
 | **Ohne Karte** | Die grüne Taste bezahlt sofort. Der Kunde heißt auf dem Bon „Gast“. | nur die Kasse |
 | **Karte antippen** | Das Terminal zeigt alle Kundenkarten, das Kind tippt auf seine. | beliebiges Handy |
 | **Karte ans Handy halten** | Echte NFC-Karte ans Terminal halten. | Android mit NFC und Chrome, [HTTPS](#https), NFC-Karten |
+
+**Terminal öffnen:** Sobald eine Bezahlart mit Karte gewählt ist, steht darunter ein QR-Code. Mit dem Handy scannen und die Seite offen lassen. Ohne offenes Terminal wartet die Kasse, bis das rote Kreuz getippt wird.
 
 Bei „Karte ans Handy halten“ zeigen Handys ohne NFC, auch iPhones, von selbst die Karten zum Antippen.
 
@@ -117,7 +122,7 @@ Bei „Karte ans Handy halten“ zeigen Handys ohne NFC, auch iPhones, von selbs
 
 `http://<adresse>/admin` öffnen und die PIN eingeben. Voreingestellt ist `1234`.
 
-Es gibt vier Seiten: **Produkte**, **Karten**, **Einkäufe** und **Einstellungen**. Was du speicherst, sehen Kasse und Terminal sofort. **Abmelden** steht ganz unten in den Einstellungen.
+Es gibt vier Seiten: **Produkte**, **Karten**, **Einkäufe** und **Einstellungen**. Was du speicherst, sehen Kasse und Terminal sofort. Verlässt du eine Seite mit ungespeicherten Eingaben, fragt die App nach. **Abmelden** steht ganz unten in den Einstellungen.
 
 Nach fünf falschen PINs ist die Anmeldung für alle eine Minute gesperrt.
 
@@ -223,7 +228,9 @@ Während an der Kasse bezahlt wird, geht das Einlesen nicht. Jede Karte lässt s
 
 ## Alle Einstellungen
 
-Jeder Abschnitt hat einen eigenen Knopf **Speichern**. Alles wirkt sofort an Kasse und Terminal, nur die HTTPS-Verbindung braucht einen Neustart.
+Änderungen speichern sich selbst, oben erscheint kurz „Gespeichert“. Textfelder speichern, sobald du woanders hintippst. Nur Eltern-PIN, Kassenbon und HTTPS haben einen eigenen Knopf.
+
+Alles wirkt sofort an Kasse und Terminal, nur die HTTPS-Verbindung braucht einen Neustart.
 
 ### Laden
 
@@ -250,8 +257,8 @@ So sieht die Kasse mit eigener Farbe, Namen und höchstens vier Plätzen aus:
 
 | Einstellung | Werte | Voreingestellt | Wirkung |
 |---|---|---|---|
-| **So wird bezahlt** | Ohne Karte, Karte antippen, Karte ans Handy halten | Karte ans Handy halten | siehe [Bezahlarten](#bezahlarten) |
-| **Danach** | Sofort fertig, Irgendeine Geheimzahl, Eigene Geheimzahl, Unterschrift | Sofort fertig | gilt nur beim Bezahlen mit Karte |
+| **So wird bezahlt** | Ohne Karte, Karte antippen, Karte ans Handy halten | Ohne Karte | siehe [Bezahlarten](#bezahlarten) |
+| **Danach** | Sofort fertig, Irgendeine Geheimzahl, Eigene Geheimzahl, Unterschrift | Sofort fertig | erscheint nur bei einer Bezahlart mit Karte |
 | **Grüner Haken bleibt** | 3 s, 6 s, 10 s, 20 s | 6 s | an Kasse und Terminal. Antippen schließt ihn an der Kasse früher |
 
 ### Eltern-PIN
@@ -287,6 +294,7 @@ Siehe [Aufkleber](#aufkleber). Die Auswahl wird sofort gespeichert.
 
 | Einstellung | Werte | Voreingestellt | Wirkung |
 |---|---|---|---|
+| **Terminal öffnen** | QR-Code | | mit dem Handy scannen, dann ist es das Terminal |
 | **Im Leerlauf dunkel nach** | 15 s, 30 s, 1 min, 2 min, 5 min, nie | 30 s | schwarzes Bild mit Mond, nicht während einer Zahlung |
 
 ### Technik: Bondrucker
@@ -379,7 +387,7 @@ Im Eltern-Bereich **Einstellungen → Technik → Scanner** öffnen und die Verb
 
 Das ist nur einmal nötig. Danach verbindet er sich beim Einschalten von selbst. Koppeln kann nur das Tablet, nicht die Kasse im Browser.
 
-**Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün und nennt das Produkt oder den Code. Dann **Speichern**.
+**Testen:** Kasse am Tablet öffnen und den Code auf der Einstellungsseite oder eine Packung scannen. Sobald etwas ankommt, wird das Feld grün und nennt das Produkt oder den Code. Fertig.
 
 ### Echte Packungen
 
@@ -458,7 +466,7 @@ Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Druc
 
 4. Unter **Einstellungen → Technik → Bondrucker** den USB-Drucker einschalten und die Papierbreite wählen.
 
-Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen unten rechts. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt, siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
+Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen unten rechts. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
 
 ---
 
@@ -484,7 +492,7 @@ Android liest NFC-Karten nur über eine verschlüsselte Verbindung. Auch „Bild
 
 ![Kasse mit geöffnetem Simulator](images/simulator.webp)
 
-Testet Karten, Geheimzahl und Terminal ohne NFC. Einschalten unter **Einstellungen → Technik → Simulator**, vor dem Spielen wieder ausschalten. Was jeder Knopf tut, steht in [DEV_MODE.md](DEV_MODE.md).
+Testet Karten, Geheimzahl und Terminal ohne NFC. Karten und Geheimzahl wirken nur mit einer [Bezahlart](#bezahlarten) mit Karte. Einschalten unter **Einstellungen → Technik → Simulator**, vor dem Spielen wieder ausschalten. Was jeder Knopf tut, steht in [DEV_MODE.md](DEV_MODE.md).
 
 ---
 
@@ -517,7 +525,7 @@ Diese Adresse braucht keine Anmeldung. Weitere Adressen stehen in der [README](.
 
 Unter **Einstellungen → Technik → Sicherung**. Die Sicherung ist eine einzelne ZIP-Datei auf deinem Handy oder Computer.
 
-**Sichern:** Auf **Sicherung herunterladen** tippen. Am besten nach jedem größeren Umbau und vor jeder Aktualisierung.
+**Sichern:** Auf **Sicherung herunterladen** tippen. Am besten nach jedem größeren Umbau und vor jeder Aktualisierung. Ist die letzte Sicherung älter als 30 Tage, erinnert dich die Seite **Produkte** daran.
 
 **Wiederherstellen:** ZIP-Datei auswählen, auf **Wiederherstellen** tippen und bestätigen. Kasse und Terminal zeigen den alten Stand sofort. Das geht auch auf einem neuen Raspberry Pi.
 
@@ -619,9 +627,10 @@ docker compose up -d --build
 
 Danach Kasse und Terminal einmal neu laden, sonst läuft dort noch die alte Version.
 
-**Von Version 1 auf 2:** Produkte, Karten, Einkäufe, Fotos und Einstellungen bleiben. Die Datenbank wird beim ersten Start ergänzt, Version 1 kann sie danach weiter benutzen. Zwei Dinge prüfen:
+**Von Version 1 auf 2:** Produkte, Karten, Einkäufe, Fotos und Einstellungen bleiben. Die Datenbank wird beim ersten Start ergänzt, Version 1 kann sie danach weiter benutzen. Drei Dinge prüfen:
 
 - Der Simulator bleibt an, wenn der Entwicklermodus an war. Ausschalten unter **Einstellungen → Technik → Simulator**.
+- Voreingestellt ist jetzt „Ohne Karte“. Hast du die Bezahlart nie gewählt, stelle sie unter **Einstellungen → Bezahlen** ein.
 - Der alte Modus „Hardware“ hatte nie eine Funktion und wird zu „Karte ans Handy halten“.
 
 ---
@@ -654,6 +663,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | „NFC einschalten“ kommt immer wieder | In den Chrome-Einstellungen der Seite NFC erlauben. |
 | „Zu oft falsch“ beim Anmelden | Eine Minute warten. Ein Neustart hebt die Sperre auch auf. |
 | Karte mit rotem Kreuz beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
+| Kasse zeigt nur ein Handy und es geht nicht weiter | Sie wartet auf das Terminal. Öffnen über den Code unter **Einstellungen → Bezahlen**, oder dort „Ohne Karte“ wählen. |
 | „Noch keine Karten“ am Terminal | Im Eltern-Bereich unter **Karten** eine anlegen. |
 | Scanner piept, aber nichts landet auf dem Band | **Einstellungen → Technik → Scanner** öffnen, Verbindung wählen und testen. Kasse muss im Vordergrund sein, einmal auf den Bildschirm tippen. Nach einer Aktualisierung die Kasse neu laden. |
 | Test zeigt Buchstaben oder falsche Zeichen | Im Heft des Scanners den Code für das deutsche oder US-Tastatur-Layout scannen, danach echte Packungen neu einlesen. |

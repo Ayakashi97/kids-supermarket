@@ -8,7 +8,7 @@
 {% block icon %}{{ url_for('static', filename='images/icon-terminal-192.png') }}{% endblock %}
 
 {% block head %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}?v=2.1.6">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/terminal.css') }}?v=2.1.7">
 {% endblock %}
 
 {% block content %}
@@ -44,6 +44,7 @@
     </section>
 
     <section class="view" data-view="choose" aria-label="Karte antippen"><div id="cards"></div></section>
+    <button type="button" id="moreCards" aria-label="Weitere Karten" hidden><svg viewBox="0 0 24 24"><path d="M4 8l8 8 8-8"/></svg></button>
 
     <section class="view" data-view="pin" aria-label="Geheimzahl eingeben">
         <div id="pinCard" class="customer"></div>
@@ -75,5 +76,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{{ url_for('static', filename='js/terminal.js') }}?v=2.1.6"></script>
+<script src="{{ url_for('static', filename='js/terminal.js') }}?v=2.1.7"></script>
 {% endblock %}

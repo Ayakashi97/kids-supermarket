@@ -26,7 +26,7 @@ PHOTO_PATH = re.compile(
 )
 TABLES = {"products", "categories", "cards", "transactions", "transaction_items", "settings"}
 # Belong to this server and its parents. Not in the file, and restoring keeps the current values
-DEVICE_SETTINGS = ("admin_pin", "base_url", "ssl_enabled", "ssl_cert_path", "ssl_key_path", "ssl_ca_path", "print_history_json")
+DEVICE_SETTINGS = ("admin_pin", "base_url", "ssl_enabled", "ssl_cert_path", "ssl_key_path", "ssl_ca_path", "print_history_json", "last_backup")
 MAX_UPLOAD = 500 * 1024 * 1024
 MAX_UNPACKED = 1024 * 1024 * 1024
 

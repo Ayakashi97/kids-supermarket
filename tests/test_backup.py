@@ -4,6 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 import zipfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
 
@@ -11,7 +12,7 @@ from app.db import db
 from app.models import Card, Category, Product, Transaction, TransactionItem
 from app.services import backup
 from app.services.socket_events import server_state, socketio
-from app.settings import get_setting
+from app.settings import get_setting, set_setting
 from tests.test_version2 import Version2Test, photo
 
 
@@ -84,6 +85,18 @@ class TestBackup(Version2Test):
         self.upload(undo)
         self.assertEqual(self.state(), changed)
         self.assertEqual([p.name for p in self.uploads.iterdir() if p.name.startswith(".")], [])
+
+    def test_reminder(self):
+        page = lambda: self.web.get("/admin/products").get_data(as_text=True)
+        long_ago = datetime.now(timezone.utc) - timedelta(days=45)
+        self.assertNotIn("Jetzt sichern", page(), "a new shop has nothing to lose")
+        db.session.add(Transaction(total_cents=80, created_at=long_ago))
+        db.session.commit()
+        self.assertIn("noch nie gesichert", page())
+        self.download()
+        self.assertNotIn("Jetzt sichern", page())
+        set_setting("last_backup", long_ago.date().isoformat())
+        self.assertRegex(page(), r"Letzte Sicherung vor 4[456] Tagen")
 
     def test_no_secrets_in_the_file(self):
         self.web.post("/admin/settings", data={"admin_pin": "83746152"})

@@ -262,6 +262,8 @@ document.addEventListener("DOMContentLoaded", () => {
         saveAndRender();
     });
 
+    livePreview.addEventListener("refresh", renderLivePreview); // name or currency changed
+
     // Initial Render
     renderBlocksList();
     renderLivePreview();
