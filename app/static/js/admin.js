@@ -119,8 +119,14 @@ document.querySelectorAll('.nfc').forEach((field) => {
         setWaiting(false);
         field.querySelector('small').textContent = 'Erkannt. Jetzt speichern.';
     });
-    socket.on('registration_refused', ({ message }) => {
+    const stop = (message) => {
+        if (!waiting) return;
         setWaiting(false);
         field.querySelector('small').textContent = message;
-    });
+    };
+    socket.on('registration_refused', ({ message }) => stop(message));
+    // A purchase at the cashier takes over the terminal
+    const interrupted = () => stop('An der Kasse wurde gerade bezahlt. Bitte nochmal auf „Einlesen“ tippen.');
+    socket.on('state', ({ mode }) => { if (mode.startsWith('waiting') && mode !== 'waiting_for_registration') interrupted(); });
+    socket.on('payment_success', interrupted);
 });

@@ -140,6 +140,15 @@ class TestAdmin(Version2Test):
         self.assertTrue(Card.query.filter_by(name="Oma").one().nfc_uid.startswith("TOUCH-"))
         self.assertNotIn("4711", self.web.get("/api/cards").get_data(as_text=True))
 
+    def test_purchases_survive_deleting_the_card(self):
+        card = Card.query.first()
+        db.session.add(Transaction(id=5, total_cents=80, card=card, items=[TransactionItem(product_name="Brezel", price_cents=80, quantity=1)]))
+        db.session.commit()
+        self.web.post(f"/admin/cards/delete/{card.id}")
+        self.assertIsNotNone(db.session.get(Transaction, 5))
+        self.assertIn("Gast", self.web.get("/admin/transactions").get_data(as_text=True))
+        self.assertEqual(self.web.get("/receipt/5").status_code, 200)
+
     def test_shelf_rename_hide_and_delete(self):
         category = Category.query.order_by(Category.sort_order).first()
         names = {p.name for p in Product.query.filter_by(category=category.name)}

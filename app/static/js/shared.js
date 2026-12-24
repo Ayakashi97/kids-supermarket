@@ -62,7 +62,7 @@ function playSound(name) {
     });
 }
 
-// --- Fullscreen behaviour of cashier and terminal ---
+// --- Fullscreen behaviour of cashier and terminal. Returns a function that keeps the screen on ---
 function setupKiosk(orientation) {
     // No going back by accident
     history.pushState(null, '', location.href);
@@ -73,7 +73,7 @@ function setupKiosk(orientation) {
     }, { passive: false });
     document.addEventListener('contextmenu', (event) => event.preventDefault());
 
-    // Screen stays on until 10 minutes after the last touch
+    // Screen stays on until 10 minutes after the last touch or payment
     let wakeLock = null;
     let timer = null;
     const stayAwake = async () => {
@@ -94,6 +94,7 @@ function setupKiosk(orientation) {
     document.addEventListener('pointerdown', wake);
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
     wake();
+    return stayAwake;
 }
 
 // Connects to the server and shows the "no connection" sign while it is unreachable

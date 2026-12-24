@@ -1,5 +1,5 @@
 const socket = connect();
-setupKiosk('portrait');
+const stayAwake = setupKiosk('portrait');
 
 let state = { mode: 'idle' };
 let nfcActive = false;
@@ -40,6 +40,7 @@ function showBriefly(view, seconds) {
 socket.on('state', (next) => {
     const modeChanged = next.mode !== state.mode;
     state = next;
+    stayAwake(); // nobody touches the phone when paying by NFC
     $('amount').textContent = state.total_formatted;
     $('registrationText').textContent = state.registration_target === 'product'
         ? 'Produkt-Tag an die Rückseite halten' : 'Neue Karte an die Rückseite halten';
@@ -162,7 +163,7 @@ function wakeUp() {
     $('sleep').hidden = true;
     clearTimeout(sleepTimer);
     const seconds = Number(state.screen_timeout);
-    if (seconds > 0) sleepTimer = setTimeout(() => { $('sleep').hidden = false; }, seconds * 1000);
+    if (seconds > 0 && state.mode === 'idle') sleepTimer = setTimeout(() => { $('sleep').hidden = false; }, seconds * 1000);
 }
 document.addEventListener('pointerdown', wakeUp);
 wakeUp();

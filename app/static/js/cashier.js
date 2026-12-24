@@ -99,7 +99,7 @@ function addToBelt(id, quantity) {
 }
 
 function changeQuantity(id, delta) {
-    if (!products.has(id) || state.mode !== 'idle') return;
+    if (!products.has(id) || VIEWS[state.mode]) return; // the cart of a running payment is fixed
     if (!belt.has(id)) addToBelt(id, 0);
     const item = belt.get(id);
     item.quantity = Math.min(99, item.quantity + delta);
@@ -187,9 +187,12 @@ socket.on('catalog_changed', refreshCatalog);
 // --- Payment ---
 const VIEWS = { waiting_for_payment: 'card', waiting_for_pin: 'pin', waiting_for_signature: 'signature' };
 let viewTimer = null;
+let viewSince = 0;
+let paySentAt = 0;
 
 function showPayment(view) {
     clearTimeout(viewTimer);
+    viewSince = Date.now();
     $('payment').hidden = !view;
     $('payment').dataset.view = view || '';
     $('cancelButton').hidden = !Object.values(VIEWS).includes(view);
@@ -227,13 +230,15 @@ socket.on('payment_success', (data) => {
 });
 
 press($('payButton'), () => {
-    if (!socket.connected || state.mode !== 'idle') return;
+    // Children tap twice. Without a card, the second tap would buy everything again before the answer arrives
+    if (!socket.connected || VIEWS[state.mode] || Date.now() - paySentAt < 1500) return;
+    paySentAt = Date.now();
     playSound('pay');
     socket.emit('start_payment', { cart: [...belt].map(([id, item]) => ({ id, quantity: item.quantity })) });
 });
 press($('cancelButton'), () => { playSound('remove'); socket.emit('cancel_payment'); });
 press($('payment'), (event) => {
-    if ($('payment').dataset.view === 'success' && !event.target.closest('#printButton')) showPayment(VIEWS[state.mode]);
+    if ($('payment').dataset.view === 'success' && Date.now() - viewSince > 1000 && !event.target.closest('#printButton')) showPayment(VIEWS[state.mode]);
 });
 press($('printButton'), () => {
     $('printButton').disabled = true;
