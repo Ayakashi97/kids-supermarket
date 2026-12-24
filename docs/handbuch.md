@@ -555,7 +555,7 @@ git pull
 > **Version 2 liegt noch nicht in `main`.** Bis dahin statt `git pull` diesen Befehl nehmen, danach reicht wieder `git pull`:
 >
 > ```bash
-> git fetch && git switch version-2
+> git fetch && git switch version-2 && git pull
 > ```
 
 Meldet Git Änderungen an `docker-compose.yml`, zum Beispiel wegen des Druckers: vorher `git stash`, danach `git stash pop`.
@@ -563,6 +563,8 @@ Meldet Git Änderungen an `docker-compose.yml`, zum Beispiel wegen des Druckers:
 ```bash
 docker compose up -d --build
 ```
+
+Danach Kasse und Terminal einmal neu laden, sonst läuft dort noch die alte Version.
 
 **Von Version 1 auf 2:** Produkte, Karten, Einkäufe, Fotos und Einstellungen bleiben. Die Datenbank wird beim ersten Start ergänzt, Version 1 kann sie danach weiter benutzen. Zwei Dinge prüfen:
 
@@ -600,7 +602,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | „Zu oft falsch“ beim Anmelden | Eine Minute warten. Ein Neustart hebt die Sperre auch auf. |
 | Karte mit rotem Kreuz beim Bezahlen | Karte ist nicht angelegt oder ausgeschaltet. Unter **Karten** nachsehen. |
 | „Noch keine Karten“ am Terminal | Im Eltern-Bereich unter **Karten** eine anlegen. |
-| Scanner piept, aber nichts landet auf dem Band | **Einstellungen → Technik → Scanner** öffnen, Verbindung wählen und testen. Kasse muss im Vordergrund sein. |
+| Scanner piept, aber nichts landet auf dem Band | **Einstellungen → Technik → Scanner** öffnen, Verbindung wählen und testen. Kasse muss im Vordergrund sein, einmal auf den Bildschirm tippen. Nach einer Aktualisierung die Kasse neu laden. |
 | Test zeigt Buchstaben oder falsche Zeichen | Im Heft des Scanners den Code für das deutsche oder US-Tastatur-Layout scannen, danach echte Packungen neu einlesen. |
 | Scanner lässt sich nicht koppeln | Er merkt sich oft das alte Gerät: Kopplung dort löschen, im Heft den Code zum Zurücksetzen scannen, neu koppeln. |
 | Scanner reagiert erst beim zweiten Mal | Er war eingeschlafen. Die Schlafzeit steht oft im Heft und lässt sich verlängern. |
