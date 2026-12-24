@@ -11,14 +11,14 @@
     <link rel="icon" type="image/png" href="{% block icon %}{{ url_for('static', filename='images/icon-cashier-192.png') }}{% endblock %}">
     <link rel="apple-touch-icon" href="{{ self.icon() }}">
     <title>{% block title %}Kinder-Supermarkt{% endblock %}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.1.10">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}?v=2.1.11">
     {% block head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}"{% block body_attrs %}{% endblock %}>
 {% block content %}{% endblock %}
 <script src="{{ url_for('static', filename='vendor/socket.io.min.js') }}?v=4.8.4"></script>
-<script src="{{ url_for('static', filename='js/shared.js') }}?v=2.1.10"></script>
-<script src="{{ url_for('static', filename='js/images.js') }}?v=2.1.10"></script>
+<script src="{{ url_for('static', filename='js/shared.js') }}?v=2.1.11"></script>
+<script src="{{ url_for('static', filename='js/images.js') }}?v=2.1.11"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

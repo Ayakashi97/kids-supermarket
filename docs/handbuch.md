@@ -54,13 +54,16 @@ Android zeigt das Vollbild nur über [HTTPS](#https). Mit HTTP öffnet das Symbo
 Kinder müssen dafür nicht lesen können:
 
 1. **Links** ein Fach antippen. Das Regal bekommt die Farbe des Fachs.
-2. **In der Mitte** Ware antippen. Sie liegt danach auf dem Kassenband.
+2. **In der Mitte** Ware antippen. Sie fährt auf dem Kassenband von links nach rechts zur Kasse, dann zählt der Preis hoch.
 3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab vier Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
 4. **Die grüne Taste** startet das Bezahlen.
 
 Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Er steht auf jeder Seite an derselben Stelle, nach der letzten geht es wieder von vorn los. Fächer ohne Produkte zeigt die Kasse nicht.
 
 - Ist die grüne Taste blass, liegt noch nichts auf dem Band.
+- Kinder müssen nicht auf die Bewegung warten. Tippen, Scannen und Bezahlen gehen sofort.
+- Nach dem Bezahlen fährt der Einkauf vom Band.
+- Stören die Bewegungen, am Tablet in den Bedienungshilfen „Bewegung reduzieren“ (iPad) oder „Animationen entfernen“ (Android) einschalten. Dann liegt alles sofort da.
 - Nach einem Neuladen liegt der Einkauf noch da.
 - Vorgesehen sind eine Kasse und ein Terminal. Mehrere offene Kassen teilen sich eine Zahlung.
 

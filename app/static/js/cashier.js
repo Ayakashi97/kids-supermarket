@@ -92,54 +92,172 @@ function productButton(product) {
 }
 
 // --- Conveyor belt (cart) ---
+// quantity counts at once, shown follows when the piece has arrived. So nobody ever waits for an animation
+const RIDE = 600; // ms, as in main.css
+const EASE = 'cubic-bezier(.25, .7, .3, 1)';
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let onTheWay = 0;
+
 function addToBelt(id, quantity) {
     const button = el('button', { type: 'button' });
     press(button, () => { playSound('remove'); changeQuantity(id, -1); });
-    belt.set(id, { quantity, button });
+    belt.set(id, { quantity, shown: quantity, button });
     $('beltSurface').append(button);
 }
 
 function changeQuantity(id, delta) {
     if (!products.has(id) || VIEWS[state.mode]) return; // the cart of a running payment is fixed
-    if (!belt.has(id)) addToBelt(id, 0);
+    const isNew = !belt.has(id);
+    const quantity = Math.min(99, (isNew ? 0 : belt.get(id).quantity) + delta);
+    if (quantity < 0 || (!isNew && quantity === belt.get(id).quantity)) return;
+
+    const places = beltPlaces();
+    if (isNew) addToBelt(id, 0);
     const item = belt.get(id);
-    item.quantity = Math.min(99, item.quantity + delta);
-    if (delta > 0) $('beltSurface').style.setProperty('--offset', `${beltOffset -= 60}px`);
-    if (item.quantity > 0) {
+    item.quantity = quantity;
+    if (delta < 0) liftOff(id);
+    item.shown = Math.min(item.shown, quantity);
+    if (quantity > 0) {
         renderItem(id);
     } else {
         item.button.remove();
         belt.delete(id);
     }
     afterBeltChange();
+    settle(places);
+    if (delta > 0) {
+        runBelt(240);
+        bring(id, isNew);
+    } else {
+        showTotal();
+    }
 }
 
 // Up to three pieces lie there as a pile, from four on the number is added
 function renderItem(id) {
-    const { quantity, button } = belt.get(id);
+    const { quantity, shown, button } = belt.get(id);
     const product = products.get(id);
-    const pieces = Math.min(quantity, 3);
+    const pieces = Math.min(Math.max(shown, 1), 3);
     button.replaceChildren(...Array.from({ length: pieces }, (_, i) => {
         const img = pictureOf(product);
         const shift = i - (pieces - 1) / 2;
         img.style.transform = `translate(${shift * 17}%, ${shift * 7}%) scale(${1 - (pieces - 1) * 0.08})`;
         return img;
-    }), ...(quantity > 3 ? [el('b', { textContent: quantity })] : []));
+    }), ...(shown > 3 ? [el('b', { textContent: shown })] : []));
     button.setAttribute('aria-label', `${quantity} mal ${product.name}, eins wegnehmen`);
 }
 
+// The paid goods stay in sight until the success screen closes, then they leave
 function clearBelt() {
+    const goods = [...belt].map(([id, item]) => {
+        item.shown = item.quantity;
+        renderItem(id);
+        item.button.getAnimations().forEach((animation) => animation.cancel());
+        item.button.disabled = true;
+        return [item.button, placeOf(item.button)];
+    });
+    goods.forEach(([button, place]) => Object.assign(button.style, place));
     belt.clear();
-    $('beltSurface').replaceChildren();
+    $('beltTop').replaceChildren(...goods.map(([button]) => button));
     afterBeltChange();
+    showTotal(true);
+    if ($('payment').hidden) driveAway();
 }
 
 function afterBeltChange() {
     layoutBelt();
-    const total = [...belt].reduce((sum, [id, item]) => sum + products.get(id).price_cents * item.quantity, 0);
-    $('total').textContent = formatPrice(total);
     $('payButton').disabled = belt.size === 0;
     sessionStorage.setItem('belt', JSON.stringify([...belt].map(([id, item]) => [id, item.quantity])));
+}
+
+// The total counts up to everything that has arrived
+let shownTotal = 0;
+let counting = null;
+function showTotal(atOnce) {
+    const goal = [...belt].reduce((sum, [id, item]) => sum + products.get(id).price_cents * item.shown, 0);
+    const from = shownTotal;
+    const start = performance.now();
+    cancelAnimationFrame(counting);
+    const step = (now) => {
+        const part = atOnce || calm.matches || document.hidden ? 1 : Math.min(1, Math.max(0, (now - start) / 200));
+        shownTotal = Math.round(from + (goal - from) * part);
+        $('total').textContent = formatPrice(shownTotal);
+        $('total').setAttribute('aria-busy', part < 1); // read out only the result
+        if (part < 1) counting = requestAnimationFrame(step);
+    };
+    step(start);
+}
+
+// --- How things move on the belt: from the left towards the register ---
+const placeOf = (button) => Object.fromEntries(Object.entries({
+    left: button.offsetLeft, top: button.offsetTop, width: button.offsetWidth, height: button.offsetHeight,
+}).map(([key, value]) => [key, `${value}px`]));
+const beltPlaces = () => new Map([...belt.values()].map(({ button }) => [button, button.getBoundingClientRect()]));
+
+function runBelt(distance) {
+    $('beltSurface').style.setProperty('--offset', `${beltOffset += distance}px`);
+}
+
+// Everything glides from where it was to its new place, new goods come in from the left
+function settle(places) {
+    if (calm.matches) return;
+    const surface = $('beltSurface').getBoundingClientRect();
+    belt.forEach(({ button }) => {
+        const old = places.get(button);
+        const x = old ? old.left - surface.left - button.offsetLeft : -(button.offsetLeft + button.offsetWidth);
+        const y = old ? old.top - surface.top - button.offsetTop : 0;
+        const scale = old ? old.width / button.offsetWidth : 1;
+        if (Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(scale - 1) < 0.01) return;
+        button.getAnimations().forEach((animation) => animation.cancel());
+        button.animate([{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: 'none' }], { duration: RIDE, easing: EASE });
+    });
+}
+
+// A single piece above the belt, for example on its way to a pile
+function loosePiece(id, keyframes, options) {
+    const piece = el('span', { style: placeOf(belt.get(id).button) }, pictureOf(products.get(id)));
+    $('beltTop').append(piece);
+    piece.animate(keyframes, options);
+    setTimeout(() => piece.remove(), options.duration);
+}
+
+function bring(id, isNew) {
+    const item = belt.get(id);
+    const arrive = () => {
+        if (belt.get(id) !== item) return; // taken away or paid meanwhile
+        item.shown = Math.min(item.quantity, item.shown + 1);
+        renderItem(id);
+        showTotal();
+    };
+    if (calm.matches || onTheWay >= 8) { arrive(); return; }
+    if (!isNew) {
+        const { offsetLeft: left, offsetWidth: size } = item.button;
+        loosePiece(id, [
+            { transform: `translateX(${-left - size}px)` },
+            { transform: `translate(${-size * 0.35}px, ${-size * 0.22}px)`, offset: 0.7 },
+            { transform: 'none' },
+        ], { duration: RIDE, easing: EASE });
+    }
+    onTheWay++;
+    setTimeout(() => { onTheWay--; arrive(); }, RIDE);
+}
+
+function liftOff(id) {
+    if (calm.matches) return;
+    loosePiece(id, [{ transform: 'none' }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 250, easing: 'ease-out' });
+}
+
+function driveAway() {
+    const goods = $('beltTop').querySelectorAll('button:not(.gone)');
+    if (!goods.length) return;
+    const distance = $('beltSurface').clientWidth;
+    if (!calm.matches) runBelt(distance);
+    goods.forEach((button) => {
+        button.classList.add('gone');
+        if (calm.matches) { button.remove(); return; }
+        button.animate([{ transform: 'none' }, { transform: `translateX(${distance}px)` }], { duration: RIDE, easing: 'ease-in', fill: 'forwards' });
+        setTimeout(() => button.remove(), RIDE);
+    });
 }
 
 // Largest size at which everything fits without scrolling
@@ -168,6 +286,7 @@ function applyCatalog(next, savedBelt) {
         renderItem(id);
     });
     afterBeltChange();
+    showTotal(true);
 }
 
 let catalogOutdated = false;
@@ -196,6 +315,7 @@ function showPayment(view) {
     $('payment').hidden = !view;
     $('payment').dataset.view = view || '';
     $('cancelButton').hidden = !Object.values(VIEWS).includes(view);
+    if (!view) driveAway();
     if (!view && catalogOutdated) refreshCatalog();
 }
 
@@ -219,7 +339,6 @@ socket.on('pin_error', showError);
 let transactionId = null;
 socket.on('payment_success', (data) => {
     transactionId = data.transaction_id;
-    clearBelt();
     $('customerPhoto').hidden = !data.card_image_url;
     if (data.card_image_url) $('customerPhoto').src = data.card_image_url;
     $('signature').hidden = !data.signature_data;
@@ -229,6 +348,7 @@ socket.on('payment_success', (data) => {
     $('printButton').className = '';
     playSound('paid');
     showPayment('success');
+    clearBelt();
     viewTimer = setTimeout(() => showPayment(VIEWS[state.mode]), state.success_seconds * 1000);
 });
 

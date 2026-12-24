@@ -45,6 +45,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Die Meldungen zu HTTPS sind ohne Fachbegriffe und nennen den Befehl zum Neustart.
 
 #### Kasse und Terminal
+- Das Kassenband bewegt sich: Neue Ware fährt von links ein, gleiche Ware landet auf ihrem Stapel, dann zählt der Preis hoch. Nach dem Bezahlen fährt der Einkauf weg. Das erste Teil liegt jetzt rechts an der Kasse.
 - Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
 - Nach dem Bezahlen erklingt ein heller Doppelton wie an einem echten Kartenterminal. Bei „Ohne Karte“ überlagern sich die Töne nicht mehr.
