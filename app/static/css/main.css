@@ -51,8 +51,8 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 
 /* Goods stand on the shelf board, the price tag hangs on its edge */
 #shelf {
-    grid-area: shelf; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr));
-    margin: 16px; border-radius: 0 22px 22px 22px; overflow: hidden;
+    grid-area: shelf; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr));
+    margin: 16px; border-radius: 22px; overflow: hidden;
     background: linear-gradient(rgba(255, 255, 255, .6), rgba(255, 255, 255, .6)), var(--c);
 }
 #shelf > * { min-width: 0; display: grid; grid-template-rows: minmax(0, 1fr) 50px; padding: 0; background: none; }
@@ -66,10 +66,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #belt { grid-area: belt; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; margin-right: -1px; padding: 16px 0 max(16px, env(safe-area-inset-bottom)) 16px; background: #22282c; }
 #beltSurface, #beltTop { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 14px; }
 #beltSurface {
-    direction: rtl; display: grid; grid-template-columns: var(--grid); justify-items: center; align-content: center;
+    display: grid; grid-template-columns: var(--grid); justify-items: center; align-content: center;
     padding: 8px;
-    background: repeating-linear-gradient(90deg, #66727a 0 56px, #5c6870 56px 60px) var(--offset, 0) 0;
-    transition: background-position .6s cubic-bezier(.25, .7, .3, 1);
+    background: repeating-linear-gradient(90deg, #66727a 0 56px, #5c6870 56px 60px);
+    transition: background-position 0s cubic-bezier(.25, .7, .3, 1); /* time and easing as in cashier.js */
 }
 #beltSurface button { position: relative; width: var(--size); height: var(--size); }
 #belt button { padding: 0; background: none; transform-origin: 0 0; }
@@ -129,11 +129,27 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     #register { grid-template: minmax(0, 1fr) / 1fr 1fr; }
     #payButton svg { width: 64px; }
 }
-@media (max-height: 560px) and (min-width: 801px) {
+@media (max-height: 640px) and (min-width: 801px) {
     .cashier { grid-template-rows: 20px minmax(0, 1fr) 140px; }
     #register { grid-template-rows: 40px minmax(0, 1fr); gap: 8px; }
     #total { font-size: 30px; }
     #payButton { padding: 0 0 6px; }
     #payButton svg { width: 52px; }
+    #shelves > * { padding: 7px; }
+    #shelf > * { grid-template-rows: minmax(0, 1fr) 40px; }
+    #belt b { min-width: 28px; font-size: 20px; line-height: 28px; }
+    #shelf .goods { padding-top: 12px; }
+    #shelf .edge b { font-size: 22px; line-height: 30px; }
+    #shelf .edge .name { font-size: 18px; line-height: 30px; }
+}
+@media (min-width: 1500px) and (min-height: 900px) {
+    .cashier { grid-template-rows: 48px minmax(0, 1fr) 270px; grid-template-columns: 170px minmax(0, 1fr) 320px; }
+    #register { grid-template-rows: 80px minmax(0, 1fr); }
+    #total { font-size: 56px; }
+    #payButton svg { width: 120px; }
+    #shelf > * { grid-template-rows: minmax(0, 1fr) 66px; }
+    #shelf .edge b { font-size: 36px; line-height: 48px; }
+    #shelf .edge .name { font-size: 28px; line-height: 48px; }
+    #belt b { min-width: 46px; font-size: 32px; line-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

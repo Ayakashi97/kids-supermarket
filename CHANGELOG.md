@@ -45,11 +45,14 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Die Meldungen zu HTTPS sind ohne Fachbegriffe und nennen den Befehl zum Neustart.
 
 #### Kasse und Terminal
-- Das Kassenband bewegt sich: Neue Ware fährt von links ein, gleiche Ware landet auf ihrem Stapel, dann zählt der Preis hoch. Nach dem Bezahlen fährt der Einkauf weg. Das erste Teil liegt jetzt rechts an der Kasse.
+- Das Kassenband bewegt sich: Neue Ware kommt von links, und Band und Ware rücken zusammen einen Platz weiter. Gleiche Ware fällt auf ihren Stapel, das Band steht dabei still. Nach dem Bezahlen fährt der Einkauf weg.
+- Die Anzahl steht schon ab zwei Stück am Stapel, vorher erst ab vier.
+- Jedes Regal zeigt immer alle eingestellten Plätze, auch wenn einige leer sind. So ist die Ware in jedem Fach gleich groß. Die Einstellung heißt jetzt „Plätze im Regal“.
+- Auf kleinen Tablets ist mehr Platz für Regal und Fächer, auf großen Bildschirmen sind Preise, Band und Tasten größer.
 - Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
 - Nach dem Bezahlen erklingt ein heller Doppelton wie an einem echten Kartenterminal. Bei „Ohne Karte“ überlagern sich die Töne nicht mehr.
-- Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt.
+- Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt. Das Emoji eines Kunden steht nur noch im Bild, nicht noch einmal neben dem Namen.
 
 #### Dokumentation
 - Neu im Handbuch: Scanner, Aufkleber, App im Vollbild, Ein- und Ausschalten und mehr Hilfe bei Problemen.
@@ -58,6 +61,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ### 🐛 Behoben
 
+- Die Ecken des Regals passten nur zum obersten Fach. Beim untersten blieb eine Lücke zwischen Reiter und Regal.
+- Beim Bearbeiten liefen Felder unten sichtbar unter die Knöpfe. Die Leiste reicht jetzt über die ganze Karte und hat eine Trennlinie.
 - „Gespeichert“ und Fehlermeldungen in den Einstellungen lagen außerhalb des sichtbaren Bereichs.
 - Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
 - Ein Bondrucker ohne Papier legte den ganzen Server lahm. Jetzt gibt er nach 5 Sekunden auf, und alle anderen spielen weiter.

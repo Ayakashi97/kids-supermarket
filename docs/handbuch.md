@@ -54,8 +54,8 @@ Android zeigt das Vollbild nur über [HTTPS](#https). Mit HTTP öffnet das Symbo
 Kinder müssen dafür nicht lesen können:
 
 1. **Links** ein Fach antippen. Das Regal bekommt die Farbe des Fachs.
-2. **In der Mitte** Ware antippen. Sie fährt auf dem Kassenband von links nach rechts zur Kasse, dann zählt der Preis hoch.
-3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab vier Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
+2. **In der Mitte** Ware antippen. Sie kommt links aufs Kassenband, und das Band rückt einen Platz weiter Richtung Kasse. Der Preis stimmt sofort.
+3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab zwei Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
 4. **Die grüne Taste** startet das Bezahlen.
 
 Passt nicht alles auf den Bildschirm, erscheint ein großer Pfeil zum Weiterblättern. Er steht auf jeder Seite an derselben Stelle, nach der letzten geht es wieder von vorn los. Fächer ohne Produkte zeigt die Kasse nicht.
@@ -246,11 +246,11 @@ Alles wirkt sofort an Kasse und Terminal, nur die HTTPS-Verbindung braucht einen
 | **Währung** | bis 8 Zeichen, auch leer | € | hinter dem Preis am Terminal, auf dem Bon und bei den Einkäufen. „Taler“ und „Muscheln“ gehen auch |
 | **Preise am Regal** | An, Aus | An | Preisschilder an der Kasse |
 | **Namen am Regal** | An, Aus | Aus | Produktnamen an der Kasse, für Kinder, die schon lesen |
-| **Produkte auf einmal** | bis 4, bis 6, bis 8 | bis 8 | Weniger Produkte werden größer. Der Rest kommt über den Pfeil |
+| **Plätze im Regal** | 4, 6, 8 | 8 | Jedes Fach zeigt gleich viele Plätze, auch wenn einige leer sind. Weniger Plätze sind größer. Der Rest kommt über den Pfeil |
 | **Töne** | Normal, Leise, Aus | Normal | Töne an Kasse und Terminal |
 | **Bildschirm bleibt an** | 10 min, 30 min, 1 Stunde, immer | 10 min | so lange nach der letzten Berührung oder Zahlung. Der Browser erlaubt das nur über [HTTPS](#https), sonst gilt die Einstellung des Geräts |
 
-So sieht die Kasse mit eigener Farbe, Namen und höchstens vier Plätzen aus:
+So sieht die Kasse mit eigener Farbe, Namen und vier Plätzen aus:
 
 ![Kasse mit lila Markise, Namen und Pfeil](images/kasse-angepasst.webp)
 

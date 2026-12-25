@@ -53,8 +53,9 @@ socket.on('state', (next) => {
 });
 
 // --- Customers ---
+const EMOJI = /\p{Extended_Pictographic}(?:\p{Emoji_Modifier}|\ufe0f|\u200d\p{Extended_Pictographic})*/u;
 function avatar({ name, image_url: imageUrl }) {
-    const emoji = name.match(/\p{Extended_Pictographic}/u);
+    const emoji = name.match(EMOJI);
     return el('span', { className: 'avatar' }, imageUrl ? el('img', { src: imageUrl, alt: '' }) : (emoji ? emoji[0] : name.slice(0, 1).toUpperCase()));
 }
 function renderCustomer(box, card) {
@@ -62,7 +63,8 @@ function renderCustomer(box, card) {
 }
 function renderCards() {
     $('cards').replaceChildren(...state.cards.map((card) => {
-        const button = el('button', { type: 'button' }, avatar(card), card.name);
+        const button = el('button', { type: 'button' }, avatar(card),
+            card.image_url ? card.name : card.name.replace(EMOJI, '').trim()); // the emoji is already the picture
         // click instead of press: the list can be scrolled
         button.addEventListener('click', () => { playSound('add'); socket.emit('card_selected', { id: card.id }); });
         return button;

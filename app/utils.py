@@ -30,7 +30,8 @@ def image_url(image_path: str):
 
 def avatar(name: str) -> str:
     """What a customer without a photo looks like: the emoji of the name, otherwise the initial. Same as in terminal.js."""
-    emoji = re.search("[\u2600-\u27bf\U0001f300-\U0001faff]", name or "")
+    picture = "[\u2600-\u27bf\U0001f300-\U0001faff]"
+    emoji = re.search(f"{picture}(?:[\U0001f3fb-\U0001f3ff\ufe0f]|\u200d{picture})*", name or "")
     return emoji[0] if emoji else (name or "?")[0].upper()
 
 

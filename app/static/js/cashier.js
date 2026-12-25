@@ -1,4 +1,4 @@
-const MIN_SHELF_BUTTON = 92; // 80px button + 12px gap
+const MIN_SHELF_BUTTON = 84; // 72px button + 12px gap
 
 const socket = connect();
 const stayAwake = setupKiosk('landscape');
@@ -42,6 +42,10 @@ function renderShelves() {
         press(more, () => { playSound('page'); shelfPage++; renderShelves(); });
         nav.append(more);
     }
+    // The shelf is square where the open tab joins it at a corner
+    const joins = (tab) => (tab && tab.getAttribute('aria-pressed') === 'true' ? '0' : '');
+    $('shelf').style.borderTopLeftRadius = joins(nav.firstElementChild);
+    $('shelf').style.borderBottomLeftRadius = joins(nav.lastElementChild);
 }
 
 function openShelf(id) {
@@ -57,26 +61,21 @@ function renderProducts() {
     const shelf = catalog.shelves.find((s) => s.id === shelfId);
     if (!shelf) { main.replaceChildren(); return; }
 
-    const paged = shelf.products.length > catalog.products_per_page;
-    const perPage = paged ? catalog.products_per_page - 1 : catalog.products_per_page;
+    // Every shelf has the same places, whether they are filled or not
+    const places = catalog.products_per_page;
+    const paged = shelf.products.length > places;
+    const perPage = paged ? places - 1 : places;
     if (productPage * perPage >= shelf.products.length) productPage = 0;
     const cells = shelf.products.slice(productPage * perPage, (productPage + 1) * perPage).map(productButton);
-    const emptyPlace = () => el('div', {}, el('span'), el('span', { className: 'edge' }));
+    while (cells.length < perPage) cells.push(el('div', {}, el('span'), el('span', { className: 'edge' })));
     if (paged) {
-        while (cells.length < perPage) cells.push(emptyPlace());
         const more = el('button', { type: 'button' }, el('span', { className: 'goods' }, arrowIcon()), el('span', { className: 'edge' }));
         more.setAttribute('aria-label', 'Weitere Produkte');
         press(more, () => { playSound('page'); productPage++; renderProducts(); });
         cells.push(more);
     }
-
-    const rows = cells.length <= 3 ? 1 : 2;
-    const columns = Math.ceil(cells.length / rows);
-    // Empty places keep the shelf boards complete
-    while (cells.length < rows * columns) cells.push(emptyPlace());
     main.style.setProperty('--c', shelf.color);
-    main.style.setProperty('--rows', rows);
-    main.style.setProperty('--columns', columns);
+    main.style.setProperty('--columns', places / 2);
     main.replaceChildren(...cells);
 }
 
@@ -92,17 +91,17 @@ function productButton(product) {
 }
 
 // --- Conveyor belt (cart) ---
-// quantity counts at once, shown follows when the piece has arrived. So nobody ever waits for an animation
-const RIDE = 600; // ms, as in main.css
+// Belt and goods always move together: same distance, time and easing. Quantity and total never wait for it
+const RIDE = 350; // ms
 const EASE = 'cubic-bezier(.25, .7, .3, 1)';
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-let onTheWay = 0;
 
+// The newest lies on the left, the first one is closest to the register
 function addToBelt(id, quantity) {
     const button = el('button', { type: 'button' });
     press(button, () => { playSound('remove'); changeQuantity(id, -1); });
-    belt.set(id, { quantity, shown: quantity, button });
-    $('beltSurface').append(button);
+    belt.set(id, { quantity, button });
+    $('beltSurface').prepend(button);
 }
 
 function changeQuantity(id, delta) {
@@ -111,12 +110,10 @@ function changeQuantity(id, delta) {
     const quantity = Math.min(99, (isNew ? 0 : belt.get(id).quantity) + delta);
     if (quantity < 0 || (!isNew && quantity === belt.get(id).quantity)) return;
 
-    const places = beltPlaces();
+    const places = new Map([...belt.values()].map(({ button }) => [button, button.getBoundingClientRect()]));
     if (isNew) addToBelt(id, 0);
     const item = belt.get(id);
     item.quantity = quantity;
-    if (delta < 0) liftOff(id);
-    item.shown = Math.min(item.shown, quantity);
     if (quantity > 0) {
         renderItem(id);
     } else {
@@ -124,139 +121,84 @@ function changeQuantity(id, delta) {
         belt.delete(id);
     }
     afterBeltChange();
-    settle(places);
-    if (delta > 0) {
-        runBelt(240);
-        bring(id, isNew);
-    } else {
-        showTotal();
-    }
+    if (isNew || quantity === 0) settle(places);
+    if (delta > 0 && !item.button.getAnimations().length) dropOn(item.button); // unless it is just riding in
 }
 
-// Up to three pieces lie there as a pile, from four on the number is added
+// Up to three pieces lie there as a pile, from two on with their number
 function renderItem(id) {
-    const { quantity, shown, button } = belt.get(id);
+    const { quantity, button } = belt.get(id);
     const product = products.get(id);
-    const pieces = Math.min(Math.max(shown, 1), 3);
+    const pieces = Math.min(quantity, 3);
     button.replaceChildren(...Array.from({ length: pieces }, (_, i) => {
         const img = pictureOf(product);
         const shift = i - (pieces - 1) / 2;
         img.style.transform = `translate(${shift * 17}%, ${shift * 7}%) scale(${1 - (pieces - 1) * 0.08})`;
         return img;
-    }), ...(shown > 3 ? [el('b', { textContent: shown })] : []));
+    }), ...(quantity > 1 ? [el('b', { textContent: quantity })] : []));
     button.setAttribute('aria-label', `${quantity} mal ${product.name}, eins wegnehmen`);
 }
 
-// The paid goods stay in sight until the success screen closes, then they leave
+function afterBeltChange() {
+    layoutBelt();
+    $('total').textContent = formatPrice([...belt].reduce((sum, [id, item]) => sum + products.get(id).price_cents * item.quantity, 0));
+    $('payButton').disabled = belt.size === 0;
+    sessionStorage.setItem('belt', JSON.stringify([...belt].map(([id, item]) => [id, item.quantity])));
+}
+
+function runBelt(distance, duration) {
+    $('beltSurface').style.transitionDuration = `${duration}ms`;
+    $('beltSurface').style.backgroundPositionX = `${beltOffset += distance}px`;
+}
+
+// Everything glides from where it was to its new place, a new kind comes in from the left.
+function settle(places) {
+    const surface = $('beltSurface');
+    if (calm.matches || surface.dataset.rows > 1) return; // in several rows it would fly across the others
+    const edge = surface.getBoundingClientRect().left;
+    const buttons = [...surface.children];
+    const next = buttons[0] && !places.has(buttons[0]) ? places.get(buttons[1]) : null;
+    buttons.forEach((button) => {
+        const size = button.offsetWidth;
+        const old = places.get(button) || { left: (next ? next.left : edge + button.offsetLeft) - size, width: size };
+        const x = old.left - edge - button.offsetLeft;
+        const scale = old.width / size;
+        button.getAnimations().forEach((animation) => animation.cancel());
+        if (Math.abs(x) < 1 && Math.abs(scale - 1) < 0.01) return;
+        button.animate([{ transform: `translateX(${x}px) scale(${scale})` }, { transform: 'none' }], { duration: RIDE, easing: EASE });
+    });
+    if (buttons[0] && !places.has(buttons[0])) runBelt(buttons[0].offsetWidth, RIDE);
+}
+
+// One more of the same falls onto its pile, the belt stands still
+function dropOn(button) {
+    if (calm.matches) return;
+    [...button.querySelectorAll('img')].at(-1).animate({ translate: ['0 -40%', '0 0'], opacity: [0, 1] }, { duration: 180, easing: 'ease-out' });
+}
+
+// The paid goods stay in sight until the success screen closes, then the belt takes them away
 function clearBelt() {
-    const goods = [...belt].map(([id, item]) => {
-        item.shown = item.quantity;
-        renderItem(id);
-        item.button.getAnimations().forEach((animation) => animation.cancel());
-        item.button.disabled = true;
-        return [item.button, placeOf(item.button)];
+    const goods = [...belt.values()].map(({ button }) => {
+        button.getAnimations().forEach((animation) => animation.cancel());
+        button.disabled = true;
+        return [button, { left: `${button.offsetLeft}px`, top: `${button.offsetTop}px`, width: `${button.offsetWidth}px`, height: `${button.offsetHeight}px` }];
     });
     goods.forEach(([button, place]) => Object.assign(button.style, place));
     belt.clear();
     $('beltTop').replaceChildren(...goods.map(([button]) => button));
     afterBeltChange();
-    showTotal(true);
-    if ($('payment').hidden) driveAway();
-}
-
-function afterBeltChange() {
-    layoutBelt();
-    $('payButton').disabled = belt.size === 0;
-    sessionStorage.setItem('belt', JSON.stringify([...belt].map(([id, item]) => [id, item.quantity])));
-}
-
-// The total counts up to everything that has arrived
-let shownTotal = 0;
-let counting = null;
-function showTotal(atOnce) {
-    const goal = [...belt].reduce((sum, [id, item]) => sum + products.get(id).price_cents * item.shown, 0);
-    const from = shownTotal;
-    const start = performance.now();
-    cancelAnimationFrame(counting);
-    const step = (now) => {
-        const part = atOnce || calm.matches || document.hidden ? 1 : Math.min(1, Math.max(0, (now - start) / 200));
-        shownTotal = Math.round(from + (goal - from) * part);
-        $('total').textContent = formatPrice(shownTotal);
-        $('total').setAttribute('aria-busy', part < 1); // read out only the result
-        if (part < 1) counting = requestAnimationFrame(step);
-    };
-    step(start);
-}
-
-// --- How things move on the belt: from the left towards the register ---
-const placeOf = (button) => Object.fromEntries(Object.entries({
-    left: button.offsetLeft, top: button.offsetTop, width: button.offsetWidth, height: button.offsetHeight,
-}).map(([key, value]) => [key, `${value}px`]));
-const beltPlaces = () => new Map([...belt.values()].map(({ button }) => [button, button.getBoundingClientRect()]));
-
-function runBelt(distance) {
-    $('beltSurface').style.setProperty('--offset', `${beltOffset += distance}px`);
-}
-
-// Everything glides from where it was to its new place, new goods come in from the left
-function settle(places) {
-    if (calm.matches) return;
-    const surface = $('beltSurface').getBoundingClientRect();
-    belt.forEach(({ button }) => {
-        const old = places.get(button);
-        const x = old ? old.left - surface.left - button.offsetLeft : -(button.offsetLeft + button.offsetWidth);
-        const y = old ? old.top - surface.top - button.offsetTop : 0;
-        const scale = old ? old.width / button.offsetWidth : 1;
-        if (Math.abs(x) < 1 && Math.abs(y) < 1 && Math.abs(scale - 1) < 0.01) return;
-        button.getAnimations().forEach((animation) => animation.cancel());
-        button.animate([{ transform: `translate(${x}px, ${y}px) scale(${scale})` }, { transform: 'none' }], { duration: RIDE, easing: EASE });
-    });
-}
-
-// A single piece above the belt, for example on its way to a pile
-function loosePiece(id, keyframes, options) {
-    const piece = el('span', { style: placeOf(belt.get(id).button) }, pictureOf(products.get(id)));
-    $('beltTop').append(piece);
-    piece.animate(keyframes, options);
-    setTimeout(() => piece.remove(), options.duration);
-}
-
-function bring(id, isNew) {
-    const item = belt.get(id);
-    const arrive = () => {
-        if (belt.get(id) !== item) return; // taken away or paid meanwhile
-        item.shown = Math.min(item.quantity, item.shown + 1);
-        renderItem(id);
-        showTotal();
-    };
-    if (calm.matches || onTheWay >= 8) { arrive(); return; }
-    if (!isNew) {
-        const { offsetLeft: left, offsetWidth: size } = item.button;
-        loosePiece(id, [
-            { transform: `translateX(${-left - size}px)` },
-            { transform: `translate(${-size * 0.35}px, ${-size * 0.22}px)`, offset: 0.7 },
-            { transform: 'none' },
-        ], { duration: RIDE, easing: EASE });
-    }
-    onTheWay++;
-    setTimeout(() => { onTheWay--; arrive(); }, RIDE);
-}
-
-function liftOff(id) {
-    if (calm.matches) return;
-    loosePiece(id, [{ transform: 'none' }, { transform: 'translateY(-70%)', opacity: 0 }], { duration: 250, easing: 'ease-out' });
 }
 
 function driveAway() {
-    const goods = $('beltTop').querySelectorAll('button:not(.gone)');
+    const top = $('beltTop');
+    if (calm.matches) top.replaceChildren();
+    const goods = [...top.children].filter((button) => !button.getAnimations().length);
     if (!goods.length) return;
-    const distance = $('beltSurface').clientWidth;
-    if (!calm.matches) runBelt(distance);
+    const distance = top.clientWidth;
+    runBelt(distance, 2 * RIDE);
     goods.forEach((button) => {
-        button.classList.add('gone');
-        if (calm.matches) { button.remove(); return; }
-        button.animate([{ transform: 'none' }, { transform: `translateX(${distance}px)` }], { duration: RIDE, easing: 'ease-in', fill: 'forwards' });
-        setTimeout(() => button.remove(), RIDE);
+        button.animate([{ transform: 'none' }, { transform: `translateX(${distance}px)` }], { duration: 2 * RIDE, easing: EASE, fill: 'forwards' })
+            .onfinish = () => button.remove();
     });
 }
 
@@ -267,6 +209,7 @@ function layoutBelt() {
     const [size, rows] = [1, 2, 3, 4]
         .map((r) => [Math.floor(Math.min(height / r, width / Math.ceil(count / r))), r])
         .reduce((best, next) => (next[0] > best[0] ? next : best));
+    surface.dataset.rows = rows;
     surface.style.setProperty('--size', `${size}px`);
     surface.style.setProperty('--grid', rows > 1 ? `repeat(${Math.ceil(count / rows)}, 1fr)` : `repeat(auto-fill, ${size}px)`);
 }
@@ -286,7 +229,6 @@ function applyCatalog(next, savedBelt) {
         renderItem(id);
     });
     afterBeltChange();
-    showTotal(true);
 }
 
 let catalogOutdated = false;
