@@ -68,7 +68,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 #beltSurface {
     display: grid; grid-template-columns: var(--grid); justify-items: center; align-content: center;
     padding: 8px;
-    background: repeating-linear-gradient(90deg, #66727a 0 56px, #5c6870 56px 60px);
+    background: linear-gradient(90deg, #66727a 56px, #5c6870 56px) 0 0 / 60px 100%; /* tiles, so no seam travels along */
     transition: background-position 0s cubic-bezier(.25, .7, .3, 1); /* time and easing as in cashier.js */
 }
 #beltSurface button { position: relative; width: var(--size); height: var(--size); }
