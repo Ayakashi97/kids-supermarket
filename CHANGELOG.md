@@ -50,6 +50,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Die Anzahl steht schon ab zwei Stück am Stapel, vorher erst ab vier.
 - Jedes Regal zeigt immer alle eingestellten Plätze, auch wenn einige leer sind. So ist die Ware in jedem Fach gleich groß. Die Einstellung heißt jetzt „Plätze im Regal“ und geht von 4 bis 20, voreingestellt sind 12. Die Kasse verteilt sie so, dass die Ware möglichst groß bleibt.
 - Neues Regal: Jede Ware liegt auf einer weißen Kachel in der Farbe ihres Fachs, leere Plätze sind zart angedeutet. Das offene Fach und sein Regal sind ein Stück.
+- Neue App-Symbole für Kasse, Terminal und Eltern-Bereich, passend zum Laden. Eine schon installierte App zeigt sie, wenn du sie neu zum Startbildschirm hinzufügst.
 - Auf kleinen Tablets ist mehr Platz für Regal und Fächer, auf großen Bildschirmen sind Preise, Band und Tasten größer.
 - Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
