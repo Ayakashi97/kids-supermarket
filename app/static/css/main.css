@@ -40,34 +40,36 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 }
 .cashier .awning { grid-area: awning; }
 
+/* White tiles on the color of the shelf. The open tab and its shelf are one piece */
 #shelves { grid-area: shelves; display: flex; flex-direction: column; gap: 12px; padding: 16px 0 16px 16px; min-height: 0; }
-#shelves > * { flex: 1; min-height: 0; padding: 12px; border-radius: 22px; }
-#shelves button { background: linear-gradient(rgba(255, 255, 255, .55), rgba(255, 255, 255, .55)), var(--c); }
-#shelves button[aria-pressed=true] { background: var(--c); }
+#shelves > * { position: relative; flex: 1; min-height: 0; padding: 10px; border-radius: 24px; }
+#shelves button { background: var(--c); }
+#shelves button > span { display: block; height: 100%; padding: 6px; border-radius: 16px; background: #fff; }
 #shelves img { width: 100%; height: 100%; }
-#shelves .more { background: #22282c; color: #fff; }
+#shelves button[aria-pressed=true] { margin-right: -16px; padding-right: 26px; border-radius: 24px 0 0 24px; }
+#shelves [aria-pressed=true]:not(:first-child)::before, #shelves [aria-pressed=true]:not(:last-child)::after {
+    content: ""; position: absolute; right: 0; width: 16px; height: 16px;
+    background: radial-gradient(circle at 0 0, transparent 15.5px, var(--c) 16px);
+}
+#shelves [aria-pressed=true]::before { bottom: 100%; }
+#shelves [aria-pressed=true]::after { top: 100%; transform: scaleY(-1); }
+#shelves .more, #shelf .more { background: #22282c; color: #fff; }
+#shelves .more > span { display: grid; padding: 0; background: none; }
 .arrow { display: grid; place-items: center; width: 100%; height: 100%; }
 .arrow svg { width: min(90px, 60%); max-height: 100%; stroke-width: 3; }
 
-/* Goods stand on the boards, the price tags hang from them */
 #shelf {
-    --edge: 58px;
-    grid-area: shelf; display: grid; grid-auto-rows: minmax(0, 1fr);
-    margin: 16px; padding: 0 16px 4px; border-radius: 26px;
-    background: linear-gradient(rgba(255, 255, 255, .72), rgba(255, 255, 255, .72)), var(--c);
+    --gap: 12px; --price: 32px; --name: 24px;
+    grid-area: shelf; display: grid; grid-template: repeat(var(--rows), minmax(0, 1fr)) / repeat(var(--columns), minmax(0, 1fr)); gap: var(--gap);
+    margin: 16px; padding: var(--gap); border-radius: 24px; background: var(--c);
 }
-#shelf[data-tags=stacked] { --edge: 92px; }
-#shelf[data-tags=none] { --edge: 26px; }
-.board { position: relative; min-height: 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
-.board::before { content: ""; position: absolute; right: 0; bottom: calc(var(--edge) - 14px); left: 0; height: 14px; border-radius: 7px; background: var(--c); }
-.board > * { position: relative; min-width: 0; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) var(--edge); padding: 0; background: none; }
-#shelf .goods { min-height: 0; padding: 14px 7% 0; color: #22282c; }
-#shelf .goods img { width: 100%; height: 100%; object-position: bottom; transition: transform .12s; }
-#shelf button:active .goods img { transform: translateY(-14px) scale(1.04); }
-#shelf .edge { container-type: inline-size; display: flex; flex-wrap: wrap; align-items: flex-start; align-content: flex-start; justify-content: center; gap: 4px 8px; min-width: 0; padding-top: 8px; }
-#shelf[data-tags=stacked] .edge { flex-flow: column; align-items: center; justify-content: flex-start; }
-#shelf .edge > * { min-width: 0; max-width: 96%; padding: 0 12px; border-radius: 10px; background: #fff; box-shadow: 0 2px rgba(0, 0, 0, .12); font-size: 24px; font-size: min(24px, 19cqw); font-weight: 700; line-height: 36px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#shelf .edge .name { font-size: 18px; font-size: min(18px, 15cqw); }
+#shelf > * { container-type: inline-size; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 10px 8px 8px; border-radius: 18px; background: #fff; box-shadow: 0 5px rgba(0, 0, 0, .16); transition: transform .12s; }
+#shelf > div { background: rgba(255, 255, 255, .15); box-shadow: none; }
+#shelf button:active { transform: translateY(5px) scale(.97); box-shadow: none; }
+#shelf .goods { flex: 1; min-height: 0; width: 100%; padding: 0 4%; }
+#shelf .goods img { width: 100%; height: 100%; }
+#shelf b { font-size: 26px; font-size: min(26px, 24cqw); line-height: var(--price); }
+#shelf .name { max-width: 100%; font-size: 18px; font-size: min(18px, 15cqw); font-weight: 600; line-height: var(--name); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 #belt { grid-area: belt; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; margin-right: -1px; padding: 16px 0 max(16px, env(safe-area-inset-bottom)) 16px; background: #22282c; }
 #beltSurface, #beltTop { grid-area: 1 / 1; position: relative; overflow: hidden; border-radius: 14px; }
@@ -142,21 +144,19 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
     #payButton { padding: 0 0 6px; }
     #payButton svg { width: 52px; }
     #shelves > * { padding: 7px; }
-    #shelf { --edge: 48px; }
-    #shelf[data-tags=stacked] { --edge: 78px; }
+    #shelves button[aria-pressed=true] { padding-right: 23px; }
     #belt b { min-width: 28px; font-size: 20px; line-height: 28px; }
-    #shelf .goods { padding-top: 8px; }
-    #shelf .edge > * { line-height: 30px; }
+    #shelf { --gap: 9px; --price: 28px; }
+    #shelf > * { padding: 6px 6px 4px; }
 }
 @media (min-width: 1500px) and (min-height: 900px) {
     .cashier { grid-template-rows: 48px minmax(0, 1fr) 270px; grid-template-columns: 170px minmax(0, 1fr) 320px; }
     #register { grid-template-rows: 80px minmax(0, 1fr); }
     #total { font-size: 56px; }
     #payButton svg { width: 120px; }
-    #shelf { --edge: 70px; }
-    #shelf[data-tags=stacked] { --edge: 118px; }
-    #shelf .edge > * { font-size: 34px; font-size: min(34px, 19cqw); line-height: 48px; }
-    #shelf .edge .name { font-size: 26px; font-size: min(26px, 15cqw); }
+    #shelf { --gap: 16px; --price: 46px; --name: 32px; }
+    #shelf b { font-size: 38px; font-size: min(38px, 24cqw); }
+    #shelf .name { font-size: 24px; font-size: min(24px, 15cqw); }
     #belt b { min-width: 46px; font-size: 32px; line-height: 46px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

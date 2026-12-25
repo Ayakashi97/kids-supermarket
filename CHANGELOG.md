@@ -47,8 +47,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 #### Kasse und Terminal
 - Das Kassenband bewegt sich: Neue Ware kommt von links, und Band und Ware rücken zusammen einen Platz weiter. Gleiche Ware fällt auf ihren Stapel, das Band steht dabei still. Nach dem Bezahlen fährt der Einkauf weg.
 - Die Anzahl steht schon ab zwei Stück am Stapel, vorher erst ab vier.
-- Jedes Regal zeigt immer alle eingestellten Plätze, auch wenn einige leer sind. So ist die Ware in jedem Fach gleich groß. Die Einstellung heißt jetzt „Plätze im Regal“ und geht von 4 bis 20, voreingestellt sind 12. Die Kasse verteilt sie so auf die Bretter, dass die Ware möglichst groß bleibt.
-- Fächer und Regal sind weicher gestaltet: Das offene Fach leuchtet, die anderen sind blass. Die Ware steht auf schmalen Brettern, an denen die Preisschilder hängen.
+- Jedes Regal zeigt immer alle eingestellten Plätze, auch wenn einige leer sind. So ist die Ware in jedem Fach gleich groß. Die Einstellung heißt jetzt „Plätze im Regal“ und geht von 4 bis 20, voreingestellt sind 12. Die Kasse verteilt sie so, dass die Ware möglichst groß bleibt.
+- Neues Regal: Jede Ware liegt auf einer weißen Kachel in der Farbe ihres Fachs, leere Plätze sind zart angedeutet. Das offene Fach und sein Regal sind ein Stück.
 - Auf kleinen Tablets ist mehr Platz für Regal und Fächer, auf großen Bildschirmen sind Preise, Band und Tasten größer.
 - Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.

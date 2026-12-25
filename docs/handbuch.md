@@ -53,7 +53,7 @@ Android zeigt das Vollbild nur über [HTTPS](#https). Mit HTTP öffnet das Symbo
 
 Kinder müssen dafür nicht lesen können:
 
-1. **Links** ein Fach antippen. Es leuchtet auf, und das Regal bekommt seine Farbe.
+1. **Links** ein Fach antippen. Es verbindet sich mit dem Regal, und das Regal bekommt seine Farbe.
 2. **In der Mitte** Ware antippen. Sie kommt links aufs Kassenband, und das Band rückt einen Platz weiter Richtung Kasse. Der Preis stimmt sofort.
 3. **Unten** liegt der Einkauf. Gleiche Ware stapelt sich, ab zwei Stück steht die Zahl daneben. Antippen nimmt ein Stück wieder weg.
 4. **Die grüne Taste** startet das Bezahlen.

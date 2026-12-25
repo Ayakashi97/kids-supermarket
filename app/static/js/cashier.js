@@ -29,7 +29,7 @@ function renderShelves() {
     if (shelfPage * perPage >= all.length) shelfPage = 0;
 
     nav.replaceChildren(...all.slice(shelfPage * perPage, (shelfPage + 1) * perPage).map((shelf) => {
-        const button = el('button', { type: 'button', style: { '--c': shelf.color } }, pictureOf(shelf, '📦'));
+        const button = el('button', { type: 'button', style: { '--c': shelf.color } }, el('span', {}, pictureOf(shelf, '📦')));
         button.setAttribute('aria-label', shelf.name);
         button.setAttribute('aria-pressed', shelf.id === shelfId);
         press(button, () => { playSound('page'); openShelf(shelf.id); });
@@ -42,6 +42,10 @@ function renderShelves() {
         press(more, () => { playSound('page'); shelfPage++; renderShelves(); });
         nav.append(more);
     }
+    // At the first and last place the open tab continues the edge of the shelf
+    const joins = (tab) => (tab && tab.getAttribute('aria-pressed') === 'true' ? '0' : '');
+    $('shelf').style.borderTopLeftRadius = joins(nav.firstElementChild);
+    $('shelf').style.borderBottomLeftRadius = joins(nav.lastElementChild);
 }
 
 function openShelf(id) {
@@ -62,36 +66,37 @@ function renderProducts() {
     const paged = shelf.products.length > places;
     const perPage = paged ? places - 1 : places;
     if (productPage * perPage >= shelf.products.length) productPage = 0;
+    const [rows, columns] = gridFor(places);
     const cells = shelf.products.slice(productPage * perPage, (productPage + 1) * perPage).map(productButton);
-    main.dataset.tags = catalog.show_names && catalog.show_prices ? (places > 8 ? 'stacked' : 'both') : catalog.show_names || catalog.show_prices ? 'one' : 'none';
-    const boards = boardsFor(places);
-    const columns = Math.ceil(places / boards);
+    while (cells.length < rows * columns - (paged ? 1 : 0)) cells.push(el('div'));
     if (paged) {
-        while (cells.length < boards * columns - 1) cells.push(el('div')); // the arrow is always in the corner
-        const more = el('button', { type: 'button' }, el('span', { className: 'goods' }, arrowIcon()), el('span', { className: 'edge' }));
+        const more = el('button', { type: 'button', className: 'more' }, arrowIcon());
         more.setAttribute('aria-label', 'Weitere Produkte');
         press(more, () => { playSound('page'); productPage++; renderProducts(); });
         cells.push(more);
     }
     main.style.setProperty('--c', shelf.color);
+    main.style.setProperty('--rows', rows);
     main.style.setProperty('--columns', columns);
-    main.replaceChildren(...Array.from({ length: boards }, (_, i) => el('div', { className: 'board' }, ...cells.slice(i * columns, (i + 1) * columns))));
+    main.replaceChildren(...cells);
 }
 
-// The number of boards on which the goods become largest
-function boardsFor(places) {
-    const main = $('shelf');
-    const edge = parseFloat(getComputedStyle(main).getPropertyValue('--edge'));
-    const size = (boards) => Math.min(main.clientWidth / Math.ceil(places / boards) * 0.86, main.clientHeight / boards - edge);
-    return [2, 3, 4, 5].reduce((best, next) => (size(next) > size(best) ? next : best));
+// Rows and columns with which the goods become largest
+function gridFor(places) {
+    const { clientWidth: width, clientHeight: height } = $('shelf');
+    const style = getComputedStyle($('shelf'));
+    const px = (name) => parseFloat(style.getPropertyValue(name));
+    const label = (catalog.show_prices ? px('--price') : 0) + (catalog.show_names ? px('--name') : 0);
+    const size = (rows) => Math.min((width - px('--gap')) / Math.ceil(places / rows), (height - px('--gap')) / rows - label) - px('--gap');
+    const rows = [2, 3, 4, 5].reduce((best, next) => (size(next) > size(best) ? next : best));
+    return [rows, Math.ceil(places / rows)];
 }
 
 function productButton(product) {
     const button = el('button', { type: 'button' },
         el('span', { className: 'goods' }, pictureOf(product)),
-        el('span', { className: 'edge' },
-            catalog.show_names ? el('span', { className: 'name', textContent: product.name }) : null,
-            catalog.show_prices ? el('b', { textContent: formatPrice(product.price_cents) }) : null));
+        catalog.show_names ? el('span', { className: 'name', textContent: product.name }) : null,
+        catalog.show_prices ? el('b', { textContent: formatPrice(product.price_cents) }) : null);
     button.setAttribute('aria-label', `${product.name}, ${formatPrice(product.price_cents)} ${catalog.currency}`);
     press(button, () => { playSound('add'); changeQuantity(product.id, 1); });
     return button;

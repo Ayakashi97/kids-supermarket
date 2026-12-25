@@ -33,7 +33,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 ## ✨ Features
 
 ### 🛒 Kasse (Tablet, quer)
-- Bedienbar ohne Lesen: Fächer links, Ware auf Regalböden, Kassenband unten, ein grüner Knopf zum Bezahlen
+- Bedienbar ohne Lesen: Fächer links, Ware auf großen Kacheln, Kassenband unten, ein grüner Knopf zum Bezahlen
 - Eigene Produktfotos mit entferntem Hintergrund, sonst Emojis
 - Das Kassenband rückt mit der Ware weiter und zeigt immer alles: gleiche Ware als Stapel, ab zwei Stück mit Zahl. Antippen nimmt eins weg
 - Kein Scrollen: bei vielen Produkten (Anzahl einstellbar) und Fächern erscheint ein Pfeil zum Weiterblättern
