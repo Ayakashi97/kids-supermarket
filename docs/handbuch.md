@@ -480,7 +480,11 @@ Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Druc
 
 Der Bon kommt nach jedem Einkauf von selbst, höchstens 20 pro Stunde. Beides lässt sich dort ändern. Klappt der Druck nicht, zeigt die Kasse das nicht an, den Bon gibt es dann unter **Einkäufe** als PDF.
 
-Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen groß unter dem Haken. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
+Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen groß unter dem Haken. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt).
+
+<img src="images/kasse-bon.webp" alt="Grüner Haken mit großem Druck-Knopf darunter" width="500">
+
+Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
 
 ---
 

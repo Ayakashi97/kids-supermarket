@@ -11,6 +11,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 - Kasse und Terminal einmal neu laden, sonst läuft dort noch die alte Version.
 - Bezahlart prüfen: Wer sie nie selbst gewählt hat, steht jetzt auf „Ohne Karte“.
+- Bondrucker prüfen: Wer „Nach dem Bezahlen“ nie selbst gewählt hat, druckt jetzt immer.
 
 ### ✨ Neu
 

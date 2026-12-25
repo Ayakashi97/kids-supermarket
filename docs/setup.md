@@ -181,7 +181,7 @@ Dazu in den Einstellungen unter *Bezahlen* „Karte ans Handy halten“ wählen.
    docker compose down && docker compose up -d
    ```
 
-5. Im Admin-Panel unter **Einstellungen → Technik → Bondrucker** den *USB-Drucker* einschalten, *Papierbreite* wählen und den *Gerätepfad* prüfen (`/dev/usb/lp0`)
+5. Im Admin-Panel unter **Einstellungen → Technik → Bondrucker** den *USB-Drucker* einschalten, *Papierbreite* wählen und den *Gerätepfad* prüfen (`/dev/usb/lp0`). Danach kommt der Bon nach jedem Einkauf von selbst, ändern lässt sich das unter *Nach dem Bezahlen*
 
 ---
 

@@ -36,7 +36,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - Bedienbar ohne Lesen: Fächer links, Ware auf großen Kacheln, Kassenband unten, ein grüner Knopf zum Bezahlen
 - Eigene Produktfotos mit entferntem Hintergrund, sonst Emojis
 - Das Kassenband rückt mit der Ware weiter und zeigt immer alles: gleiche Ware als Stapel, ab zwei Stück mit Zahl. Antippen nimmt eins weg
-- Kein Scrollen: bei vielen Produkten (Anzahl einstellbar) und Fächern erscheint ein Pfeil zum Weiterblättern
+- Kein Scrollen: 4 bis 20 Plätze im Regal, bei mehr Produkten oder vielen Fächern erscheint ein Pfeil zum Weiterblättern
 - **Scanner**: Aufkleber mit QR-Code oder Strichcode und echte Packungen scannen, dann liegen sie auf dem Kassenband. Mit Anleitung zum Koppeln und Live-Test
 - Änderungen der Eltern erscheinen sofort, ohne Neuladen
 
@@ -56,7 +56,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - **Muster-Bon** zum Testen der Layout-Einstellungen (`/receipt/preview`)
 - **USB-Thermodrucker** (Epson ESC/POS, `python-escpos`) — optional, via Docker device mapping
 - Konfigurierbares Papierformat: 58 mm / 80 mm
-- Druckmodus: Immer / Nachfragen / Nie — mit Rate-Limiting
+- Nach dem Bezahlen: Immer drucken (voreingestellt), Druck-Knopf zeigen oder Nur PDF — mit Grenze pro Stunde
 
 ### 🔐 Eltern-Bereich (`/admin`)
 - Anmeldung mit PIN (voreingestellt `1234`), gemacht fürs Handy
