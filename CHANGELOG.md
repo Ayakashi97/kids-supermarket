@@ -52,6 +52,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Auf kleinen Tablets ist mehr Platz für Regal und Fächer, auf großen Bildschirmen sind Preise, Band und Tasten größer.
 - Volle Regale: Der Pfeil zum Weiterblättern und die Größe der Ware bleiben auf jeder Seite gleich.
 - Bei „Karte antippen“ zeigt die Kasse eine tippende Hand statt der Karte am Handy.
+- Der Druck-Knopf für den Bon ist groß und steht unter dem Haken statt klein in der Ecke.
 - Nach dem Bezahlen erklingt ein heller Doppelton wie an einem echten Kartenterminal. Bei „Ohne Karte“ überlagern sich die Töne nicht mehr.
 - Das Terminal zeigt mit einem Pfeil, dass es weitere Kundenkarten gibt. Das Emoji eines Kunden steht nur noch im Bild, nicht noch einmal neben dem Namen.
 

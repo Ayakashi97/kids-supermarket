@@ -478,7 +478,7 @@ Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Druc
 
 4. Unter **Einstellungen → Technik → Bondrucker** den USB-Drucker einschalten und die Papierbreite wählen.
 
-Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen unten rechts. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
+Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen groß unter dem Haken. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
 
 ---
 
