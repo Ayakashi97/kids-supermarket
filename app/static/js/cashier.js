@@ -42,10 +42,6 @@ function renderShelves() {
         press(more, () => { playSound('page'); shelfPage++; renderShelves(); });
         nav.append(more);
     }
-    // The shelf is square where the open tab joins it at a corner
-    const joins = (tab) => (tab && tab.getAttribute('aria-pressed') === 'true' ? '0' : '');
-    $('shelf').style.borderTopLeftRadius = joins(nav.firstElementChild);
-    $('shelf').style.borderBottomLeftRadius = joins(nav.lastElementChild);
 }
 
 function openShelf(id) {
@@ -67,16 +63,27 @@ function renderProducts() {
     const perPage = paged ? places - 1 : places;
     if (productPage * perPage >= shelf.products.length) productPage = 0;
     const cells = shelf.products.slice(productPage * perPage, (productPage + 1) * perPage).map(productButton);
-    while (cells.length < perPage) cells.push(el('div', {}, el('span'), el('span', { className: 'edge' })));
+    main.dataset.tags = catalog.show_names && catalog.show_prices ? (places > 8 ? 'stacked' : 'both') : catalog.show_names || catalog.show_prices ? 'one' : 'none';
+    const boards = boardsFor(places);
+    const columns = Math.ceil(places / boards);
     if (paged) {
+        while (cells.length < boards * columns - 1) cells.push(el('div')); // the arrow is always in the corner
         const more = el('button', { type: 'button' }, el('span', { className: 'goods' }, arrowIcon()), el('span', { className: 'edge' }));
         more.setAttribute('aria-label', 'Weitere Produkte');
         press(more, () => { playSound('page'); productPage++; renderProducts(); });
         cells.push(more);
     }
     main.style.setProperty('--c', shelf.color);
-    main.style.setProperty('--columns', places / 2);
-    main.replaceChildren(...cells);
+    main.style.setProperty('--columns', columns);
+    main.replaceChildren(...Array.from({ length: boards }, (_, i) => el('div', { className: 'board' }, ...cells.slice(i * columns, (i + 1) * columns))));
+}
+
+// The number of boards on which the goods become largest
+function boardsFor(places) {
+    const main = $('shelf');
+    const edge = parseFloat(getComputedStyle(main).getPropertyValue('--edge'));
+    const size = (boards) => Math.min(main.clientWidth / Math.ceil(places / boards) * 0.86, main.clientHeight / boards - edge);
+    return [2, 3, 4, 5].reduce((best, next) => (size(next) > size(best) ? next : best));
 }
 
 function productButton(product) {
@@ -344,5 +351,5 @@ socket.on('connect', () => {
     if (connectedBefore) refreshCatalog(); // changes may have been missed while offline
     connectedBefore = true;
 });
-addEventListener('resize', () => { renderShelves(); layoutBelt(); });
+addEventListener('resize', () => { renderShelves(); renderProducts(); layoutBelt(); });
 applyCatalog(catalog, JSON.parse(sessionStorage.getItem('belt') || '[]'));

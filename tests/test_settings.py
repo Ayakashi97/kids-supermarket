@@ -96,13 +96,13 @@ class TestEffects(Version2Test):
         screen = socketio.test_client(self.app)
         screen.get_received()
         self.web.post("/admin/settings", data={"sound": "off", "success_seconds": "20", "awake_minutes": "0", "shop_color": "#123abc",
-                                               "dev_mode": "true", "products_per_page": "4", "currency": "Taler"})
+                                               "dev_mode": "true", "products_per_page": "20", "currency": "Taler"})
         events = {e["name"]: e["args"] for e in screen.get_received()}
         self.assertIn("catalog_changed", events)
         state = events["state"][0]
         self.assertEqual([state[k] for k in ("sound", "success_seconds", "awake_minutes", "shop_color", "simulator")], ["off", 20, 0, "#123abc", True])
         catalog = self.web.get("/api/catalog").json
-        self.assertEqual((catalog["products_per_page"], catalog["currency"]), (4, "Taler"))
+        self.assertEqual((catalog["products_per_page"], catalog["currency"]), (20, "Taler"))
         self.assertIn("Taler", catalog["shelves"][0]["products"][0]["price_formatted"])
 
     def test_shelf_photo_and_own_color(self):

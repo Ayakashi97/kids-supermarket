@@ -36,7 +36,7 @@ DEFAULTS = {
     "currency": "€",
     "show_prices": "true",
     "show_names": "false",
-    "products_per_page": "8",
+    "products_per_page": "12",
     "sound": "normal",
     "awake_minutes": "10",
     # Payment
@@ -77,7 +77,7 @@ ON_OFF = ("true", "false")
 CHOICES = {
     "show_names": ON_OFF,
     "show_prices": ON_OFF,
-    "products_per_page": ("4", "6", "8"),
+    "products_per_page": ("4", "6", "8", "10", "12", "14", "16", "18", "20"),
     "sound": ("off", "quiet", "normal"),
     "awake_minutes": ("10", "30", "60", "0"),
     "nfc_mode": ("web_nfc", "touchscreen_simulation", "direct"),

@@ -25,7 +25,7 @@
         <small>Steht am Terminal und auf dem Bon hinter dem Preis.</small></div>
     {{ f.choice('show_prices', 'Preise am Regal', settings.show_prices, on_off) }}
     {{ f.choice('show_names', 'Namen am Regal', settings.show_names, on_off, 'Für Kinder, die schon lesen.') }}
-    {{ f.choice('products_per_page', 'Plätze im Regal', settings.products_per_page, [('4', '4'), ('6', '6'), ('8', '8')], 'Weniger Plätze sind größer. Hat ein Fach mehr Produkte, erscheint ein Pfeil.') }}
+    {{ f.choice('products_per_page', 'Plätze im Regal', settings.products_per_page, [('4', '4'), ('6', '6'), ('8', '8'), ('10', '10'), ('12', '12'), ('14', '14'), ('16', '16'), ('18', '18'), ('20', '20')], 'Weniger Plätze sind größer. Hat ein Fach mehr Produkte, erscheint ein Pfeil.') }}
     {{ f.choice('sound', 'Töne', settings.sound, [('normal', 'Normal'), ('quiet', 'Leise'), ('off', 'Aus')], 'An Kasse und Terminal.') }}
     {{ f.choice('awake_minutes', 'Bildschirm bleibt an', settings.awake_minutes, [('10', '10 min'), ('30', '30 min'), ('60', '1 Stunde'), ('0', 'immer')], 'So lange nach der letzten Berührung oder Zahlung. Danach gilt die Einstellung des Geräts. Geht nur über HTTPS.') }}
 </form>
@@ -197,6 +197,6 @@
 {% endblock %}
 
 {% block admin_scripts %}
-<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.13"></script>
-<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.13"></script>
+<script src="{{ url_for('static', filename='js/receipt-builder.js') }}?v=2.1.14"></script>
+<script src="{{ url_for('static', filename='js/ssl-settings.js') }}?v=2.1.14"></script>
 {% endblock %}
