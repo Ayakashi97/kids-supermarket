@@ -307,7 +307,7 @@ Siehe [Aufkleber](#aufkleber). Die Auswahl wird sofort gespeichert.
 | Einstellung | Werte | Voreingestellt | Wirkung |
 |---|---|---|---|
 | **USB-Drucker** | An, Aus | Aus | schaltet den Druck ein, siehe [Bondrucker](#bondrucker) |
-| **Nach dem Bezahlen** | Druck-Knopf zeigen, Immer drucken, Nur PDF | Druck-Knopf zeigen | wann gedruckt wird |
+| **Nach dem Bezahlen** | Immer drucken, Druck-Knopf zeigen, Nur PDF | Immer drucken | wann gedruckt wird |
 | **Papierbreite** | 58 mm, 80 mm | 58 mm | Breite von gedrucktem Bon und PDF |
 | **Höchstens Bons pro Stunde** | 1 bis 500 | 20 | Schutz für die Papierrolle |
 | **Gerätepfad** | beginnt mit `/` | `/dev/usb/lp0` | wo der Server den Drucker findet |
@@ -477,6 +477,8 @@ Vorgesehen sind USB-Thermodrucker mit ESC/POS, zum Beispiel von Epson. Ohne Druc
    ```
 
 4. Unter **Einstellungen → Technik → Bondrucker** den USB-Drucker einschalten und die Papierbreite wählen.
+
+Der Bon kommt nach jedem Einkauf von selbst, höchstens 20 pro Stunde. Beides lässt sich dort ändern. Klappt der Druck nicht, zeigt die Kasse das nicht an, den Bon gibt es dann unter **Einkäufe** als PDF.
 
 Bei „Druck-Knopf zeigen“ erscheint der Knopf nach dem Bezahlen groß unter dem Haken. Er ist so lange da wie der Haken. Grün heißt gedruckt, Rot heißt: nicht geklappt. Nochmal tippen versucht es erneut, sonst siehe [unten](#wenn-etwas-nicht-klappt). Zum Unterschreiben lässt der gedruckte Bon eine Zeile frei.
 

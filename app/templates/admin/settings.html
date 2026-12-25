@@ -110,7 +110,7 @@
     <summary>Bondrucker</summary>
     <form data-autosave>
         {{ f.choice('printer_enabled', 'USB-Drucker', settings.printer_enabled, on_off, 'Ohne Drucker gibt es jeden Bon unter „Einkäufe“ als PDF.') }}
-        {{ f.choice('print_mode', 'Nach dem Bezahlen', settings.print_mode, [('ask_cashier', 'Druck-Knopf zeigen'), ('always', 'Immer drucken'), ('never', 'Nur PDF')]) }}
+        {{ f.choice('print_mode', 'Nach dem Bezahlen', settings.print_mode, [('always', 'Immer drucken'), ('ask_cashier', 'Druck-Knopf zeigen'), ('never', 'Nur PDF')]) }}
         {{ f.choice('paper_width', 'Papierbreite', settings.paper_width, [('58mm', '58 mm'), ('80mm', '80 mm')]) }}
         <div class="field"><label for="max_prints_per_hour">Höchstens Bons pro Stunde</label><input id="max_prints_per_hour" name="max_prints_per_hour" type="number" min="1" max="500" value="{{ settings.max_prints_per_hour }}" required></div>
         <div class="field"><label for="printer_device">Gerätepfad</label><input id="printer_device" name="printer_device" value="{{ settings.printer_device }}" required>

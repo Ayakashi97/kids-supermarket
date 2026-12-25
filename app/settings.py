@@ -58,7 +58,7 @@ DEFAULTS = {
     "screen_timeout": "30",
     # Printer and receipt
     "printer_enabled": "false",
-    "print_mode": "ask_cashier",
+    "print_mode": "always",
     "paper_width": "58mm",
     "max_prints_per_hour": "20",
     "printer_device": Config.PRINTER_DEVICE,
