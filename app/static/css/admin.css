@@ -228,7 +228,7 @@ svg.qr, svg.barcode { flex: none; fill: #000; stroke: none; shape-rendering: cri
 
 @page { margin: 10mm; }
 @media print {
-    .admin { background: none; }
+    .admin { min-height: 0; background: none; } /* the height of the window would add an empty page */
     .admin .top, .admin h1, .admin .flash, .admin #labelOptions, .copies, .sticker.none { display: none; }
     .page { max-width: none; padding: 0; }
     .labels { display: block; margin: 0; font-size: 0; }

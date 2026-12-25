@@ -66,6 +66,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 - Das offene Fach stieß mit harten Kanten an das Regal, beim untersten blieb sogar eine Lücke.
 - Die Rillen des Kassenbands hatten eine Lücke, die beim Bewegen mitwanderte.
+- Beim Drucken der Aufkleber kam in Safari eine leere zweite Seite dazu.
 - Beim Bearbeiten liefen Felder unten sichtbar unter die Knöpfe. Die Leiste reicht jetzt über die ganze Karte und hat eine Trennlinie.
 - „Gespeichert“ und Fehlermeldungen in den Einstellungen lagen außerhalb des sichtbaren Bereichs.
 - Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
