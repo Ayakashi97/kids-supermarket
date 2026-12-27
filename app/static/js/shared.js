@@ -79,9 +79,11 @@ function setupKiosk(orientation) {
     // Screen stays on until some time after the last touch or payment
     let wakeLock = null;
     let timer = null;
+    const app = window.SupermarktApp; // the Android app keeps the screen on without HTTPS
     const stayAwake = async () => {
         clearTimeout(timer);
-        if (awakeMinutes) timer = setTimeout(() => { if (wakeLock) wakeLock.release(); }, awakeMinutes * 60 * 1000);
+        if (app) app.keepAwake(true);
+        if (awakeMinutes) timer = setTimeout(() => { if (wakeLock) wakeLock.release(); if (app) app.keepAwake(false); }, awakeMinutes * 60 * 1000);
         if (wakeLock || !navigator.wakeLock) return;
         try {
             wakeLock = await navigator.wakeLock.request('screen');
@@ -141,7 +143,9 @@ function readScanner(onCode) {
         clearTimeout(timer);
         const read = code;
         code = '';
-        if (read.length >= 4) onCode(read);
+        if (read.length < 4) return;
+        document.activeElement.blur(); // typing puts a frame around the button touched last
+        onCode(read);
     };
     document.addEventListener('keydown', (event) => {
         if (event.ctrlKey || event.altKey || event.metaKey) return;

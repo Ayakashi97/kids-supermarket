@@ -1,5 +1,6 @@
 from flask import Blueprint, jsonify, request
 from app.models import Product, Card
+from app.settings import get_setting
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -37,7 +38,8 @@ def catalog():
 
 @api_bp.route("/health", methods=["GET"])
 def health_check():
-    return jsonify({"status": "ok", "service": "kinder-supermarkt-backend"})
+    # The Android app finds its shop with this
+    return jsonify({"status": "ok", "service": "kinder-supermarkt-backend", "shop_name": get_setting("shop_name")})
 
 
 @api_bp.route("/nfc_tap", methods=["GET", "POST"])

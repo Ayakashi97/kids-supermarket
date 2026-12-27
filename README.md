@@ -11,6 +11,8 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 
 **📖 [Zum Handbuch](docs/handbuch.md)**: alles mit Bildern erklärt, vom ersten Einkauf bis zu jeder Einstellung.
 
+**📱 [Android-App](docs/android.md)**: Kasse oder Terminal im Vollbild, findet den Server von selbst.
+
 ---
 
 ## 📐 Hardware-Architektur
@@ -39,6 +41,11 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - Kein Scrollen: 4 bis 20 Plätze im Regal, bei mehr Produkten oder vielen Fächern erscheint ein Pfeil zum Weiterblättern
 - **Scanner**: Aufkleber mit QR-Code oder Strichcode und echte Packungen scannen, dann liegen sie auf dem Kassenband. Mit Anleitung zum Koppeln und Live-Test
 - Änderungen der Eltern erscheinen sofort, ohne Neuladen
+
+### 📱 Android-App (optional)
+- Findet den Server im WLAN, oder Adresse von Hand
+- Vollbild und Bildschirm-an ohne HTTPS
+- Pinnt sich an, hinaus geht es nur mit PIN oder der Android-Geste
 
 ### 📲 Terminal (Smartphone, hoch)
 - **Android Chrome**: liest NFC-Karten direkt (Web NFC, braucht HTTPS)
@@ -70,7 +77,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 ### 🔌 REST API
 | Endpunkt | Methode | Beschreibung |
 |---|---|---|
-| `/api/health` | GET | Service-Health-Check |
+| `/api/health` | GET | Service-Health-Check mit Name des Ladens |
 | `/api/products` | GET | Alle aktiven Produkte als JSON |
 | `/api/products/by_nfc/<uid>` | GET | Produkt per NFC-UID, Strichcode oder Aufkleber suchen |
 | `/api/cards` | GET | Alle aktiven Kunden-Karten (ohne Geheimzahl) |
@@ -114,6 +121,7 @@ Danach erreichbar unter:
 | Datei | Inhalt |
 |---|---|
 | [docs/handbuch.md](./docs/handbuch.md) | **Handbuch mit Bildern**: spielen, anpassen, alle Einstellungen, sichern, Fehler beheben |
+| [docs/android.md](./docs/android.md) | **Android-App**: herunterladen, einrichten, anpinnen, selbst bauen |
 | [docs/setup.md](./docs/setup.md) | Raspberry Pi, Smartphone & Tablet einrichten |
 | [docs/HTTPS_SETUP.md](./docs/HTTPS_SETUP.md) | SSL-Zertifikat für Web NFC (Android Chrome) |
 | [docs/DEV_MODE.md](./docs/DEV_MODE.md) | Simulator, lokal starten, Tests |

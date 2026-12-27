@@ -15,6 +15,13 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ### ✨ Neu
 
+#### Android-App
+- **Kasse oder Terminal als App** für Android 8 oder neuer, mit fertiger APK und [Anleitung](docs/android.md).
+- **Findet den Server** im WLAN, auch wenn sich seine Adresse ändert. Von Hand eingeben geht auch.
+- **Vollbild und Bildschirm-an ohne HTTPS.**
+- **Pinnt sich an.** Ein Menü für Eltern öffnet sich nach drei Sekunden Druck oben links und einer PIN.
+- Ist der Server weg, wartet die App und macht von allein weiter. Der Einkauf bleibt liegen.
+
 #### Scanner an der Kasse
 - **Ware scannen**: Sie liegt danach auf dem Kassenband. Geht mit Kabel, Funk-Stecker oder Bluetooth und braucht kein HTTPS. Voreingestellt ist „Aus“.
 - **Geführte Einrichtung** unter „Technik → Scanner“: Schritte zur gewählten Verbindung mit Koppeln und ein Test, der live zeigt, was ankommt.
@@ -74,6 +81,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Ungespeicherte Eingaben gingen beim Verlassen einer Seite ohne Warnung verloren. Die App fragt jetzt nach, auch wenn das Speichern gescheitert ist.
 - Ein Bondrucker ohne Papier legte den ganzen Server lahm. Jetzt gibt er nach 5 Sekunden auf, und alle anderen spielen weiter.
 - Beim Bauen des Containers wurden private Dateien aus dem Projektordner mit hineinkopiert, zum Beispiel `.env`, Anmeldeschlüssel und Zertifikat.
+- Nach einem Scan bekam die zuletzt angetippte Ware einen farbigen Rahmen.
 - Nach einem Fehler beim Bondruck ließ sich der Druck-Knopf nicht noch einmal drücken.
 - Das „Enter“ eines angeschlossenen Scanners legte die zuletzt angetippte Ware noch einmal aufs Band.
 

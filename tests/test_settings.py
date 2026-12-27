@@ -92,6 +92,11 @@ class TestEverySetting(Version2Test):
 
 
 class TestEffects(Version2Test):
+    def test_app_finds_the_shop_by_its_name(self):
+        self.web.post("/admin/settings", data={"shop_name": "Lenas Laden"})
+        answer = self.app.test_client().get("/api/health").json
+        self.assertEqual((answer["service"], answer["shop_name"]), ("kinder-supermarkt-backend", "Lenas Laden"))
+
     def test_screens_get_changes_without_reload(self):
         screen = socketio.test_client(self.app)
         screen.get_received()

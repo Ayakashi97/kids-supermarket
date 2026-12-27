@@ -34,7 +34,9 @@ Nur die Kasse ist Pflicht. Das Terminal brauchst du erst, wenn mit [Karte](#beza
 
 ### Als App im Vollbild
 
-Kasse, Terminal und Eltern-Bereich haben je ein eigenes Symbol für den Startbildschirm. Seite am jeweiligen Gerät öffnen, dann:
+**Android: Am besten die [Android-App](android.md) nehmen.** Sie findet den Server, läuft ohne HTTPS im Vollbild und pinnt sich selbst an.
+
+Ohne sie geht es über den Browser. Kasse, Terminal und Eltern-Bereich haben je ein eigenes Symbol für den Startbildschirm. Seite am jeweiligen Gerät öffnen, dann:
 
 | Gerät | So geht es |
 |---|---|
@@ -693,7 +695,7 @@ Diese Werte braucht der Server, bevor er die Datenbank lesen kann. Deshalb stehe
 | „An der Kasse wird gerade bezahlt“ beim Einlesen | Zahlung beenden oder mit dem roten Kreuz abbrechen, dann nochmal **Einlesen**. |
 | Fach fehlt an der Kasse | Es ist leer, alle Produkte sind ausgeblendet oder „An der Kasse zeigen“ ist aus. |
 | Kein Ton | Einmal auf den Bildschirm tippen, Browser erlauben Töne erst danach. Sonst Lautstärke und **Töne** prüfen. |
-| Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS. Sonst die Zeit in den Einstellungen des Geräts erhöhen. |
+| Bildschirm geht aus | „Bildschirm bleibt an“ braucht HTTPS oder die [Android-App](android.md). Sonst die Zeit in den Einstellungen des Geräts erhöhen. |
 | QR-Code öffnet nichts | **Adresse des Servers** eintragen. `localhost` geht nur auf dem Server selbst. |
 | Drucker druckt nicht | Eingeschaltet unter **Bondrucker**? Gerätepfad richtig und in `docker-compose.yml` freigegeben? Papier drin? Grenze pro Stunde erreicht? |
 | Druck-Knopf wird rot | Der Bon kam nicht aus dem Drucker, siehe die Zeile darüber. Unter **Einkäufe** gibt es ihn als PDF. |

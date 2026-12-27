@@ -55,3 +55,11 @@ app/data/test-data/
 
 # Backups as described in docs/handbuch.md: database and private key
 sicherung*/
+
+# Android app: build output and the key that signs it
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
