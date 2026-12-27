@@ -17,10 +17,14 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 #### Android-App
 - **Kasse oder Terminal als App** für Android 8 oder neuer, mit fertiger APK und [Anleitung](docs/android.md).
-- **Findet den Server** im WLAN, auch wenn sich seine Adresse ändert. Von Hand eingeben geht auch.
+- **Findet den Server** im WLAN, in jedem privaten Adressbereich und auch, wenn sich seine Adresse ändert. Von Hand eingeben geht auch.
 - **Vollbild und Bildschirm-an ohne HTTPS.**
 - **Pinnt sich an.** Ein Menü für Eltern öffnet sich nach drei Sekunden Druck oben links und einer PIN.
 - Ist der Server weg, wartet die App und macht von allein weiter. Der Einkauf bleibt liegen.
+
+#### iOS-App
+- **Kasse oder Terminal als App** für iPad und iPhone ab iOS 17, als unsignierte IPA mit [Anleitung](docs/ios.md).
+- Findet den Server, läuft im Vollbild, wartet ohne Verbindung und hat dasselbe Menü für Eltern wie die Android-App. Zum Sperren erklärt sie den Geführten Zugriff.
 
 #### Scanner an der Kasse
 - **Ware scannen**: Sie liegt danach auf dem Kassenband. Geht mit Kabel, Funk-Stecker oder Bluetooth und braucht kein HTTPS. Voreingestellt ist „Aus“.

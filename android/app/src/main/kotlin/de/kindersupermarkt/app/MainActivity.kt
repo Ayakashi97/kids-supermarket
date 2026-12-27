@@ -118,7 +118,7 @@ class MainActivity : Activity() {
             again.visibility = View.GONE
             note.text = "Suche im WLAN …"
             thread {
-                ServerFinder.search(this) { server -> runOnUiThread {
+                ServerFinder.search(this, wanted = { page === view }) { server -> runOnUiThread {
                     if (page === view && found.add(server.address)) view.addTo(list, "${server.name}\n${server.address.substringAfter("://")}") { use(server) }
                 } }
                 runOnUiThread {
@@ -257,7 +257,7 @@ class MainActivity : Activity() {
     /** Routers hand out new addresses. The shop with the same name is ours, but only if there is just one. */
     private fun searchAgain(server: Server): Server? {
         val found = java.util.Collections.synchronizedSet(mutableSetOf<Server>())
-        ServerFinder.search(this) { if (it.name == server.name) found.add(it) }
+        ServerFinder.search(this, limit = 1000) { if (it.name == server.name) found.add(it) }
         return found.singleOrNull()
     }
 

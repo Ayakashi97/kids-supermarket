@@ -32,7 +32,9 @@ Das Tablet muss im selben WLAN sein wie der Server.
 
 4. Android meldet sich beim ersten Mal zum Vollbild und dann mit „App ist auf dem Bildschirm fixiert“. Beides bestätigen, nicht **Nein danke**. Fixieren und Anpinnen ist dasselbe.
 
-Fertig. Beim nächsten Mal öffnet die App direkt den Laden.
+Fertig. Die App merkt sich Server und Rolle und öffnet beim nächsten Mal direkt den Laden.
+
+Ein **Scanner** ist keine eigene Rolle: Er wird mit dem Kassen-Tablet verbunden und am Server unter **Einstellungen → Technik → Scanner** eingeschaltet, siehe [Scanner](handbuch.md#scanner).
 
 ![Kasse in der App im Vollbild](images/app-kasse.webp)
 
@@ -72,7 +74,7 @@ Wird die App gelöst oder neu geöffnet, pinnt sie sich wieder an und Android fr
 
 | Problem | Lösung |
 |---|---|
-| Kein Laden gefunden | Läuft der Server? Ist das Tablet im selben WLAN, nicht im Gäste-WLAN? Sonst Adresse eingeben. Die Suche fragt nur Port 80 im eigenen Heimnetz ab. |
+| Kein Laden gefunden | Läuft der Server? Ist das Tablet im selben WLAN, nicht im Gäste-WLAN? Sonst Adresse eingeben. Die Suche fragt Port 80 im Netz des Tablets ab, egal ob es mit 10., 172.16. bis 172.31. oder 192.168. beginnt. Steht der Server in einem anderen Netz, die Adresse eingeben. |
 | Adresse stimmt, trotzdem „antwortet kein Laden“ | Bei HTTPS mit eigenem Zertifikat muss es am Tablet installiert sein, siehe [HTTPS](HTTPS_SETUP.md). Für die App ist HTTPS nicht nötig. |
 | „Der Laden ist gerade zu“ | Der Server antwortet nicht. Die App versucht es von allein weiter und sucht auch nach einer neuen Adresse. Der Einkauf auf dem Band bleibt liegen. |
 | PIN der App vergessen | Anpinnen mit der Geste oben lösen, dann in den Android-Einstellungen unter **Apps → Supermarkt → Speicher** die Daten löschen und neu einrichten. |

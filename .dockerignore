@@ -10,6 +10,7 @@ app/static/images/categories/*
 
 # Not needed in the container
 android
+ios
 .git
 .venv
 **/__pycache__

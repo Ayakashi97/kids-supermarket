@@ -63,3 +63,7 @@ android/build/
 android/app/build/
 android/local.properties
 *.jks
+
+# iOS app: build output and personal Xcode settings
+ios/build/
+xcuserdata/

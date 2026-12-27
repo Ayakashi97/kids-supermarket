@@ -11,7 +11,7 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 
 **📖 [Zum Handbuch](docs/handbuch.md)**: alles mit Bildern erklärt, vom ersten Einkauf bis zu jeder Einstellung.
 
-**📱 [Android-App](docs/android.md)**: Kasse oder Terminal im Vollbild, findet den Server von selbst.
+**📱 Apps für [Android](docs/android.md) und [iOS](docs/ios.md)**: Kasse oder Terminal im Vollbild, finden den Server von selbst.
 
 ---
 
@@ -42,10 +42,10 @@ Ein vollständiges **Spiel-Supermarktsystem** für Kinder ab 3 Jahren — mit ec
 - **Scanner**: Aufkleber mit QR-Code oder Strichcode und echte Packungen scannen, dann liegen sie auf dem Kassenband. Mit Anleitung zum Koppeln und Live-Test
 - Änderungen der Eltern erscheinen sofort, ohne Neuladen
 
-### 📱 Android-App (optional)
-- Findet den Server im WLAN, oder Adresse von Hand
+### 📱 Apps für Android und iOS (optional)
+- Finden den Server im WLAN, oder Adresse von Hand
 - Vollbild und Bildschirm-an ohne HTTPS
-- Pinnt sich an, hinaus geht es nur mit PIN oder der Android-Geste
+- Android pinnt sich an, hinaus geht es nur mit PIN oder der Android-Geste. Auf iPad und iPhone hilft der Geführte Zugriff
 
 ### 📲 Terminal (Smartphone, hoch)
 - **Android Chrome**: liest NFC-Karten direkt (Web NFC, braucht HTTPS)
@@ -122,6 +122,7 @@ Danach erreichbar unter:
 |---|---|
 | [docs/handbuch.md](./docs/handbuch.md) | **Handbuch mit Bildern**: spielen, anpassen, alle Einstellungen, sichern, Fehler beheben |
 | [docs/android.md](./docs/android.md) | **Android-App**: herunterladen, einrichten, anpinnen, selbst bauen |
+| [docs/ios.md](./docs/ios.md) | **iOS-App** für iPad und iPhone: herunterladen, einrichten, selbst bauen |
 | [docs/setup.md](./docs/setup.md) | Raspberry Pi, Smartphone & Tablet einrichten |
 | [docs/HTTPS_SETUP.md](./docs/HTTPS_SETUP.md) | SSL-Zertifikat für Web NFC (Android Chrome) |
 | [docs/DEV_MODE.md](./docs/DEV_MODE.md) | Simulator, lokal starten, Tests |

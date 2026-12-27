@@ -123,7 +123,7 @@ Das System ist jetzt erreichbar:
 
 ## 4. Tablet einrichten (Kasse)
 
-> **Android-Tablet?** Einfacher geht es mit der [Android-App](android.md): Sie findet den Server und läuft ohne HTTPS im Vollbild.
+> **Android-Tablet?** Einfacher geht es mit der [Android-App](android.md): Sie findet den Server und läuft ohne HTTPS im Vollbild. Für iPad und iPhone gibt es die [iOS-App](ios.md).
 
 1. Tablet mit dem WLAN verbinden
 2. Browser (Chrome oder Safari) öffnen → `http://<pi-ip>` aufrufen
