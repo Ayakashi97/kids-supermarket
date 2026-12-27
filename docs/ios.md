@@ -56,6 +56,7 @@ Nach fünf falschen PINs ist eine Minute Pause. Nach einer Minute ohne Auswahl g
 | Kein Laden gefunden | Läuft der Server? Selbes WLAN, nicht das Gäste-WLAN? Darf die App ins lokale Netzwerk (**Einstellungen → Datenschutz & Sicherheit → Lokales Netzwerk**)? Sonst Adresse eingeben. |
 | „Der Laden ist gerade zu“ | Der Server antwortet nicht. Die App versucht es von allein weiter und sucht auch nach einer neuen Adresse. |
 | App öffnet sich nicht mehr | Die Unterschrift ist abgelaufen. App neu signieren und darüber installieren. |
+| Eltern-Menü öffnet sich nicht | Oben links in der Ecke drücken und drei Sekunden halten. Das Menü gibt es nur in der App, nicht in Safari. In Version 1.0 brach es ab, wenn der Finger etwas wanderte: neue IPA installieren. |
 | PIN der App vergessen | App löschen und neu installieren. |
 | Kein Ton | Stummschalter und Lautstärke prüfen, dann **Töne** am Server. |
 | Karten per NFC | Kann die App nicht lesen. Die Kunden werden am Terminal angetippt. |
