@@ -7,6 +7,8 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ## [2.1.0] — unveröffentlicht
 
+Enthält auch alles aus [2.0.0 und 1.1.1](https://github.com/Ayakashi97/kids-supermarket/blob/main/CHANGELOG.md).
+
 ### ⚠️ Nach der Aktualisierung
 
 - Kasse und Terminal einmal neu laden, sonst läuft dort noch die alte Version.
@@ -91,13 +93,15 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 
 ### 🔧 Technik
 
+- **Automatische Tests** auf GitHub bei jeder Änderung: Server, Container, Android- und iOS-App.
+- **Neue Versionen** baut GitHub selbst und stellt APK und IPA als Release bereit, siehe [Veröffentlichen](docs/veroeffentlichen.md).
 - Alle Pakete sind auf dem neuesten Stand (24.12.2026): Python 3.15.3 im Container, Socket.IO im Browser 4.8.4, python-engineio 4.16.0. Alle übrigen waren schon aktuell.
 - Der Container ist nur noch halb so groß (rund 380 statt 800 MB) und schneller gebaut. Er braucht ein 64-Bit-System, wie in der Anleitung beschrieben.
 - Die Datenbank ändert sich nicht: Strichcodes stehen im vorhandenen Feld für NFC-Tags. Aufkleber tragen eine gültige EAN-13 aus dem Bereich für eigene Nummern (`2…`).
 - Neues Socket-Ereignis `code_scanned`. `/api/products/by_nfc/<uid>` findet auch Strichcodes und Aufkleber.
 - `POST /admin/settings` ohne `section` antwortet mit 204 oder mit 400 und der Fehlermeldung.
 
-## [2.0.0] — unveröffentlicht
+## [2.0.0] — in 2.1.0 enthalten
 
 ### ✨ Neu
 
@@ -142,7 +146,7 @@ Versionierung nach [Semantic Versioning](https://semver.org/).
 - Nach dem Hochladen eines Zertifikats blieb HTTPS aus, obwohl „aktiviert“ gemeldet wurde. Die Zertifikatskette wurde nie benutzt.
 - Ein anderer `HTTP_PORT` in der `.env` machte den Server unter Docker unerreichbar.
 
-## [1.1.1] — unveröffentlicht
+## [1.1.1] — in 2.1.0 enthalten
 
 ### 🐛 Behoben
 

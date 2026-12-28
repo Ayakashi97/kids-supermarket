@@ -1,6 +1,7 @@
 # 🛒 Kinder-Supermarkt
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Tests](https://github.com/Ayakashi97/kids-supermarket/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ayakashi97/kids-supermarket/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.15-blue.svg)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-SocketIO-000000.svg)](https://flask.palletsprojects.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://www.docker.com/)
@@ -96,7 +97,6 @@ Testet Karten, PIN und Terminal ohne NFC. Einschalten unter *Einstellungen → T
 # 1. Repository klonen
 git clone https://github.com/Ayakashi97/kids-supermarket.git
 cd kids-supermarket
-git switch version-2   # solange Version 2 noch nicht in main liegt
 
 # 2. Umgebungsdatei erstellen
 cp .env.example .env
@@ -126,6 +126,7 @@ Danach erreichbar unter:
 | [docs/setup.md](./docs/setup.md) | Raspberry Pi, Smartphone & Tablet einrichten |
 | [docs/HTTPS_SETUP.md](./docs/HTTPS_SETUP.md) | SSL-Zertifikat für Web NFC (Android Chrome) |
 | [docs/DEV_MODE.md](./docs/DEV_MODE.md) | Simulator, lokal starten, Tests |
+| [docs/veroeffentlichen.md](./docs/veroeffentlichen.md) | Automatische Tests und neue Versionen veröffentlichen |
 | [CHANGELOG.md](./CHANGELOG.md) | Versionshistorie |
 
 ---

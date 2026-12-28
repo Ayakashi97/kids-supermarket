@@ -633,10 +633,10 @@ Vorher [sichern](#sichern-und-wiederherstellen), dann:
 git pull
 ```
 
-> **Version 2 liegt noch nicht in `main`.** Bis dahin statt `git pull` diesen Befehl nehmen, danach reicht wieder `git pull`:
+> **Bisher den Branch `version-2` benutzt?** Dann einmal zurück auf `main`, danach reicht wieder `git pull`:
 >
 > ```bash
-> git fetch && git switch version-2 && git pull
+> git switch main && git pull
 > ```
 
 Meldet Git Änderungen an `docker-compose.yml`, zum Beispiel wegen des Druckers: vorher `git stash`, danach `git stash pop`.

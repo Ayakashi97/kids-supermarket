@@ -2,7 +2,7 @@
 
 Kasse oder Terminal als App für iPad und iPhone, nach dem Vorbild der [Android-App](android.md): findet den Server von selbst und läuft im Vollbild. Der Laden selbst kommt weiter vom [Server](setup.md), die App ist nur sein Fenster.
 
-**⬇️ [App herunterladen (IPA)](https://github.com/Ayakashi97/kids-supermarket/raw/version-2/ios/kinder-supermarkt.ipa)**, für iOS und iPadOS 17 oder neuer.
+**⬇️ [App herunterladen (IPA)](https://github.com/Ayakashi97/kids-supermarket/raw/main/ios/kinder-supermarkt.ipa)**, für iOS und iPadOS 17 oder neuer.
 
 > Die Datei ist **nicht signiert**. Zum Installieren muss sie mit der eigenen Apple-ID unterschrieben werden, zum Beispiel mit AltStore oder Sideloadly, oder du [baust sie mit Xcode](#selbst-bauen). Mit einer kostenlosen Apple-ID gilt das jeweils sieben Tage, danach neu unterschreiben. Die Einstellungen der App bleiben dabei erhalten.
 
@@ -88,7 +88,7 @@ Die Seiten des Servers sprechen mit der App wie bei Android über `window.Superm
 
 ### Neue IPA erzeugen
 
-`MARKETING_VERSION` und `CURRENT_PROJECT_VERSION` im Projekt erhöhen, dann:
+Für ein Release macht das GitHub, siehe [Veröffentlichen](veroeffentlichen.md). Von Hand:
 
 ```bash
 ios/build-ipa.sh

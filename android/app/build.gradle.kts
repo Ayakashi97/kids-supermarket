@@ -15,8 +15,9 @@ android {
         applicationId = "de.kindersupermarkt.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        // The release passes both, taken from the tag
+        versionCode = providers.gradleProperty("appCode").map(String::toInt).getOrElse(2)
+        versionName = providers.gradleProperty("appVersion").getOrElse("1.1")
     }
     signingConfigs {
         if (signing != null) create("release") {
