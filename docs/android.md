@@ -2,7 +2,7 @@
 
 Kasse oder Terminal als App: findet den Server von selbst, läuft immer im Vollbild und hält Kinder in der App. Der Laden selbst kommt weiter vom [Server](setup.md), die App ist nur sein Fenster.
 
-**⬇️ [App herunterladen (APK)](https://github.com/Ayakashi97/kids-supermarket/raw/main/android/kinder-supermarkt.apk)**, für Android 8 oder neuer.
+**⬇️ [App herunterladen (APK)](https://github.com/Ayakashi97/kids-supermarket/releases/latest/download/kinder-supermarkt.apk)**, für Android 8 oder neuer.
 
 ## Was sie besser macht als der Browser
 
