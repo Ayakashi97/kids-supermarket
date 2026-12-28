@@ -4,17 +4,12 @@ on:
   pull_request:
   push:
     branches: [main]
-  # The release runs the same tests and takes the IPA from here
-  workflow_call:
-    inputs:
-      version: { type: string, required: true }
-      code: { type: string, required: true }
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}-tests
+  group: tests-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -60,18 +55,15 @@ jobs:
 
   ios:
     name: iOS
-    runs-on: macos-26 # the xcode-27 machines are often not available
+    runs-on: macos-26-intel # GitHub has too few Apple silicon machines, those jobs fail after waiting 15 minutes
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - run: xcodebuild -quiet -project ios/Supermarkt.xcodeproj -scheme Supermarkt -destination 'platform=iOS Simulator,name=iPad (A16)' test
-      - name: Build the IPA
-        env:
-          VERSION: ${{ inputs.version || '0.0.0' }}
-          CODE: ${{ inputs.code || '1' }}
-        run: ios/build-ipa.sh "MARKETING_VERSION=$VERSION" "CURRENT_PROJECT_VERSION=$CODE"
+      - run: ios/build-ipa.sh
+      # The release takes this file from the run on main
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ipa

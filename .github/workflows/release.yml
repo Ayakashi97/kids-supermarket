@@ -13,31 +13,38 @@ concurrency:
 
 jobs:
   prepare:
-    name: Version and notes
+    name: Notes and tested IPA
     runs-on: ubuntu-26.04
     timeout-minutes: 5
-    outputs:
-      version: ${{ steps.read.outputs.version }}
-      code: ${{ steps.read.outputs.code }}
-      notes: ${{ steps.read.outputs.notes }}
+    permissions:
+      contents: read
+      actions: read # find the tests of this commit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - id: read
-        run: .github/release-notes.sh "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
-
-  tests:
-    name: Tests
-    needs: prepare
-    uses: ./.github/workflows/ci.yml
-    with:
-      version: ${{ needs.prepare.outputs.version }}
-      code: ${{ needs.prepare.outputs.code }}
+      - run: .github/release-notes.sh "$GITHUB_REF_NAME" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" > notes.md
+      # Tested and built on main already, so nothing is built twice and a release needs no Mac
+      - name: The tests on main must have passed for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --status success --json databaseId --jq '.[0].databaseId')
+          if [ -z "$run" ]; then
+            echo "::error::No green tests on main for this commit. Wait for them, then start this run again"; exit 1
+          fi
+          gh run download "$run" --name ipa
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: prepared
+          path: |
+            notes.md
+            kinder-supermarkt.ipa
+          if-no-files-found: error
 
   apk:
     name: Signed APK
-    needs: [prepare, tests]
+    needs: prepare
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     environment: release # only tags v* get the key
@@ -61,12 +68,8 @@ jobs:
           mkdir ../android-signatur
           printf '%s' "$KEYSTORE" | base64 --decode > ../android-signatur/supermarkt.jks
           printf '%s\n' "$PROPERTIES" > ../android-signatur/keystore.properties
-      - name: Build
-        env:
-          VERSION: ${{ needs.prepare.outputs.version }}
-          CODE: ${{ needs.prepare.outputs.code }}
+      - run: ./gradlew assembleRelease
         working-directory: android
-        run: ./gradlew assembleRelease "-PappVersion=$VERSION" "-PappCode=$CODE"
       - if: always()
         run: rm -rf ../android-signatur
       - name: Signed with our key, otherwise nobody could update
@@ -84,7 +87,7 @@ jobs:
 
   publish:
     name: Publish
-    needs: [prepare, tests, apk]
+    needs: [prepare, apk]
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
@@ -101,8 +104,7 @@ jobs:
           subject-path: kinder-supermarkt.*
       - env:
           GH_TOKEN: ${{ github.token }}
-          NOTES: ${{ needs.prepare.outputs.notes }}
         run: |
           case "$GITHUB_REF_NAME" in *-*) kind=--prerelease ;; *) kind=--latest ;; esac
-          printf '%s\n' "$NOTES" | gh release create "$GITHUB_REF_NAME" kinder-supermarkt.apk kinder-supermarkt.ipa \
-            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag "$kind" --notes-file -
+          gh release create "$GITHUB_REF_NAME" kinder-supermarkt.apk kinder-supermarkt.ipa \
+            --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --verify-tag "$kind" --notes-file notes.md
