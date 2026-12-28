@@ -34,8 +34,10 @@ jobs:
       - name: Container starts and answers
         run: |
           cp .env.example .env
+          # Ports 80 and 443 are sometimes taken on GitHub's computers
+          printf 'HTTP_PORT=18080\nHTTPS_PORT=18443\n' >> .env
           docker compose up -d --build
-          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://localhost/api/health
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://localhost:18080/api/health
       - if: failure()
         run: docker compose logs
 
