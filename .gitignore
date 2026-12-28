@@ -18,6 +18,9 @@ tests/__pycache__/
 *.db
 *.sqlite3
 app/data/*.db
+app/data/secret_key
+app/data/before_restore.*
+app/static/images/.restore-*/
 
 # Environment variables
 .env
@@ -42,4 +45,25 @@ app/static/images/cards/*
 app/static/images/products/*
 # Keep the directories themselves
 !app/static/images/cards/.gitkeep
+app/static/images/categories/*
 !app/static/images/products/.gitkeep
+!app/static/images/categories/.gitkeep
+
+# Uploads of the local test instance
+app/data/test-uploads/
+app/data/test-data/
+
+# Backups as described in docs/handbuch.md: database and private key
+sicherung*/
+
+# Android app: build output and the key that signs it
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+
+# iOS app: build output and personal Xcode settings
+ios/build/
+xcuserdata/

@@ -8,8 +8,8 @@
   "display": "fullscreen",
   "display_override": ["fullscreen", "standalone"],
   "orientation": "portrait",
-  "background_color": "#080f14",
-  "theme_color": "#080f14",
+  "background_color": "#d9e8ee",
+  "theme_color": "#22282c",
   "icons": [
     {
       "src": "/static/images/icon-terminal-192.png",

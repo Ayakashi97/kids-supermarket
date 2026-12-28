@@ -1,23 +1,11 @@
 import json
 import logging
+from flask import current_app
 from app.db import db
 from app.models import Product, Card, Category, Setting
+from app.settings import DEFAULT_RECEIPT_LAYOUT, DEFAULTS, PALETTE, get_setting
 
 logger = logging.getLogger(__name__)
-
-DEFAULT_RECEIPT_LAYOUT = [
-    {"id": "shop_name", "type": "shop_name", "enabled": True, "align": "center", "size": "large"},
-    {"id": "header_text", "type": "text", "enabled": True, "align": "center", "content": "Vielen Dank für deinen Einkauf!"},
-    {"id": "sep_1", "type": "separator", "enabled": True, "style": "dashed"},
-    {"id": "meta_info", "type": "meta", "enabled": True, "show_tx_id": True, "show_datetime": True},
-    {"id": "card_info", "type": "customer", "enabled": True, "show_card_name": True},
-    {"id": "sep_2", "type": "separator", "enabled": True, "style": "dashed"},
-    {"id": "items_table", "type": "items", "enabled": True},
-    {"id": "sep_3", "type": "separator", "enabled": True, "style": "solid"},
-    {"id": "signature", "type": "signature", "enabled": True, "title": "UNTERSCHRIFT KUNDE"},
-    {"id": "footer_text", "type": "text", "enabled": True, "align": "center", "content": "Bis zum nächsten Mal!"},
-    {"id": "qr_code", "type": "qrcode", "enabled": True, "content": "tx_id"}
-]
 
 DEFAULT_CATEGORIES = [
     {"name": "Obst & Gemüse", "emoji": "🍎", "sort_order": 1},
@@ -94,18 +82,54 @@ def seed_default_products():
         logger.info("Successfully seeded default receipt layout.")
 
 
-def seed_settings_from_env():
-    """Bootstrap DB settings from environment/config on first run only."""
-    from app.config import Config
-    defaults = {
-        "shop_name": Config.SHOP_NAME,
-        "admin_pin": Config.ADMIN_PIN,
-        "printer_device": Config.PRINTER_DEVICE,
-        "dev_mode": "true" if Config.DEV_MODE else "false",
-    }
-    for key, val in defaults.items():
-        if Setting.query.get(key) is None:
-            logger.info("Seeding setting %s = %s from bootstrap env", key, val)
-            setting = Setting(key=key, value=str(val))
-            db.session.add(setting)
+def upgrade_data():
+    """Bring existing rows up to date. Safe to run on every start."""
+    db.session.execute(db.text("""
+        UPDATE products SET category_id = (
+            SELECT id FROM categories WHERE categories.name = products.category
+        ) WHERE category_id IS NULL
+    """))
+    # Version 1 left the items behind when clearing all purchases; new receipts could pick them up
+    db.session.execute(db.text(
+        "DELETE FROM transaction_items WHERE transaction_id NOT IN (SELECT id FROM transactions)"
+    ))
+    # The "hardware" mode never had any code behind it. External readers use /api/nfc_tap
+    db.session.execute(db.text("UPDATE settings SET value = 'web_nfc' WHERE key = 'nfc_mode' AND value = 'hardware'"))
+    for i, category in enumerate(Category.query.order_by(Category.sort_order, Category.id)):
+        if not category.color:
+            category.color = PALETTE[i % len(PALETTE)]
     db.session.commit()
+
+
+def seed_settings_from_env():
+    """Take over .env values on the first start only; afterwards the admin area is in charge."""
+    for key in ("shop_name", "admin_pin", "printer_device", "dev_mode"):
+        if db.session.get(Setting, key) is None:
+            logger.info("Seeding setting %s from bootstrap env", key)
+            db.session.add(Setting(key=key, value=DEFAULTS[key]))
+    db.session.commit()
+
+
+def prepare_database():
+    """Create or migrate the tables and fill in what is missing. Runs on every start and after a restore."""
+    db.create_all()
+
+    # New columns need NULL or a default: version 1 keeps writing to the same database
+    for table, column, ddl in (
+        ("cards", "pin", "VARCHAR(10)"),
+        ("transactions", "signature_data", "TEXT"),
+        ("products", "nfc_uid", "VARCHAR(50)"),
+        ("products", "category_id", "INTEGER REFERENCES categories(id)"),
+        ("products", "sort_order", "INTEGER NOT NULL DEFAULT 0"),
+        ("categories", "color", "VARCHAR(7)"),
+        ("categories", "image_path", "VARCHAR(255)"),
+    ):
+        if column not in {c["name"] for c in db.inspect(db.engine).get_columns(table)}:
+            db.session.execute(db.text(f"ALTER TABLE {table} ADD COLUMN {column} {ddl}"))
+            db.session.commit()
+            logger.info("Migrated SQLite schema: added %s.%s column.", table, column)
+
+    seed_default_products()
+    seed_settings_from_env()
+    upgrade_data()
+    current_app.config["DEV_MODE"] = get_setting("dev_mode") == "true"

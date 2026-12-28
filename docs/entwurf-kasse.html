@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<!-- Entwurf für PLAN.md, nicht Teil der App. Fotos bleiben nur bis zum Neuladen erhalten. -->
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwurf: neue Kasse</title>
+<style>
+*{box-sizing:border-box;margin:0}
+button,input,select{font:inherit;color:inherit}
+button{border:0;cursor:pointer;touch-action:manipulation}
+img{display:block;object-fit:contain;-webkit-user-drag:none}
+body{height:100dvh;overflow:hidden;background:#d9e8ee;color:#22282c;font-family:ui-rounded,"SF Pro Rounded",system-ui,sans-serif;user-select:none;
+  display:grid;grid-template:"m m m" 40px "f r r" minmax(0,1fr) "b b k" 212px/128px minmax(0,1fr) 248px}
+.markise{grid-area:m;background:repeating-linear-gradient(90deg,#d8322f 0 59px,#fff 59px 118px);border-bottom:6px solid #a82421}
+
+#faecher{grid-area:f;display:flex;flex-direction:column;gap:12px;padding:16px 0 16px 16px}
+#faecher button{flex:1;min-height:0;padding:14px;border-radius:18px;background:var(--c)}
+#faecher button[aria-pressed=true]{border-radius:18px 0 0 18px;margin-right:-16px}
+#faecher img{width:100%;height:100%}
+
+/* Regal: Ware steht auf dem Boden, Preis hängt an der Kante */
+#regal{grid-area:r;display:grid;grid-template:repeat(var(--z),minmax(0,1fr))/repeat(var(--s),minmax(0,1fr));margin:16px;border-radius:0 22px 22px 22px;overflow:hidden;
+  background:linear-gradient(#fff9,#fff9),var(--c)}
+#regal>*{min-width:0;display:grid;grid-template-rows:minmax(0,1fr) 50px;background:none;padding:0}
+#regal .ware{padding:20px 7% 0;min-height:0}
+#regal .ware img{width:100%;height:100%;object-position:bottom;transition:transform .12s}
+#regal button:active img{transform:translateY(-14px) scale(1.04)}
+#regal .kante{margin-right:-1px;background:var(--c);border-top:5px solid #0002;display:grid;place-items:center}
+#regal .kante b{background:#fff;border-radius:7px;padding:0 14px;font-size:26px;line-height:36px}
+
+#band{grid-area:b;background:#22282c;padding:16px 0 16px 16px;min-width:0;margin-right:-1px}
+#flaeche{height:100%;padding:8px;border-radius:14px;display:grid;grid-template-columns:var(--sp);justify-items:center;align-content:center;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#66727a 0 56px,#5c6870 56px 60px) var(--zug,0px) 0;transition:background-position .3s ease-out}
+#flaeche button{position:relative;width:var(--g);height:var(--g);background:none;padding:0;animation:rein .25s ease-out}
+#flaeche img{position:absolute;inset:9%;width:82%;height:82%}
+#flaeche b{position:absolute;right:2%;bottom:2%;min-width:34px;border-radius:10px;background:#fff;font-size:24px;line-height:34px}
+@keyframes rein{from{transform:translateY(-60px);opacity:0}}
+
+#kasse{grid-area:k;background:#22282c;padding:16px;display:grid;grid-template-rows:62px minmax(0,1fr);gap:12px}
+#summe{background:#0c1a10;border-radius:12px;color:#6bf08a;font-size:42px;font-weight:700;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+#zahlen{background:#23a14b;border-radius:18px;border-bottom:9px solid #15702f;display:grid;place-items:center}
+#zahlen:active{transform:translateY(6px);border-bottom-width:3px}
+#zahlen:disabled{background:#4b545b;border-color:#3b4349}
+svg{width:84px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#fertig{position:fixed;inset:0;background:#23a14b;display:grid;place-items:center}
+#fertig[hidden]{display:none}
+#fertig svg{width:min(340px,50vw);stroke-width:3}
+
+@media (max-width:800px){
+  body{grid-template:"m m" 40px "f r" minmax(0,1fr) "b b" 176px "k k" 112px/104px minmax(0,1fr)}
+  #band{padding:16px 16px 0;margin:0 0 -1px}
+  #kasse{grid-template:minmax(0,1fr)/1fr 1fr}
+  #zahlen svg{width:64px}
+}
+
+/* Eltern: Foto testen */
+#fotoAuf{position:fixed;top:4px;right:8px;background:#22282c;color:#fff;border-radius:9px;padding:0 14px;line-height:32px;font-size:15px;font-weight:600}
+dialog{margin:auto;border:0;border-radius:20px;padding:22px;width:min(460px,94vw);background:#fff;color:inherit}
+dialog::backdrop{background:#22282cb0}
+dialog form{display:grid;gap:14px;font-size:17px}
+dialog label{display:grid;gap:6px;font-weight:600}
+dialog select,dialog input[type=file]{width:100%;font-weight:400}
+#vorschau{height:230px;border-radius:14px;background:repeating-conic-gradient(#e3e7ea 0 25%,#fff 0 50%) 0 0/24px 24px;display:grid;place-items:center}
+#vorschau img{max-width:92%;max-height:210px}
+#hinweis:empty{display:none}
+dialog menu{padding:0;display:flex;gap:10px;justify-content:flex-end}
+dialog menu button{border-radius:12px;padding:12px 18px;font-weight:700;background:#e3e7ea}
+dialog menu button.ja{background:#23a14b;color:#fff}
+dialog menu button:disabled{opacity:.4}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="markise"></div>
+<nav id="faecher"></nav>
+<main id="regal"></main>
+<section id="band" aria-label="Kassenband"><div id="flaeche"></div></section>
+<section id="kasse">
+  <div id="summe" aria-live="polite">0,00</div>
+  <button id="zahlen" aria-label="Bezahlen" disabled><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20M6 15h4"/></svg></button>
+</section>
+<button id="fertig" aria-label="Bezahlt" hidden><svg viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 7"/></svg></button>
+
+<button id="fotoAuf">Foto testen</button>
+<dialog id="fotoDialog"><form method="dialog">
+  <label>Foto <input type="file" id="datei" accept="image/jpeg,image/png,image/webp"></label>
+  <div id="vorschau">Am besten auf einem bunten Blatt Papier</div>
+  <p id="hinweis"></p>
+  <label>Hintergrund entfernen <input type="range" id="staerke" min="0" max="140" value="60"></label>
+  <label>Produkt <select id="produkt"></select></label>
+  <menu><button>Abbrechen</button><button class="ja" id="nehmen" disabled>Übernehmen</button></menu>
+</form></dialog>
+
+<script>
+const FAECHER = [
+  ["Obst & Gemüse", "🍎", "#e2574c", [["Apfel","🍎",50],["Banane","🍌",40],["Karotte","🥕",30],["Erdbeeren","🍓",180]]],
+  ["Backwaren", "🥨", "#e8a33d", [["Brezel","🥨",80],["Brot","🍞",180],["Muffin","🧁",110]]],
+  ["Milchprodukte", "🥛", "#4a9fd0", [["Milch","🥛",120],["Käse","🧀",150],["Eier","🥚",200]]],
+  ["Getränke", "🧃", "#4fae6a", [["Saft","🧃",100]]],
+  ["Süßes", "🍫", "#d873a0", [["Schokolade","🍫",90]]],
+];
+const $ = id => document.getElementById(id);
+const euro = c => (c / 100).toFixed(2).replace(".", ",");
+const neu = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+const knopf = (label, html, tap) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", label); b.innerHTML = html; b.onclick = tap;
+  return b;
+};
+
+// --- Bilder ---
+function zuschneiden(c) {
+  const { width: w, height: h } = c, p = c.getContext("2d").getImageData(0, 0, w, h).data;
+  let l = w, r = 0, o = h, u = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (p[(y * w + x) * 4 + 3] > 24) {
+    l = Math.min(l, x); r = Math.max(r, x); o = Math.min(o, y); u = Math.max(u, y);
+  }
+  const z = neu(Math.max(1, r - l + 1), Math.max(1, u - o + 1));
+  z.getContext("2d").drawImage(c, -l, -o);
+  return z.toDataURL("image/png");
+}
+function emojiBild(e) {
+  const c = neu(320, 320), x = c.getContext("2d");
+  x.font = "220px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(e, 160, 160);
+  return zuschneiden(c);
+}
+// Füllt vom Bildrand nach innen. shortcut: braucht einen ruhigen, einfarbigen Hintergrund; bei unruhigem ein KI-Modell nehmen
+function freistellen(bild, staerke) {
+  const k = Math.min(1, 640 / Math.max(bild.width, bild.height)), w = Math.round(bild.width * k), h = Math.round(bild.height * k);
+  const c = neu(w, h), x = c.getContext("2d"); x.drawImage(bild, 0, 0, w, h);
+  const d = x.getImageData(0, 0, w, h), p = d.data, n = w * h;
+  let durchsichtig = 0;
+  for (let i = 0; i < n; i++) if (p[i * 4 + 3] < 128) durchsichtig++;
+  if (!staerke || durchsichtig > n / 100) return { url: zuschneiden(c), rest: null };
+
+  // Helligkeit zählt weniger als Farbe, damit Schatten mit verschwinden
+  const farbe = i => [p[i * 4], p[i * 4 + 1], p[i * 4 + 2]];
+  const abstand = (a, f) => {
+    const r = p[a * 4] - f[0], g = p[a * 4 + 1] - f[1], b = p[a * 4 + 2] - f[2], hell = (r + g + b) / 3;
+    return Math.hypot(r - hell, g - hell, b - hell) * 1.6 + Math.abs(hell) * 0.6;
+  };
+  // Für den Vergleich mit dem Hintergrund: Schatten ist dieselbe Farbe, nur dunkler
+  const abstandSchatten = (a, f) => {
+    const q = farbe(a), s = Math.min(1.2, Math.max(0.45, (q[0] + q[1] + q[2]) / (f[0] + f[1] + f[2] + 1)));
+    return Math.hypot(...q.map((v, k) => v - f[k] * s)) * 1.6 + Math.abs(1 - s) * 40;
+  };
+  const nachbarn = i => [i % w ? i - 1 : -1, i % w < w - 1 ? i + 1 : -1, i - w, i + w].filter(j => j >= 0 && j < n);
+  const weg = new Uint8Array(n), start = new Int32Array(n), stapel = [];
+  const ausbreiten = () => {
+    while (stapel.length) {
+      const i = stapel.pop();
+      for (const j of nachbarn(i)) if (!weg[j] && abstand(j, farbe(i)) < staerke * 0.4 && abstandSchatten(j, farbe(start[i])) < staerke) { weg[j] = 1; start[j] = start[i]; stapel.push(j); }
+    }
+  };
+  const rand = [0, 0, 0]; let anzahl = 0;
+  for (let i = 0; i < n; i++) if (i < w || i >= n - w || i % w === 0 || i % w === w - 1) {
+    weg[i] = 1; start[i] = i; stapel.push(i); farbe(i).forEach((v, k) => { rand[k] += v; }); anzahl++;
+  }
+  ausbreiten();
+  // Eingeschlossene Löcher (Brezel). Nur bei buntem Hintergrund, sonst verschwinden weiße Etiketten und Glanzlichter
+  const hinten = rand.map(v => v / anzahl);
+  if (Math.max(...hinten) - Math.min(...hinten) > 40) {
+    const gesehen = new Uint8Array(n), loch = i => !weg[i] && !gesehen[i] && abstandSchatten(i, hinten) < staerke * 0.7;
+    for (let i = 0; i < n; i++) if (loch(i)) {
+      const teil = [i]; gesehen[i] = 1;
+      for (let k = 0; k < teil.length; k++) for (const j of nachbarn(teil[k])) if (loch(j)) { gesehen[j] = 1; teil.push(j); }
+      if (teil.length > n * 0.002) { teil.forEach(j => { weg[j] = 1; start[j] = j; stapel.push(j); }); ausbreiten(); }
+    }
+  }
+  // Krümel entfernen: nur Teile behalten, die mindestens 5 % des größten haben
+  const teil = new Int32Array(n), groesse = [0];
+  for (let i = 0; i < n; i++) if (!weg[i] && !teil[i]) {
+    const nr = groesse.push(0) - 1; teil[i] = nr; stapel.push(i);
+    while (stapel.length) { const a = stapel.pop(); groesse[nr]++; for (const j of nachbarn(a)) if (!weg[j] && !teil[j]) { teil[j] = nr; stapel.push(j); } }
+  }
+  const max = groesse.reduce((a, b) => Math.max(a, b), 0), da = i => groesse[teil[i]] >= max * 0.05 && teil[i] > 0;
+  let rest = 0;
+  for (let i = 0; i < n; i++) {
+    if (!da(i)) { p[i * 4 + 3] = 0; continue; }
+    rest++;
+    const nb = nachbarn(i); p[i * 4 + 3] = 255 * nb.filter(da).length / nb.length; // weiche Kante
+  }
+  x.putImageData(d, 0, 0);
+  return { url: zuschneiden(c), rest: rest / n };
+}
+
+// --- Kasse ---
+const WAREN = FAECHER.flatMap(f => f[3]);
+WAREN.forEach(w => { w.bild = emojiBild(w[1]); });
+const band = new Map(); // Ware -> { menge, knopf }
+let fach = 0, zug = 0;
+function zeigeFach(i) {
+  fach = i;
+  const [, , farbe, waren] = FAECHER[i], n = waren.length, spalten = n <= 3 ? n : Math.ceil(n / 2);
+  const r = $("regal"); r.style.setProperty("--c", farbe); r.style.setProperty("--s", spalten); r.style.setProperty("--z", n <= 3 ? 1 : 2);
+  r.replaceChildren(...waren.map(w => knopf(w[0], `<span class="ware"><img src="${w.bild}" alt=""></span><span class="kante"><b>${euro(w[2])}</b></span>`, () => aendere(w, 1))));
+  if (n > 3 && n % 2) r.insertAdjacentHTML("beforeend", '<div><span></span><span class="kante"></span></div>');
+  [...$("faecher").children].forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+}
+// Bis drei Stück liegen als Stapel da, ab vier steht die Zahl dabei
+function zeichne(w, t) {
+  const m = Math.min(t.menge, 3);
+  t.knopf.innerHTML = Array.from({ length: m }, (_, k) => `<img src="${w.bild}" alt="" style="transform:translate(${(k - (m - 1) / 2) * 17}%,${(k - (m - 1) / 2) * 7}%) scale(${1 - (m - 1) * 0.08})">`).join("") + (t.menge > 3 ? `<b>${t.menge}</b>` : "");
+}
+function aendere(w, um) {
+  let t = band.get(w);
+  if (!t) { t = { menge: 0, knopf: knopf(w[0] + " entfernen", "", () => aendere(w, -1)) }; band.set(w, t); $("flaeche").append(t.knopf); }
+  t.menge += um;
+  if (t.menge) zeichne(w, t); else { t.knopf.remove(); band.delete(w); }
+  if (um > 0) $("flaeche").style.setProperty("--zug", (zug -= 60) + "px");
+  ordne(); summe();
+}
+// Größte Kachel, bei der alles ohne Scrollen aufs Band passt
+function ordne() {
+  const f = $("flaeche"), b = f.clientWidth - 16, h = f.clientHeight - 16;
+  const [g, r] = [1, 2, 3, 4].map(r => [Math.floor(Math.min(h / r, b / Math.ceil(band.size / r))), r]).reduce((x, y) => y[0] > x[0] ? y : x);
+  f.style.setProperty("--g", g + "px");
+  f.style.setProperty("--sp", r > 1 ? `repeat(${Math.ceil(band.size / r)},1fr)` : `repeat(auto-fill,${g}px)`);
+}
+function summe() {
+  $("summe").textContent = euro([...band].reduce((s, [w, t]) => s + w[2] * t.menge, 0));
+  $("zahlen").disabled = !band.size;
+}
+addEventListener("resize", ordne);
+$("zahlen").onclick = () => { $("fertig").hidden = false; };
+$("fertig").onclick = () => { $("fertig").hidden = true; band.clear(); $("flaeche").replaceChildren(); summe(); };
+$("faecher").append(...FAECHER.map(([name, , farbe, waren], i) => {
+  const b = knopf(name, `<img src="${waren[0].bild}" alt="">`, () => zeigeFach(i)); b.style.setProperty("--c", farbe); return b;
+}));
+zeigeFach(0);
+
+// --- Foto testen (Eltern) ---
+let foto = null, ergebnis = null;
+$("produkt").append(...WAREN.map((w, i) => new Option(w[0], i)));
+function vorschau() {
+  if (!foto) return;
+  const { url, rest } = freistellen(foto, +$("staerke").value);
+  ergebnis = url; $("nehmen").disabled = false;
+  $("vorschau").innerHTML = `<img src="${url}" alt="Vorschau">`;
+  $("hinweis").textContent = rest === null ? "" : rest < 0.03 ? "Fast alles ist weg. Regler nach links schieben." : rest > 0.85 && +$("staerke").value ? "Hintergrund nicht erkannt. Regler nach rechts, oder auf buntem Papier fotografieren." : "";
+}
+$("fotoAuf").onclick = () => $("fotoDialog").showModal();
+$("datei").onchange = async e => {
+  if (!e.target.files[0]) return;
+  try { foto = await createImageBitmap(e.target.files[0]); vorschau(); }
+  catch { foto = null; $("nehmen").disabled = true; $("vorschau").replaceChildren(); $("hinweis").textContent = "Dieses Bild kann der Browser nicht lesen. Bitte als JPEG oder PNG speichern."; }
+};
+$("staerke").onchange = vorschau;
+$("nehmen").onclick = () => {
+  const w = WAREN[$("produkt").value]; w.bild = ergebnis;
+  const f = FAECHER.findIndex(x => x[3].includes(w));
+  if (FAECHER[f][3][0] === w) $("faecher").children[f].firstChild.src = w.bild;
+  if (band.has(w)) zeichne(w, band.get(w));
+  zeigeFach(f);
+};
+</script>
+</body>
+</html>

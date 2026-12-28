@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 from app.db import db
+from app.utils import format_cents, image_url
 
 
 class Category(db.Model):
@@ -9,6 +10,8 @@ class Category(db.Model):
     name = db.Column(db.String(50), unique=True, nullable=False)
     emoji = db.Column(db.String(10), nullable=True, default="📦")
     sort_order = db.Column(db.Integer, default=0, nullable=False)
+    color = db.Column(db.String(7), nullable=True)  # Shelf color, e.g. #e2574c
+    image_path = db.Column(db.String(255), nullable=True)
     is_active = db.Column(db.Boolean, default=True, nullable=False)
 
     def to_dict(self):
@@ -17,6 +20,8 @@ class Category(db.Model):
             "name": self.name,
             "emoji": self.emoji,
             "sort_order": self.sort_order,
+            "color": self.color,
+            "image_url": image_url(self.image_path),
             "is_active": self.is_active,
         }
 
@@ -34,6 +39,8 @@ class Product(db.Model):
     is_active = db.Column(db.Boolean, default=True, nullable=False)
     nfc_uid = db.Column(db.String(50), unique=True, nullable=True, index=True)  # Optional NFC tag UID for product scanner mode
 
+    sort_order = db.Column(db.Integer, default=0, server_default="0", nullable=False)
+
     category_obj = db.relationship("Category", foreign_keys=[category_id], backref="products")
 
     def to_dict(self):
@@ -41,9 +48,10 @@ class Product(db.Model):
             "id": self.id,
             "name": self.name,
             "price_cents": self.price_cents,
-            "price_formatted": f"{self.price_cents / 100:.2f}".replace(".", ",") + " €",
+            "price_formatted": format_cents(self.price_cents),
             "emoji": self.emoji,
             "image_path": self.image_path,
+            "image_url": image_url(self.image_path),
             "category": self.category,
             "is_active": self.is_active,
             "nfc_uid": self.nfc_uid,
@@ -71,8 +79,8 @@ class Card(db.Model):
             "id": self.id,
             "nfc_uid": self.nfc_uid,
             "name": self.name,
-            "pin": self.pin,
             "image_path": self.image_path,
+            "image_url": image_url(self.image_path),
             "is_active": self.is_active,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "last_used_at": self.last_used_at.isoformat() if self.last_used_at else None,
@@ -101,7 +109,7 @@ class Transaction(db.Model):
             "id": self.id,
             "created_at": self.created_at.isoformat() if self.created_at else None,
             "total_cents": self.total_cents,
-            "total_formatted": f"{self.total_cents / 100:.2f}".replace(".", ",") + " €",
+            "total_formatted": format_cents(self.total_cents),
             "card_id": self.card_id,
             "card_name": self.card.name if self.card else None,
             "nfc_uid": self.nfc_uid,

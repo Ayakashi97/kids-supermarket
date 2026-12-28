@@ -133,13 +133,13 @@ Trage auf deinem Computer in der Datei `/etc/hosts` (macOS/Linux) bzw. `C:\Windo
 ## 🔐 Schritt 4: Zertifikate im Admin-Panel hochladen
 
 1. Öffne das Admin-Panel im Browser unter `http://<pi-ip>/admin`.
-2. Gehe auf **Einstellungen** (Zertifikate & HTTPS).
+2. Gehe auf **Einstellungen** → **Technik** → **HTTPS**.
 3. Lade die Dateien hoch:
    - **Zertifikat**: `supermarket.crt`
    - **Privater Schlüssel**: `supermarket.key`
-   - **CA-Kette (optional)**: `supermarket-ca.crt`
-4. Setze **HTTPS (SSL) aktivieren** auf **Ja**.
-5. Klicke am Ende der Seite auf **Speichern** (Grünes Häkchen).
+   - **Zertifikatskette**: leer lassen. Nur nötig, wenn dein Zertifikat von einer Zwischenstelle ausgestellt wurde
+4. Trage als **Adresse des Servers** `https://supermarket.local` ein.
+5. Tippe auf **Speichern**. HTTPS ist damit eingeschaltet.
 6. Es erscheint ein Hinweis, dass der Server neu gestartet werden muss.
 
 ---
@@ -163,6 +163,6 @@ Rufe danach die Seite unter **`https://supermarket.local`** auf.
 | Fehlerbild | Mögliche Ursache | Lösung |
 |---|---|---|
 | **„Nicht sicher“ / Rotes Schloss im Browser** | Das CA-Zertifikat wurde nicht installiert oder auf iOS nicht als vertrauenswürdig aktiviert. | Wiederhole **Schritt 2** sorgfältig. Stelle auf iOS sicher, dass der Haken in den *Zertifikatsvertrauenseinstellungen* gesetzt ist. |
-| **Seite lädt gar nicht (Timeout)** | Die IP-Adresse in `san.ext` is falsch oder die DNS-Auflösung von `supermarket.local` funktioniert nicht. | Prüfe, ob du die IP des Pi im Browser aufrufen kannst. Falls ja, richte die DNS-Auflösung gemäß **Schritt 3** ein oder nutze das HTTPS-Zertifikat mit der IP-Adresse als Common Name. |
+| **Seite lädt gar nicht (Timeout)** | Die IP-Adresse in `san.ext` ist falsch oder die DNS-Auflösung von `supermarket.local` funktioniert nicht. | Prüfe, ob du die IP des Pi im Browser aufrufen kannst. Falls ja, richte die DNS-Auflösung gemäß **Schritt 3** ein oder nutze das HTTPS-Zertifikat mit der IP-Adresse als Common Name. |
 | **NFC-Leser auf Android lässt sich nicht aktivieren** | Die Seite wird nicht über ein sicheres Protokoll (HTTPS) geladen. | Überprüfe die Adresszeile im Browser. Es muss zwingend `https://...` dort stehen. |
 | **Zertifikat nach 1 Jahr abgelaufen** | Das Server-Zertifikat hat seine Gültigkeit verloren. | Wiederhole die Schritte 3 bis 6 aus **Schritt 1**, lade die neue `supermarket.crt` im Admin-Panel hoch und starte den Container neu. Die Root-CA bleibt 10 Jahre gültig und muss nicht neu installiert werden. |

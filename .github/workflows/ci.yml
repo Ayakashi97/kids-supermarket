@@ -1,0 +1,77 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  # The release runs the same tests and takes the IPA from here
+  workflow_call:
+    inputs:
+      version: { type: string, required: true }
+      code: { type: string, required: true }
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-tests
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  server:
+    name: Server
+    runs-on: ubuntu-26.04-arm # like the Raspberry Pi
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      - run: pip install -r app/requirements.txt
+      - run: python -m unittest discover -s tests
+      - name: Container starts and answers
+        run: |
+          cp .env.example .env
+          docker compose up -d --build
+          curl --fail --silent --show-error --retry 20 --retry-delay 2 --retry-all-errors http://localhost/api/health
+      - if: failure()
+        run: docker compose logs
+
+  android:
+    name: Android
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # Without the key this APK stays unsigned. It only proves that the release build works
+      - run: ./gradlew testDebugUnitTest lintRelease assembleRelease
+        working-directory: android
+
+  ios:
+    name: iOS
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -quiet -project ios/Supermarkt.xcodeproj -scheme Supermarkt -destination 'platform=iOS Simulator,name=iPad (A16)' test
+      - name: Build the IPA
+        env:
+          VERSION: ${{ inputs.version || '0.0.0' }}
+          CODE: ${{ inputs.code || '1' }}
+        run: ios/build-ipa.sh "MARKETING_VERSION=$VERSION" "CURRENT_PROJECT_VERSION=$CODE"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ipa
+          path: ios/kinder-supermarkt.ipa
+          if-no-files-found: error

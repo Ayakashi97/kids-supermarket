@@ -1,0 +1,22 @@
+# One pull request a month for each area. The tests run on it
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 } # broken or hijacked versions are usually found by then
+    groups: { actions: { patterns: ['*'] } }
+  - package-ecosystem: pip
+    directory: /app
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { python: { patterns: ['*'] } }
+  - package-ecosystem: docker
+    directory: /app
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+  - package-ecosystem: gradle
+    directory: /android
+    schedule: { interval: monthly }
+    cooldown: { default-days: 7 }
+    groups: { android: { patterns: ['*'] } }

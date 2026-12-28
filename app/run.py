@@ -26,7 +26,7 @@ class HTTPRedirectHandler(BaseHTTPRequestHandler):
         try:
             from app.utils import get_setting
             with app.app_context():
-                ssl_enabled = get_setting("ssl_enabled", "false") == "true"
+                ssl_enabled = get_setting("ssl_enabled") == "true"
         except Exception:
             ssl_enabled = True
 
@@ -37,14 +37,13 @@ class HTTPRedirectHandler(BaseHTTPRequestHandler):
             self.end_headers()
             html = (
                 "<!DOCTYPE html><html><head><meta charset='utf-8'>"
-                "<title>HTTP — Restart Required</title>"
+                "<title>Neustart nötig</title>"
                 "<style>body{font-family:sans-serif;text-align:center;padding:3rem;background:#f8fafc;color:#0f172a;}"
                 ".card{max-width:520px;margin:auto;background:white;padding:2rem;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.1);}"
                 "code{background:#f1f5f9;padding:0.6rem;display:block;border-radius:8px;margin:1rem 0;font-size:0.95rem;color:#0f172a;}"
                 "</style></head><body><div class='card'>"
-                "<h2>🔓 SSL-Zertifikat gelöscht (HTTP aktiv)</h2>"
-                "<p>Das Zertifikat wurde entfernt und der Server auf HTTP zurückgesetzt.</p>"
-                "<p><strong>Bitte starte den Docker-Container neu</strong>, damit der Server den Port 80 im HTTP-Modus bindet:</p>"
+                "<h2>Fast fertig</h2>"
+                "<p>HTTPS ist ausgeschaltet. Es geht weiter, sobald der Server mit diesem Befehl neu gestartet ist:</p>"
                 "<code>docker compose down && docker compose up -d</code>"
                 "</div></body></html>"
             )
@@ -94,7 +93,7 @@ if __name__ == "__main__":
         run_kwargs = {
             "host": "0.0.0.0",
             "port": https_port,
-            "debug": is_dev,
+            "debug": Config.FLASK_DEBUG,
             "allow_unsafe_werkzeug": is_dev,
             "certfile": certfile,
             "keyfile": keyfile
@@ -107,7 +106,7 @@ if __name__ == "__main__":
         run_kwargs = {
             "host": "0.0.0.0",
             "port": http_port,
-            "debug": is_dev,
+            "debug": Config.FLASK_DEBUG,
             "allow_unsafe_werkzeug": is_dev
         }
         app.logger.info("Starting server in HTTP mode on port %d (dev_mode=%s)", http_port, is_dev)

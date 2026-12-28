@@ -1,145 +1,95 @@
-import json
-from flask import Blueprint, render_template, redirect, url_for, request
-from app.models import Product, Category
-from app.seed import DEFAULT_RECEIPT_LAYOUT
+from datetime import datetime, timezone
+
+from flask import Blueprint, current_app, render_template, redirect, send_from_directory, url_for, request
+
+from app.db import db
+from app.models import Category, Product, Transaction
 from app.services.qr_generator import generate_qr_code_base64
-from app.utils import get_setting
+from app.settings import get_receipt_layout, get_setting
+from app.utils import server_url, to_local
 
 cashier_bp = Blueprint("cashier", __name__)
 
 
+def build_catalog() -> dict:
+    """Shop look and all visible shelves with their products."""
+    products = Product.query.filter_by(is_active=True).order_by(Product.sort_order, Product.id).all()
+    shelves = []
+    for category in Category.query.filter_by(is_active=True).order_by(Category.sort_order, Category.id):
+        shelf = [p.to_dict() for p in products if p.category == category.name]
+        if shelf:
+            shelves.append({**category.to_dict(), "products": shelf})
+    return {
+        "shop_name": get_setting("shop_name"),
+        "shop_color": get_setting("shop_color"),
+        "show_names": get_setting("show_names") == "true",
+        "show_prices": get_setting("show_prices") == "true",
+        "currency": get_setting("currency"),
+        "products_per_page": int(get_setting("products_per_page")),
+        "shelves": shelves,
+    }
+
+
 @cashier_bp.route("/")
 def index():
-    products = Product.query.filter_by(is_active=True).all()
-    categories = Category.query.filter_by(is_active=True).order_by(Category.sort_order, Category.id).all()
-    shop_name = get_setting("shop_name", "Kinder-Supermarkt")
-    return render_template("cashier.html", products=products, categories=categories, shop_name=shop_name)
+    return render_template("cashier.html", catalog=build_catalog())
 
 
 @cashier_bp.route("/terminal")
 def terminal():
-    """Touchscreen terminal view for Raspberry Pi #2 or Smartphone."""
-    screen_timeout = get_setting("screen_timeout", "30")
-    shop_name = get_setting("shop_name", "Kinder-Supermarkt")
-    show_nfc_toast = get_setting("show_nfc_toast", "true")
-    return render_template("terminal.html", screen_timeout=screen_timeout, shop_name=shop_name, show_nfc_toast=show_nfc_toast)
+    """Payment terminal for a phone: reads NFC cards or shows them for tapping."""
+    return render_template(
+        "terminal.html",
+        shop_name=get_setting("shop_name"),
+        shop_color=get_setting("shop_color"),
+    )
+
+
+@cashier_bp.route("/static/images/<any(products, cards, categories):kind>/<path:name>")
+def uploaded_image(kind, name):
+    """Photos may live outside the static folder (UPLOAD_FOLDER); the URL stays the same."""
+    return send_from_directory(current_app.config["UPLOAD_FOLDER"] / kind, name, max_age=31536000)
+
+
+def render_receipt(tx_id, created_at: datetime, items: list, card_name: str = "Gast", signature_data: str = None):
+    return render_template(
+        "receipt.html",
+        tx_id=tx_id,
+        created_at=to_local(created_at),
+        items=items,
+        total_cents=sum(item["price_cents"] * item["quantity"] for item in items),
+        card_name=card_name,
+        signature_data=signature_data,
+        shop_name=get_setting("shop_name"),
+        paper_width=get_setting("paper_width"),
+        receipt_layout=get_receipt_layout(),
+        qr_code_image=generate_qr_code_base64(f"{server_url()}/receipt/{tx_id}"),
+    )
 
 
 @cashier_bp.route("/receipt/<int:tx_id>")
 def view_receipt(tx_id):
-    from app.models import Transaction
-    from datetime import datetime
-
-    tx = Transaction.query.get_or_404(tx_id)
-
-    shop_name = get_setting("shop_name", "Kinder-Markt")
-    receipt_header = get_setting("receipt_header", f"🛒 {shop_name.upper()} 🛒")
-    receipt_footer = get_setting("receipt_footer", "Vielen Dank für deinen Einkauf! 😊")
-    show_card_name = get_setting("show_card_name", "true")
-    show_date_time = get_setting("show_date_time", "true")
-    paper_width = get_setting("paper_width", "58mm")
-
-    base_url = get_setting("base_url", "").strip()
-    if not base_url:
-        base_url = request.host_url.rstrip("/")
-
-    qr_target_url = f"{base_url}/receipt/{tx.id}"
-    qr_code_image = generate_qr_code_base64(qr_target_url)
-
-    dt = tx.created_at or datetime.now()
-    date_str = dt.strftime("%d.%m.%Y")
-    time_str = dt.strftime("%H:%M Uhr")
-
-    raw_layout = get_setting("receipt_layout_json", "")
-    try:
-        receipt_layout = json.loads(raw_layout) if raw_layout else DEFAULT_RECEIPT_LAYOUT
-    except Exception:
-        receipt_layout = DEFAULT_RECEIPT_LAYOUT
-
-    items = [item.to_dict() for item in tx.items]
-    card_name = tx.card.name if tx.card else "Gast"
-    total_formatted = f"{tx.total_cents / 100:.2f}".replace(".", ",") + " €"
-
-    return render_template(
-        "receipt.html",
-        tx=tx,
-        tx_id=tx.id,
-        shop_name=shop_name,
-        receipt_header=receipt_header,
-        receipt_footer=receipt_footer,
-        show_card_name=show_card_name,
-        show_date_time=show_date_time,
-        paper_width=paper_width,
-        date_str=date_str,
-        time_str=time_str,
-        card_name=card_name,
-        items=items,
-        total_formatted=total_formatted,
-        signature_data=tx.signature_data,
-        receipt_layout=receipt_layout,
-        qr_code_image=qr_code_image,
-        qr_target_url=qr_target_url,
+    tx = db.get_or_404(Transaction, tx_id)
+    return render_receipt(
+        tx.id,
+        tx.created_at or datetime.now(timezone.utc),
+        [item.to_dict() for item in tx.items],
+        tx.card.name if tx.card else "Gast",
+        tx.signature_data,
     )
 
 
 @cashier_bp.route("/receipt/preview")
 def preview_receipt():
-    from datetime import datetime
-
-    shop_name = get_setting("shop_name", "Kinder-Markt")
-    receipt_header = get_setting("receipt_header", f"🛒 {shop_name.upper()} 🛒")
-    receipt_footer = get_setting("receipt_footer", "Vielen Dank für deinen Einkauf! 😊")
-    show_card_name = get_setting("show_card_name", "true")
-    show_date_time = get_setting("show_date_time", "true")
-    paper_width = get_setting("paper_width", "58mm")
-
-    base_url = get_setting("base_url", "").strip()
-    if not base_url:
-        base_url = request.host_url.rstrip("/")
-
-    qr_target_url = f"{base_url}/receipt/preview"
-    qr_code_image = generate_qr_code_base64(qr_target_url)
-
-    raw_layout = get_setting("receipt_layout_json", "")
-    try:
-        receipt_layout = json.loads(raw_layout) if raw_layout else DEFAULT_RECEIPT_LAYOUT
-    except Exception:
-        receipt_layout = DEFAULT_RECEIPT_LAYOUT
-
-    dt = datetime.now()
-    date_str = dt.strftime("%d.%m.%Y")
-    time_str = dt.strftime("%H:%M Uhr")
-
-    dummy_items = [
+    return render_receipt("preview", datetime.now(timezone.utc), [
         {"product_name": "Brezel", "quantity": 2, "price_cents": 80},
         {"product_name": "Apfel", "quantity": 1, "price_cents": 50},
         {"product_name": "Milch", "quantity": 1, "price_cents": 120},
-    ]
-    total_formatted = "2,90 €"
-
-    return render_template(
-        "receipt.html",
-        tx_id="MUSTER-123",
-        shop_name=shop_name,
-        receipt_header=receipt_header,
-        receipt_footer=receipt_footer,
-        show_card_name=show_card_name,
-        show_date_time=show_date_time,
-        paper_width=paper_width,
-        date_str=date_str,
-        time_str=time_str,
-        card_name="Lena 👧",
-        items=dummy_items,
-        total_formatted=total_formatted,
-        receipt_layout=receipt_layout,
-        qr_code_image=qr_code_image,
-        qr_target_url=qr_target_url,
-    )
+    ])
 
 
 @cashier_bp.route("/receipt/latest")
 def latest_receipt():
-    from app.models import Transaction
     tx = Transaction.query.order_by(Transaction.created_at.desc()).first()
     if tx:
         return redirect(url_for("cashier.view_receipt", tx_id=tx.id))
@@ -147,32 +97,12 @@ def latest_receipt():
 
 
 @cashier_bp.route("/manifest.json")
-def manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest.json", mimetype="application/manifest+json")
-
-
 @cashier_bp.route("/manifest-terminal.json")
-def terminal_manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest-terminal.json", mimetype="application/manifest+json")
-
-
 @cashier_bp.route("/manifest-admin.json")
-def admin_manifest():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "manifest-admin.json", mimetype="application/manifest+json")
+def manifest():
+    return send_from_directory(current_app.static_folder, request.path.lstrip("/"), mimetype="application/manifest+json")
 
 
 @cashier_bp.route("/sw.js")
 def service_worker():
-    from flask import send_from_directory, current_app
-    import os
-    static_dir = os.path.join(current_app.root_path, "static")
-    return send_from_directory(static_dir, "sw.js", mimetype="application/javascript")
+    return send_from_directory(current_app.static_folder, "sw.js", mimetype="application/javascript", max_age=0)
