@@ -66,4 +66,5 @@ android/local.properties
 
 # iOS app: build output and personal Xcode settings
 ios/build/
+ios/*.ipa
 xcuserdata/

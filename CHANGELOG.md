@@ -5,7 +5,7 @@ Alle wesentlichen Änderungen an **Kinder-Supermarkt** werden hier dokumentiert.
 Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 Versionierung nach [Semantic Versioning](https://semver.org/).
 
-## [2.1.0] — unveröffentlicht
+## [2.1.0] — 2026-12-28
 
 Enthält auch alles aus [2.0.0 und 1.1.1](https://github.com/Ayakashi97/kids-supermarket/blob/main/CHANGELOG.md).
 

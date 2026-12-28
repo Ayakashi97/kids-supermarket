@@ -2,7 +2,7 @@
 
 Kasse oder Terminal als App: findet den Server von selbst, läuft immer im Vollbild und hält Kinder in der App. Der Laden selbst kommt weiter vom [Server](setup.md), die App ist nur sein Fenster.
 
-**⬇️ [App herunterladen (APK)](https://github.com/Ayakashi97/kids-supermarket/raw/main/android/kinder-supermarkt.apk)**, für Android 8 oder neuer.
+**⬇️ [App herunterladen (APK)](https://github.com/Ayakashi97/kids-supermarket/releases/latest/download/kinder-supermarkt.apk)**, für Android 8 oder neuer.
 
 ## Was sie besser macht als der Browser
 
@@ -116,6 +116,6 @@ Die Seiten des Servers sprechen mit der App über `window.SupermarktApp`. Bisher
 
 ### Neue Version veröffentlichen
 
-Das macht GitHub: testen, bauen, unterschreiben und als Release bereitstellen, siehe [Veröffentlichen](veroeffentlichen.md). Die Versionsnummer kommt vom Tag.
+Das macht GitHub: testen, bauen, unterschreiben und als Release bereitstellen, siehe [Veröffentlichen](veroeffentlichen.md). Die Versionsnummer ist die oberste in `CHANGELOG.md`.
 
 Der Schlüssel zum Unterschreiben liegt **nicht in Git**, sondern im Ordner `android-signatur` neben dem Projekt: `supermarkt.jks` und `keystore.properties` mit `file`, `alias` und `password`. Bitte sichern. Ohne ihn lässt sich eine installierte App nicht mehr aktualisieren, nur neu installieren.

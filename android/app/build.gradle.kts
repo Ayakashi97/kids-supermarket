@@ -7,6 +7,10 @@ val signingFolder = rootProject.file("../../android-signatur")
 val signing = signingFolder.resolve("keystore.properties").takeIf { it.exists() }
     ?.let { file -> Properties().apply { file.inputStream().use(::load) } }
 
+// The topmost one in CHANGELOG.md
+fun version(vararg args: String) =
+    providers.exec { commandLine("sh", rootProject.file("../.github/version.sh").path, *args) }.standardOutput.asText.get().trim()
+
 android {
     namespace = "de.kindersupermarkt.app"
     compileSdk = 36
@@ -15,9 +19,8 @@ android {
         applicationId = "de.kindersupermarkt.app"
         minSdk = 26
         targetSdk = 36
-        // The release passes both, taken from the tag
-        versionCode = providers.gradleProperty("appCode").map(String::toInt).getOrElse(2)
-        versionName = providers.gradleProperty("appVersion").getOrElse("1.1")
+        versionCode = version("code").toInt()
+        versionName = version()
     }
     signingConfigs {
         if (signing != null) create("release") {
